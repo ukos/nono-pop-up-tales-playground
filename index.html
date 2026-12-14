@@ -12,6 +12,7 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; background: #0e1526; color: #f4ecde; font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; overflow: hidden; }
   .screen { position: fixed; inset: 0; display: flex; flex-direction: column; padding: calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 20px); }
+  #screen-title { padding-bottom: calc(env(safe-area-inset-bottom) + 52px); }
   .logo-lockup { text-align: center; }
   .logo-lockup h1 { font-size: clamp(26px, 7.5vw, 48px); letter-spacing: .05em; color: #f7e8c8; text-shadow: 0 2px 0 #8a6d3b; }
   .logo-lockup p { margin-top: 8px; font-size: clamp(13px, 3.6vw, 18px); color: #d9c3a3; letter-spacing: .12em; }
@@ -66,7 +67,7 @@
 </head>
 <body>
 <section id="screen-title" class="screen">
-  <div style="position:absolute;right:14px;bottom:10px;font-size:12px;color:#9db8e8;letter-spacing:.08em">v0.8.0</div>
+  <div style="position:absolute;right:14px;bottom:34px;font-size:12px;color:#9db8e8;letter-spacing:.08em">v0.8.1</div>
   <div class="pane-left"><div class="logo-lockup">
     <img src="assets/raise-upon-a-time-logo.jpg" alt="Raise Upon a Time ― A Book of Paper Worlds" style="width:min(420px,86vw);border-radius:14px;margin-bottom:10px">
     <h1>Raise Upon a Time</h1>
