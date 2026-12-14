@@ -18,8 +18,8 @@
         1
       ],
       "easing": "blendedSmooth",
-      "frontColor": "#f2eed0",
-      "backColor": "#4a3624"
+      "frontColor": "#efe0cc",
+      "backColor": "#4a2c24"
     },
     "rightPage": {
       "range": [
@@ -27,80 +27,93 @@
         1
       ],
       "easing": "blendedSmooth",
-      "frontColor": "#ece7c3",
-      "backColor": "#4a3624"
+      "frontColor": "#e8d5b8",
+      "backColor": "#4a2c24"
     }
   },
   "environment": {
-    "backgroundColor": "#1d1712",
+    "backgroundColor": "#191008",
     "fog": {
-      "color": "#1d1712",
+      "color": "#191008",
       "near": 11,
       "far": 25
     }
   },
   "camera": {
     "basePosition": [
-      -0.22,
+      0.2,
       3.25,
-      6.05
+      6.1
     ],
     "baseTarget": [
       0.0,
-      0.85,
+      0.82,
       0.0
     ],
     "fov": 36,
     "focusPresets": {
       "overview": {
         "position": [
-          -0.22,
+          0.2,
           3.25,
-          6.05
+          6.1
         ],
         "target": [
           0.0,
-          0.85,
+          0.82,
           0.0
         ],
         "fov": 36
       },
-      "brick_house": {
+      "story_01_s4_vfold": {
         "position": [
-          1.35,
-          2.15,
-          3.3
+          1.5,
+          2.0,
+          1.95
         ],
         "target": [
-          0.0,
-          0.9,
-          0.52
-        ],
-        "fov": 31
-      },
-      "steam_tab": {
-        "position": [
-          2.25,
-          1.85,
-          3.35
-        ],
-        "target": [
-          1.35,
-          0.15,
-          1.05
+          0.5,
+          0.45,
+          -0.6
         ],
         "fov": 32
       },
-      "hearth_flap": {
+      "story_01_s4_link": {
         "position": [
-          -1.85,
-          2.05,
-          3.1
+          -1.5,
+          2.0,
+          3.05
         ],
         "target": [
-          -1.05,
-          0.25,
-          0.45
+          -0.5,
+          0.45,
+          0.5
+        ],
+        "fov": 32
+      },
+      "story_01_s4_tab": {
+        "position": [
+          1.1,
+          2.0,
+          3.67
+        ],
+        "target": [
+          0.1,
+          0.45,
+          1.12
+        ],
+        "fov": 32
+      },
+      "story_01_s4_flap": {
+        "position": [
+          -2.1,
+          2.0,
+          2.9
+        ],
+        "target": [
+          -1.1,
+          0.45,
+          0.35
         ],
         "fov": 32
       }
@@ -108,12 +121,12 @@
   },
   "gimmicks": [
     {
-      "id": "dusk_hill_vfold_01_s4",
+      "id": "story_01_s4_vfold",
       "type": "v_fold",
       "anchor": [
-        0.0,
+        0.5,
         0.034,
-        -0.58
+        -0.6
       ],
       "range": [
         0.12,
@@ -121,26 +134,26 @@
       ],
       "easing": "smoothstep",
       "params": {
-        "wingWidth": 1.4,
-        "wingHeight": 1.42,
+        "wingWidth": 1.45,
+        "wingHeight": 1.2,
         "foldAngleDeg": 35,
         "closedPitchDeg": -88.2,
-        "leftColor": "#809870",
-        "rightColor": "#91a880",
-        "backColor": "#5a6e4d"
+        "leftColor": "#6b4a35",
+        "rightColor": "#7a563e",
+        "backColor": "#4c3222"
       },
       "interactive": {
-        "focusPreset": "brick_house",
+        "focusPreset": "story_01_s4_vfold",
         "tapPitchDeltaDeg": 5
       }
     },
     {
-      "id": "brick_house_link_02_s4",
+      "id": "story_01_s4_link",
       "type": "parallelogram_link",
       "anchor": [
-        0.0,
+        -0.5,
         0.036,
-        0.52
+        0.5
       ],
       "range": [
         0.22,
@@ -153,8 +166,8 @@
         "closedPitchDeg": 86,
         "openPitchDeg": 14,
         "keepPropLevel": true,
-        "armAColor": "#9c6c3b",
-        "armBColor": "#b07e49"
+        "armAColor": "#a34a34",
+        "armBColor": "#454e59"
       },
       "prop": {
         "parts": [
@@ -169,8 +182,8 @@
               0.013,
               0
             ],
-            "frontColor": "#d9d5b8",
-            "backColor": "#b8b497"
+            "frontColor": "#d9ccb8",
+            "backColor": "#b8ab97"
           },
           {
             "size": [
@@ -183,8 +196,8 @@
               0.336,
               0
             ],
-            "frontColor": "#b8763f",
-            "backColor": "#915a2d"
+            "frontColor": "#a34a34",
+            "backColor": "#a34a34"
           },
           {
             "size": [
@@ -197,8 +210,8 @@
               0.736,
               0
             ],
-            "frontColor": "#5b5e70",
-            "backColor": "#424454"
+            "frontColor": "#454e59",
+            "backColor": "#454e59"
           },
           {
             "size": [
@@ -211,23 +224,23 @@
               0.996,
               -0.06
             ],
-            "frontColor": "#8f582b",
-            "backColor": "#6e421e"
+            "frontColor": "#7e3220",
+            "backColor": "#7e3220"
           }
         ]
       },
       "interactive": {
-        "focusPreset": "brick_house",
+        "focusPreset": "story_01_s4_link",
         "tapPitchDeltaDeg": 8
       }
     },
     {
-      "id": "cauldron_pull_tab_03_s4",
+      "id": "story_01_s4_tab",
       "type": "pull_tab",
       "anchor": [
-        1.15,
+        0.1,
         0.034,
-        1.05
+        1.12
       ],
       "range": [
         0.42,
@@ -239,34 +252,34 @@
         "tabHeight": 0.022,
         "tabDepth": 0.72,
         "closedOffset": [
-          0.0,
-          0.0,
-          0.0
+          0,
+          0,
+          0
         ],
         "openOffset": [
           0.5,
-          0.0,
-          0.0
+          0,
+          0
         ],
-        "frontColor": "#d9aa45",
-        "backColor": "#b0862e"
+        "frontColor": "#c96f35",
+        "backColor": "#a5571f"
       },
       "interactive": {
-        "focusPreset": "steam_tab",
+        "focusPreset": "story_01_s4_tab",
         "extraSlide": [
           0.22,
-          0.0,
-          0.0
+          0,
+          0
         ]
       }
     },
     {
-      "id": "hearth_flap_04_s4",
+      "id": "story_01_s4_flap",
       "type": "flap",
       "anchor": [
-        -1.05,
+        -1.1,
         0.034,
-        0.45
+        0.35
       ],
       "range": [
         0.5,
@@ -280,11 +293,11 @@
         "hingeEdge": "top",
         "closedAngleDeg": 0,
         "openAngleDeg": -115,
-        "frontColor": "#4b4d5c",
-        "backColor": "#f2cf5a"
+        "frontColor": "#3f464f",
+        "backColor": "#e8944a"
       },
       "interactive": {
-        "focusPreset": "hearth_flap",
+        "focusPreset": "story_01_s4_flap",
         "extraAngleDeg": -22
       }
     }

@@ -18,8 +18,8 @@
         1
       ],
       "easing": "blendedSmooth",
-      "frontColor": "#e3efd2",
-      "backColor": "#3d3222"
+      "frontColor": "#f6ecd8",
+      "backColor": "#4a2c24"
     },
     "rightPage": {
       "range": [
@@ -27,79 +27,92 @@
         1
       ],
       "easing": "blendedSmooth",
-      "frontColor": "#dae8c5",
-      "backColor": "#3d3222"
+      "frontColor": "#f0e2c6",
+      "backColor": "#4a2c24"
     }
   },
   "environment": {
-    "backgroundColor": "#1b1411",
+    "backgroundColor": "#18202c",
     "fog": {
-      "color": "#1b1411",
+      "color": "#18202c",
       "near": 11,
       "far": 25
     }
   },
   "camera": {
     "basePosition": [
-      -0.24,
+      0.22,
       3.25,
-      6.08
+      6.1
     ],
     "baseTarget": [
       0.0,
-      0.85,
+      0.82,
       0.0
     ],
     "fov": 36,
     "focusPresets": {
       "overview": {
         "position": [
-          -0.24,
+          0.22,
           3.25,
-          6.08
+          6.1
         ],
         "target": [
           0.0,
-          0.85,
+          0.82,
           0.0
         ],
         "fov": 36
       },
-      "oni_gate": {
+      "story_02_s6_vfold": {
         "position": [
-          1.35,
-          2.15,
-          3.3
+          1.0,
+          2.0,
+          1.97
         ],
         "target": [
           0.0,
-          0.9,
-          0.52
+          0.45,
+          -0.58
         ],
-        "fov": 31
+        "fov": 32
       },
-      "companions_tab": {
+      "story_02_s6_link": {
         "position": [
-          2.25,
-          1.85,
-          3.35
+          1.0,
+          2.0,
+          3.11
         ],
         "target": [
-          1.35,
-          0.15,
+          0.0,
+          0.45,
+          0.56
+        ],
+        "fov": 32
+      },
+      "story_02_s6_tab": {
+        "position": [
+          2.15,
+          2.0,
+          3.6
+        ],
+        "target": [
+          1.15,
+          0.45,
           1.05
         ],
         "fov": 32
       },
-      "treasure_flap": {
+      "story_02_s6_flap": {
         "position": [
-          -1.85,
-          2.05,
-          3.1
+          -2.05,
+          2.0,
+          3.0
         ],
         "target": [
           -1.05,
-          0.25,
+          0.45,
           0.45
         ],
         "fov": 32
@@ -108,7 +121,7 @@
   },
   "gimmicks": [
     {
-      "id": "onigashima_vfold_01_s6",
+      "id": "story_02_s6_vfold",
       "type": "v_fold",
       "anchor": [
         0.0,
@@ -122,25 +135,25 @@
       "easing": "smoothstep",
       "params": {
         "wingWidth": 1.4,
-        "wingHeight": 1.44,
+        "wingHeight": 1.35,
         "foldAngleDeg": 35,
         "closedPitchDeg": -88.2,
-        "leftColor": "#695e6e",
-        "rightColor": "#7d7082",
-        "backColor": "#4d4452"
+        "leftColor": "#c8a24a",
+        "rightColor": "#d4b25e",
+        "backColor": "#9c7c34"
       },
       "interactive": {
-        "focusPreset": "oni_gate",
-        "tapPitchDeltaDeg": 6
+        "focusPreset": "story_02_s6_vfold",
+        "tapPitchDeltaDeg": 5
       }
     },
     {
-      "id": "oni_gate_link_02_s6",
+      "id": "story_02_s6_link",
       "type": "parallelogram_link",
       "anchor": [
         0.0,
         0.036,
-        0.52
+        0.56
       ],
       "range": [
         0.22,
@@ -148,67 +161,67 @@
       ],
       "easing": "easeOutCubic",
       "params": {
-        "armLength": 0.76,
+        "armLength": 0.74,
         "armSpacingZ": 0.34,
         "closedPitchDeg": 86,
         "openPitchDeg": 14,
         "keepPropLevel": true,
-        "armAColor": "#a89832",
-        "armBColor": "#bfad3e"
+        "armAColor": "#8a5a34",
+        "armBColor": "#f0e6d2"
       },
       "prop": {
         "parts": [
           {
             "size": [
-              1.14,
-              0.026,
-              0.52
+              0.95,
+              0.2,
+              0.36
             ],
             "pivotOffset": [
               0,
-              0.013,
+              0.12,
               0
             ],
-            "frontColor": "#858a7e",
-            "backColor": "#676b60"
+            "frontColor": "#8a5a34",
+            "backColor": "#8a5a34"
           },
           {
             "size": [
-              0.82,
+              0.06,
+              0.72,
+              0.06
+            ],
+            "pivotOffset": [
+              0,
+              0.55,
+              0
+            ],
+            "frontColor": "#6e4a2f",
+            "backColor": "#6e4a2f"
+          },
+          {
+            "size": [
+              0.52,
+              0.56,
+              0.04
+            ],
+            "pivotOffset": [
+              0.12,
               0.62,
-              0.34
-            ],
-            "pivotOffset": [
-              0,
-              0.336,
               0
             ],
-            "frontColor": "#b8a832",
-            "backColor": "#8f8123"
-          },
-          {
-            "size": [
-              1.06,
-              0.18,
-              0.44
-            ],
-            "pivotOffset": [
-              0,
-              0.736,
-              0
-            ],
-            "frontColor": "#3d3842",
-            "backColor": "#2b272e"
+            "frontColor": "#f0e6d2",
+            "backColor": "#f0e6d2"
           }
         ]
       },
       "interactive": {
-        "focusPreset": "oni_gate",
+        "focusPreset": "story_02_s6_link",
         "tapPitchDeltaDeg": 8
       }
     },
     {
-      "id": "companions_pull_tab_03_s6",
+      "id": "story_02_s6_tab",
       "type": "pull_tab",
       "anchor": [
         1.15,
@@ -225,29 +238,29 @@
         "tabHeight": 0.022,
         "tabDepth": 0.72,
         "closedOffset": [
-          0.0,
-          0.0,
-          0.0
+          0,
+          0,
+          0
         ],
         "openOffset": [
           0.5,
-          0.0,
-          0.0
+          0,
+          0
         ],
-        "frontColor": "#a4e65c",
-        "backColor": "#83bf3e"
+        "frontColor": "#e8b84e",
+        "backColor": "#c89c34"
       },
       "interactive": {
-        "focusPreset": "companions_tab",
+        "focusPreset": "story_02_s6_tab",
         "extraSlide": [
           0.22,
-          0.0,
-          0.0
+          0,
+          0
         ]
       }
     },
     {
-      "id": "treasure_flap_04_s6",
+      "id": "story_02_s6_flap",
       "type": "flap",
       "anchor": [
         -1.05,
@@ -266,11 +279,11 @@
         "hingeEdge": "top",
         "closedAngleDeg": 0,
         "openAngleDeg": -115,
-        "frontColor": "#858c32",
-        "backColor": "#abf56b"
+        "frontColor": "#a33b2e",
+        "backColor": "#f2d492"
       },
       "interactive": {
-        "focusPreset": "treasure_flap",
+        "focusPreset": "story_02_s6_flap",
         "extraAngleDeg": -22
       }
     }

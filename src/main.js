@@ -223,17 +223,30 @@ function showScreen(name) {
   if (name === 'toc') buildToc();
  if (name === 'book') requestAnimationFrame(resize); }
 function buildToc() {
+  // Grouped by story with compact text links (user instruction 2026-12-15: the
+  // per-spread button list neither fit nor scrolled). Story heading + numbered
+  // text links; scenes grouped at the end. The list itself scrolls as a safety.
   const el = $('#tocList'); el.innerHTML = '';
-  for (const story of CATALOGUE) story.spreads.forEach((_, i) => {
-    const b = document.createElement('button'); b.className = 'menu-btn'; b.textContent = `${story.title} ― 見開き${i + 1}`;
-    b.addEventListener('click', async () => { showScreen('book'); await openSpread(story.id, i); });
-    el.appendChild(b);
+  for (const story of CATALOGUE) {
+    const h = document.createElement('div'); h.className = 'toc-story'; h.textContent = story.title; el.appendChild(h);
+    const row = document.createElement('div'); row.className = 'toc-links';
+    story.spreads.forEach((_, i) => {
+      const a = document.createElement('button'); a.className = 'toc-link'; a.textContent = `見開き${i + 1}`;
+      a.addEventListener('click', async () => { showScreen('book'); await openSpread(story.id, i); });
+      row.appendChild(a);
+    });
+    el.appendChild(row);
+  }
+  loadBook().then(book => { if (!book) return;
+    const h = document.createElement('div'); h.className = 'toc-story'; h.textContent = 'レイヤーシーン'; el.appendChild(h);
+    const row = document.createElement('div'); row.className = 'toc-links';
+    for (const sc of book.scenes) {
+      const a = document.createElement('button'); a.className = 'toc-link'; a.textContent = sc.title;
+      a.addEventListener('click', async () => { showScreen('book'); await openScene(sc.sceneId, { withIntro: true }); });
+      row.appendChild(a);
+    }
+    el.appendChild(row);
   });
-  loadBook().then(book => { if (!book) return; for (const sc of book.scenes) {
-    const b = document.createElement('button'); b.className = 'menu-btn'; b.textContent = `シーン: ${sc.title}（レイヤー方式）`;
-    b.addEventListener('click', async () => { showScreen('book'); await openScene(sc.sceneId, { withIntro: true }); });
-    el.appendChild(b);
-  } });
   // story select buttons in the topbar
   const bar = $('#storyBtns'); bar.innerHTML = '';
   for (const story of CATALOGUE) { const b = document.createElement('button'); b.className = 'story-btn'; b.dataset.story = story.id; b.textContent = story.title; b.addEventListener('click', () => openSpread(story.id, 0)); bar.appendChild(b); }

@@ -62,7 +62,10 @@
   .stats { font-size: 11px; color: #9db0cc; font-variant-numeric: tabular-nums; display: flex; gap: 12px; }
   /* Implementation-side text mechanism (design doc has none): caption is a DOM overlay, never rendered into the 3D scene. See BUILD-NOTES.md */
   #caption { font-size: clamp(13px, 3.4vw, 15px); line-height: 1.6; color: #f4ecde; }
-  #tocList { display: flex; flex-direction: column; gap: 12px; margin-top: 20px; }
+  #tocList { display: flex; flex-direction: column; margin-top: 12px; overflow-y: auto; flex: 1; min-height: 0; padding-bottom: 12px; }
+  .toc-story { color: #e6b370; font-size: 15px; margin: 14px 0 2px; }
+  .toc-links { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+  .toc-link { background: none; border: none; color: #d8c9a3; font: inherit; font-size: 15px; padding: 7px 2px; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; text-align: left; }
   h2.screen-h { text-align: center; font-size: 22px; color: #f7e8c8; }
   @media (max-width: 640px) { .book-topbar { gap: 6px; } .book-topbar button, .book-dock button { padding: 0 9px; font-size: 12px; } }
 </style>
@@ -72,7 +75,7 @@
 </head>
 <body>
 <section id="screen-title" class="screen">
-  <div style="position:absolute;right:14px;bottom:34px;font-size:12px;color:#9db8e8;letter-spacing:.08em">v0.9.0</div>
+  <div style="position:absolute;right:14px;bottom:34px;font-size:12px;color:#9db8e8;letter-spacing:.08em">v0.10.0</div>
   <div class="pane-left"><div class="logo-lockup">
     <img src="assets/raise-upon-a-time-logo.jpg" alt="Raise Upon a Time ― A Book of Paper Worlds" style="width:min(420px,86vw);border-radius:14px;margin-bottom:10px">
     <h1>Raise Upon a Time</h1>

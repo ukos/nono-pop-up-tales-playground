@@ -18,8 +18,8 @@
         1
       ],
       "easing": "blendedSmooth",
-      "frontColor": "#eeedda",
-      "backColor": "#243245"
+      "frontColor": "#f2e5ce",
+      "backColor": "#4a2c24"
     },
     "rightPage": {
       "range": [
@@ -27,80 +27,93 @@
         1
       ],
       "easing": "blendedSmooth",
-      "frontColor": "#e6e5d0",
-      "backColor": "#243245"
+      "frontColor": "#ecd8b4",
+      "backColor": "#4a2c24"
     }
   },
   "environment": {
-    "backgroundColor": "#0e131f",
+    "backgroundColor": "#1a140e",
     "fog": {
-      "color": "#0e131f",
+      "color": "#1a140e",
       "near": 11,
       "far": 25
     }
   },
   "camera": {
     "basePosition": [
-      -0.22,
+      0.24,
       3.25,
-      6.06
+      6.1
     ],
     "baseTarget": [
       0.0,
-      0.85,
+      0.82,
       0.0
     ],
     "fov": 36,
     "focusPresets": {
       "overview": {
         "position": [
-          -0.22,
+          0.24,
           3.25,
-          6.06
+          6.1
         ],
         "target": [
           0.0,
-          0.85,
+          0.82,
           0.0
         ],
         "fov": 36
       },
-      "log_bridge": {
+      "story_03_s4_vfold": {
         "position": [
-          1.35,
-          2.15,
-          3.3
+          1.5,
+          2.0,
+          1.95
         ],
         "target": [
-          0.0,
-          0.88,
-          0.52
-        ],
-        "fov": 31
-      },
-      "march_tab": {
-        "position": [
-          2.25,
-          1.85,
-          3.35
-        ],
-        "target": [
-          1.35,
-          0.15,
-          1.05
+          0.5,
+          0.45,
+          -0.6
         ],
         "fov": 32
       },
-      "teahouse_flap": {
+      "story_03_s4_link": {
         "position": [
-          -1.85,
-          2.05,
-          3.1
+          -1.5,
+          2.0,
+          3.05
         ],
         "target": [
-          -1.05,
-          0.25,
-          0.45
+          -0.5,
+          0.45,
+          0.5
+        ],
+        "fov": 32
+      },
+      "story_03_s4_tab": {
+        "position": [
+          1.1,
+          2.0,
+          3.67
+        ],
+        "target": [
+          0.1,
+          0.45,
+          1.12
+        ],
+        "fov": 32
+      },
+      "story_03_s4_flap": {
+        "position": [
+          -2.1,
+          2.0,
+          2.9
+        ],
+        "target": [
+          -1.1,
+          0.45,
+          0.35
         ],
         "fov": 32
       }
@@ -108,12 +121,12 @@
   },
   "gimmicks": [
     {
-      "id": "waterfall_vfold_01_s4",
+      "id": "story_03_s4_vfold",
       "type": "v_fold",
       "anchor": [
-        0.0,
+        0.5,
         0.034,
-        -0.58
+        -0.6
       ],
       "range": [
         0.12,
@@ -121,26 +134,26 @@
       ],
       "easing": "smoothstep",
       "params": {
-        "wingWidth": 1.4,
-        "wingHeight": 1.46,
+        "wingWidth": 1.45,
+        "wingHeight": 1.2,
         "foldAngleDeg": 35,
         "closedPitchDeg": -88.2,
-        "leftColor": "#6386b5",
-        "rightColor": "#7a9cca",
-        "backColor": "#46648c"
+        "leftColor": "#b08a5a",
+        "rightColor": "#c09c68",
+        "backColor": "#86653e"
       },
       "interactive": {
-        "focusPreset": "log_bridge",
+        "focusPreset": "story_03_s4_vfold",
         "tapPitchDeltaDeg": 5
       }
     },
     {
-      "id": "log_bridge_link_02_s4",
+      "id": "story_03_s4_link",
       "type": "parallelogram_link",
       "anchor": [
-        0.0,
+        -0.5,
         0.036,
-        0.52
+        0.5
       ],
       "range": [
         0.22,
@@ -148,58 +161,86 @@
       ],
       "easing": "easeOutCubic",
       "params": {
-        "armLength": 0.72,
+        "armLength": 0.74,
         "armSpacingZ": 0.34,
         "closedPitchDeg": 86,
-        "openPitchDeg": 16,
+        "openPitchDeg": 14,
         "keepPropLevel": true,
-        "armAColor": "#7d6936",
-        "armBColor": "#917b42"
+        "armAColor": "#c8b088",
+        "armBColor": "#8a6a45"
       },
       "prop": {
         "parts": [
           {
             "size": [
-              1.46,
-              0.05,
-              0.42
+              0.95,
+              0.026,
+              0.54
             ],
             "pivotOffset": [
               0,
-              0.025,
+              0.013,
               0
             ],
-            "frontColor": "#947e41",
-            "backColor": "#73612e"
+            "frontColor": "#d9ccb8",
+            "backColor": "#b8ab97"
           },
           {
             "size": [
-              0.42,
-              0.44,
-              0.32
+              0.82,
+              0.56,
+              0.7
             ],
             "pivotOffset": [
               0,
-              0.27,
+              0.3,
               0
             ],
-            "frontColor": "#d6733a",
-            "backColor": "#ad5a29"
+            "frontColor": "#c8b088",
+            "backColor": "#c8b088"
+          },
+          {
+            "size": [
+              0.08,
+              0.78,
+              0.08
+            ],
+            "pivotOffset": [
+              0,
+              0.42,
+              0
+            ],
+            "frontColor": "#8a6a45",
+            "backColor": "#8a6a45"
+          },
+          {
+            "size": [
+              0.3,
+              0.2,
+              0.3
+            ],
+            "pivotOffset": [
+              0.3,
+              0.12,
+              0.2
+            ],
+            "frontColor": "#a33b2e",
+            "backColor": "#a33b2e"
           }
         ]
       },
       "interactive": {
-        "focusPreset": "log_bridge",
+        "focusPreset": "story_03_s4_link",
         "tapPitchDeltaDeg": 8
       }
     },
     {
-      "id": "animals_pull_tab_03_s4",
+      "id": "story_03_s4_tab",
       "type": "pull_tab",
       "anchor": [
-        1.15,
+        0.1,
         0.034,
-        1.05
+        1.12
       ],
       "range": [
         0.42,
@@ -211,34 +252,34 @@
         "tabHeight": 0.022,
         "tabDepth": 0.72,
         "closedOffset": [
-          0.0,
-          0.0,
-          0.0
+          0,
+          0,
+          0
         ],
         "openOffset": [
           0.5,
-          0.0,
-          0.0
+          0,
+          0
         ],
-        "frontColor": "#d9b84c",
-        "backColor": "#b39534"
+        "frontColor": "#d94f3d",
+        "backColor": "#b03a2a"
       },
       "interactive": {
-        "focusPreset": "march_tab",
+        "focusPreset": "story_03_s4_tab",
         "extraSlide": [
           0.22,
-          0.0,
-          0.0
+          0,
+          0
         ]
       }
     },
     {
-      "id": "teahouse_flap_04_s4",
+      "id": "story_03_s4_flap",
       "type": "flap",
       "anchor": [
-        -1.05,
+        -1.1,
         0.034,
-        0.45
+        0.35
       ],
       "range": [
         0.5,
@@ -252,11 +293,11 @@
         "hingeEdge": "top",
         "closedAngleDeg": 0,
         "openAngleDeg": -115,
-        "frontColor": "#b5b06d",
-        "backColor": "#f2ee99"
+        "frontColor": "#5b4a35",
+        "backColor": "#f0deb8"
       },
       "interactive": {
-        "focusPreset": "teahouse_flap",
+        "focusPreset": "story_03_s4_flap",
         "extraAngleDeg": -22
       }
     }

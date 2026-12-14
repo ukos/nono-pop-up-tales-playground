@@ -34,8 +34,8 @@
         1
       ],
       "easing": "blendedSmooth",
-      "frontColor": "#f0e7d1",
-      "backColor": "#3d2616"
+      "frontColor": "#eee2cc",
+      "backColor": "#4a2c24"
     },
     "rightPage": {
       "range": [
@@ -43,23 +43,23 @@
         1
       ],
       "easing": "blendedSmooth",
-      "frontColor": "#e8ddc3",
-      "backColor": "#3d2616"
+      "frontColor": "#e4d2ac",
+      "backColor": "#4a2c24"
     }
   },
   "environment": {
-    "backgroundColor": "#1d120c",
+    "backgroundColor": "#160f0a",
     "fog": {
-      "color": "#1d120c",
+      "color": "#160f0a",
       "near": 11,
       "far": 25
     }
   },
   "camera": {
     "basePosition": [
-      -0.22,
+      0.22,
       3.25,
-      6.08
+      6.1
     ],
     "baseTarget": [
       0.0,
@@ -70,9 +70,9 @@
     "focusPresets": {
       "overview": {
         "position": [
-          -0.22,
+          0.22,
           3.25,
-          6.08
+          6.1
         ],
         "target": [
           0.0,
@@ -81,55 +81,55 @@
         ],
         "fov": 36
       },
-      "backdrop": {
+      "story_08_s4_vfold": {
         "position": [
-          -1.25,
-          2.3,
+          1.5,
+          2.0,
+          1.95
+        ],
+        "target": [
+          0.5,
+          0.45,
+          -0.6
+        ],
+        "fov": 32
+      },
+      "story_08_s4_link": {
+        "position": [
+          -1.5,
+          2.0,
+          3.05
+        ],
+        "target": [
+          -0.5,
+          0.45,
+          0.5
+        ],
+        "fov": 32
+      },
+      "story_08_s4_tab": {
+        "position": [
+          1.1,
+          2.0,
+          3.67
+        ],
+        "target": [
+          0.1,
+          0.45,
+          1.12
+        ],
+        "fov": 32
+      },
+      "story_08_s4_flap": {
+        "position": [
+          -2.1,
+          2.0,
           2.9
         ],
         "target": [
-          0.0,
-          0.82,
-          -0.58
-        ],
-        "fov": 32
-      },
-      "centerpiece": {
-        "position": [
-          1.36,
-          2.1,
-          3.3
-        ],
-        "target": [
-          0.0,
-          0.84,
-          0.54
-        ],
-        "fov": 31
-      },
-      "pull_tab": {
-        "position": [
-          2.25,
-          1.85,
-          3.35
-        ],
-        "target": [
-          1.35,
-          0.15,
-          1.05
-        ],
-        "fov": 32
-      },
-      "flap": {
-        "position": [
-          -1.85,
-          2.05,
-          3.1
-        ],
-        "target": [
-          -1.05,
-          0.25,
-          0.45
+          -1.1,
+          0.45,
+          0.35
         ],
         "fov": 32
       }
@@ -137,137 +137,129 @@
   },
   "gimmicks": [
     {
-      "id": "red_cliff_vfold_01_s4",
+      "id": "story_08_s4_vfold",
       "type": "v_fold",
       "anchor": [
-        0.0,
+        0.5,
         0.034,
-        -0.58
+        -0.6
       ],
       "range": [
-        0.13,
-        0.83
+        0.12,
+        0.82
       ],
       "easing": "smoothstep",
       "params": {
-        "wingWidth": 1.4,
-        "wingHeight": 1.44,
-        "foldAngleDeg": 36,
+        "wingWidth": 1.3,
+        "wingHeight": 1.3,
+        "foldAngleDeg": 35,
         "closedPitchDeg": -88.2,
-        "leftColor": "#a8602b",
-        "rightColor": "#c97f32",
-        "backColor": "#75411a"
+        "leftColor": "#8a5a34",
+        "rightColor": "#9c6c40",
+        "backColor": "#684226"
       },
-      "tiers": [
-        {
-          "id": "red_cliff_vfold_01_tier",
-          "offset": [
-            0.0,
-            0.0,
-            -0.34
-          ],
-          "range": [
-            0.25,
-            0.92
-          ],
-          "easing": "smoothstep",
-          "params": {
-            "width": 2.16,
-            "height": 1.78,
-            "closedPitchDeg": -86.4,
-            "frontColor": "#e8c33a",
-            "backColor": "#b59422"
-          }
-        }
-      ],
       "interactive": {
-        "focusPreset": "backdrop",
+        "focusPreset": "story_08_s4_vfold",
         "tapPitchDeltaDeg": 5
       }
     },
     {
-      "id": "chained_fleet_link_02_s4",
+      "id": "story_08_s4_link",
       "type": "parallelogram_link",
       "anchor": [
-        0.0,
+        -0.5,
         0.036,
-        0.54
+        0.5
       ],
       "range": [
-        0.23,
+        0.22,
         0.9
       ],
       "easing": "easeOutCubic",
       "params": {
-        "armLength": 0.72,
+        "armLength": 0.74,
         "armSpacingZ": 0.34,
         "closedPitchDeg": 86,
-        "openPitchDeg": 15,
+        "openPitchDeg": 14,
         "keepPropLevel": true,
-        "armAColor": "#634e32",
-        "armBColor": "#78603e"
+        "armAColor": "#a88a5a",
+        "armBColor": "#7a5f36"
       },
       "prop": {
         "parts": [
           {
             "size": [
-              1.24,
-              0.03,
-              0.52
+              0.95,
+              0.026,
+              0.54
             ],
             "pivotOffset": [
               0,
-              0.015,
+              0.013,
               0
             ],
-            "frontColor": "#59472e",
-            "backColor": "#3d301f"
+            "frontColor": "#d9ccb8",
+            "backColor": "#b8ab97"
           },
           {
             "size": [
-              0.96,
+              0.82,
+              0.56,
+              0.7
+            ],
+            "pivotOffset": [
+              0,
+              0.3,
+              0
+            ],
+            "frontColor": "#a88a5a",
+            "backColor": "#a88a5a"
+          },
+          {
+            "size": [
+              0.08,
+              0.78,
+              0.08
+            ],
+            "pivotOffset": [
+              0,
               0.42,
-              0.34
-            ],
-            "pivotOffset": [
-              0,
-              0.24,
               0
             ],
-            "frontColor": "#8c6232",
-            "backColor": "#634420"
+            "frontColor": "#7a5f36",
+            "backColor": "#7a5f36"
           },
           {
             "size": [
-              0.76,
-              0.28,
-              0.22
+              0.3,
+              0.2,
+              0.3
             ],
             "pivotOffset": [
-              0,
-              0.59,
-              0
+              0.3,
+              0.12,
+              0.2
             ],
-            "frontColor": "#e6ae33",
-            "backColor": "#b5851d"
+            "frontColor": "#8a3b2e",
+            "backColor": "#8a3b2e"
           }
         ]
       },
       "interactive": {
-        "focusPreset": "centerpiece",
-        "tapPitchDeltaDeg": 9
+        "focusPreset": "story_08_s4_link",
+        "tapPitchDeltaDeg": 8
       }
     },
     {
-      "id": "fire_ship_tab_03_s4",
+      "id": "story_08_s4_tab",
       "type": "pull_tab",
       "anchor": [
-        1.15,
+        0.1,
         0.034,
-        1.05
+        1.12
       ],
       "range": [
-        0.43,
+        0.42,
         1.0
       ],
       "easing": "easeOutCubic",
@@ -276,37 +268,37 @@
         "tabHeight": 0.022,
         "tabDepth": 0.72,
         "closedOffset": [
-          0.0,
-          0.0,
-          0.0
+          0,
+          0,
+          0
         ],
         "openOffset": [
           0.5,
-          0.0,
-          0.0
+          0,
+          0
         ],
-        "frontColor": "#e68e2e",
-        "backColor": "#ad6518"
+        "frontColor": "#e07b39",
+        "backColor": "#b85f27"
       },
       "interactive": {
-        "focusPreset": "pull_tab",
+        "focusPreset": "story_08_s4_tab",
         "extraSlide": [
           0.22,
-          0.0,
-          0.0
+          0,
+          0
         ]
       }
     },
     {
-      "id": "smoke_screen_flap_04_s4",
+      "id": "story_08_s4_flap",
       "type": "flap",
       "anchor": [
-        -1.05,
+        -1.1,
         0.034,
-        0.45
+        0.35
       ],
       "range": [
-        0.52,
+        0.5,
         1.0
       ],
       "easing": "smoothstep",
@@ -317,11 +309,11 @@
         "hingeEdge": "top",
         "closedAngleDeg": 0,
         "openAngleDeg": -115,
-        "frontColor": "#4f4a45",
-        "backColor": "#f5e25b"
+        "frontColor": "#3f3226",
+        "backColor": "#e8c87a"
       },
       "interactive": {
-        "focusPreset": "flap",
+        "focusPreset": "story_08_s4_flap",
         "extraAngleDeg": -22
       }
     }

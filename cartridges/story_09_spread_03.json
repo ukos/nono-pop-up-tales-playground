@@ -5,21 +5,21 @@
   "meta": {
     "storyId": "story_09",
     "spreadIndex": 2,
-    "defaultSpreadT": 0.84,
+    "defaultSpreadT": 0.86,
     "emotions": {
       "劉備": {
-        "wrath": 0.2,
-        "fear": 0.25,
-        "respect": 0.85,
-        "loyalty": 0.85,
-        "ambition": 0.6
+        "wrath": 0.25,
+        "fear": 0.1,
+        "respect": 0.95,
+        "loyalty": 1.0,
+        "ambition": 0.75
       },
       "関羽・張飛": {
-        "wrath": 0.45,
+        "wrath": 0.3,
         "fear": 0.05,
-        "respect": 0.8,
-        "loyalty": 0.8,
-        "ambition": 0.55
+        "respect": 1.0,
+        "loyalty": 1.0,
+        "ambition": 0.65
       }
     }
   },
@@ -34,8 +34,8 @@
         1
       ],
       "easing": "blendedSmooth",
-      "frontColor": "#efe7d8",
-      "backColor": "#36322b"
+      "frontColor": "#f2e5ce",
+      "backColor": "#4a2c24"
     },
     "rightPage": {
       "range": [
@@ -43,14 +43,14 @@
         1
       ],
       "easing": "blendedSmooth",
-      "frontColor": "#e6dccb",
-      "backColor": "#36322b"
+      "frontColor": "#ecd8b4",
+      "backColor": "#4a2c24"
     }
   },
   "environment": {
-    "backgroundColor": "#171512",
+    "backgroundColor": "#181008",
     "fog": {
-      "color": "#171512",
+      "color": "#181008",
       "near": 11,
       "far": 25
     }
@@ -81,55 +81,55 @@
         ],
         "fov": 36
       },
-      "backdrop": {
+      "story_09_s3_vfold": {
         "position": [
-          -1.25,
-          2.3,
-          2.9
+          -1.55,
+          2.0,
+          1.93
         ],
         "target": [
-          0.0,
-          0.82,
-          -0.58
+          -0.55,
+          0.45,
+          -0.62
         ],
         "fov": 32
       },
-      "centerpiece": {
+      "story_09_s3_link": {
         "position": [
-          1.36,
-          2.1,
-          3.3
+          1.55,
+          2.0,
+          2.97
         ],
         "target": [
-          0.0,
-          0.84,
-          0.54
-        ],
-        "fov": 31
-      },
-      "pull_tab": {
-        "position": [
-          2.25,
-          1.85,
-          3.35
-        ],
-        "target": [
-          1.35,
-          0.15,
-          1.05
+          0.55,
+          0.45,
+          0.42
         ],
         "fov": 32
       },
-      "flap": {
+      "story_09_s3_tab": {
         "position": [
-          -1.85,
-          2.05,
-          3.1
+          -2.15,
+          2.0,
+          3.57
         ],
         "target": [
-          -1.05,
-          0.25,
-          0.45
+          -1.15,
+          0.45,
+          1.02
+        ],
+        "fov": 32
+      },
+      "story_09_s3_flap": {
+        "position": [
+          2.02,
+          2.0,
+          3.05
+        ],
+        "target": [
+          1.02,
+          0.45,
+          0.5
         ],
         "fov": 32
       }
@@ -137,137 +137,143 @@
   },
   "gimmicks": [
     {
-      "id": "zhuo_town_vfold_01_s3",
+      "id": "story_09_s3_vfold",
       "type": "v_fold",
       "anchor": [
-        0.0,
+        -0.55,
         0.034,
-        -0.58
+        -0.62
       ],
       "range": [
-        0.13,
-        0.83
+        0.12,
+        0.82
       ],
       "easing": "smoothstep",
       "params": {
         "wingWidth": 1.4,
-        "wingHeight": 1.44,
-        "foldAngleDeg": 36,
+        "wingHeight": 1.3,
+        "foldAngleDeg": 35,
         "closedPitchDeg": -88.2,
-        "leftColor": "#9e907a",
-        "rightColor": "#b0a28b",
-        "backColor": "#736857"
+        "leftColor": "#b08a3a",
+        "rightColor": "#c09c48",
+        "backColor": "#86652a"
       },
-      "tiers": [
-        {
-          "id": "zhuo_town_vfold_01_tier",
-          "offset": [
-            0.0,
-            0.0,
-            -0.34
-          ],
-          "range": [
-            0.25,
-            0.92
-          ],
-          "easing": "smoothstep",
-          "params": {
-            "width": 2.16,
-            "height": 1.78,
-            "closedPitchDeg": -86.4,
-            "frontColor": "#c9b396",
-            "backColor": "#9c8970"
-          }
-        }
-      ],
       "interactive": {
-        "focusPreset": "backdrop",
+        "focusPreset": "story_09_s3_vfold",
         "tapPitchDeltaDeg": 5
       }
     },
     {
-      "id": "notice_board_link_02_s3",
+      "id": "story_09_s3_link",
       "type": "parallelogram_link",
       "anchor": [
-        0.0,
+        0.55,
         0.036,
-        0.54
+        0.42
       ],
       "range": [
-        0.23,
+        0.22,
         0.9
       ],
       "easing": "easeOutCubic",
       "params": {
-        "armLength": 0.72,
+        "armLength": 0.74,
         "armSpacingZ": 0.34,
         "closedPitchDeg": 86,
-        "openPitchDeg": 15,
+        "openPitchDeg": 14,
         "keepPropLevel": true,
-        "armAColor": "#856242",
-        "armBColor": "#99724f"
+        "armAColor": "#8a5a34",
+        "armBColor": "#6e4525"
       },
       "prop": {
         "parts": [
           {
             "size": [
-              1.06,
-              0.024,
-              0.5
+              1.0,
+              0.026,
+              0.54
             ],
             "pivotOffset": [
               0,
-              0.012,
+              0.013,
               0
             ],
-            "frontColor": "#b8a78c",
-            "backColor": "#91826b"
+            "frontColor": "#d9ccb8",
+            "backColor": "#b8ab97"
           },
           {
             "size": [
-              0.74,
-              0.52,
+              0.12,
+              0.82,
+              0.12
+            ],
+            "pivotOffset": [
+              -0.36,
+              0.43,
+              0
+            ],
+            "frontColor": "#8a5a34",
+            "backColor": "#8a5a34"
+          },
+          {
+            "size": [
+              0.12,
+              0.82,
+              0.12
+            ],
+            "pivotOffset": [
+              0.36,
+              0.43,
+              0
+            ],
+            "frontColor": "#8a5a34",
+            "backColor": "#8a5a34"
+          },
+          {
+            "size": [
+              0.98,
+              0.15,
               0.18
             ],
             "pivotOffset": [
               0,
-              0.284,
+              0.9,
               0
             ],
-            "frontColor": "#f2e8cf",
-            "backColor": "#c9be9f"
+            "frontColor": "#6e4525",
+            "backColor": "#6e4525"
           },
           {
             "size": [
-              0.84,
-              0.14,
-              0.24
+              0.7,
+              0.1,
+              0.14
             ],
             "pivotOffset": [
               0,
-              0.614,
+              0.72,
               0
             ],
-            "frontColor": "#755436",
-            "backColor": "#543b24"
+            "frontColor": "#a8763e",
+            "backColor": "#a8763e"
           }
         ]
       },
       "interactive": {
-        "focusPreset": "centerpiece",
-        "tapPitchDeltaDeg": 9
+        "focusPreset": "story_09_s3_link",
+        "tapPitchDeltaDeg": 8
       }
     },
     {
-      "id": "brothers_meet_tab_03_s3",
+      "id": "story_09_s3_tab",
       "type": "pull_tab",
       "anchor": [
-        1.15,
+        -1.15,
         0.034,
-        1.05
+        1.02
       ],
       "range": [
-        0.43,
+        0.42,
         1.0
       ],
       "easing": "easeOutCubic",
@@ -276,37 +282,37 @@
         "tabHeight": 0.022,
         "tabDepth": 0.72,
         "closedOffset": [
-          0.0,
-          0.0,
-          0.0
+          0,
+          0,
+          0
         ],
         "openOffset": [
           0.5,
-          0.0,
-          0.0
+          0,
+          0
         ],
-        "frontColor": "#5e8c68",
-        "backColor": "#42664a"
+        "frontColor": "#e8b84e",
+        "backColor": "#c89c34"
       },
       "interactive": {
-        "focusPreset": "pull_tab",
+        "focusPreset": "story_09_s3_tab",
         "extraSlide": [
           0.22,
-          0.0,
-          0.0
+          0,
+          0
         ]
       }
     },
     {
-      "id": "realm_map_flap_04_s3",
+      "id": "story_09_s3_flap",
       "type": "flap",
       "anchor": [
-        -1.05,
+        1.02,
         0.034,
-        0.45
+        0.5
       ],
       "range": [
-        0.52,
+        0.5,
         1.0
       ],
       "easing": "smoothstep",
@@ -314,14 +320,14 @@
         "width": 0.72,
         "height": 0.022,
         "depth": 0.56,
-        "hingeEdge": "left",
+        "hingeEdge": "top",
         "closedAngleDeg": 0,
         "openAngleDeg": -115,
-        "frontColor": "#b89c72",
-        "backColor": "#f5dfb8"
+        "frontColor": "#59392a",
+        "backColor": "#f2d492"
       },
       "interactive": {
-        "focusPreset": "flap",
+        "focusPreset": "story_09_s3_flap",
         "extraAngleDeg": -22
       }
     }

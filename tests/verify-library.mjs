@@ -42,6 +42,10 @@ for (let sIdx = 1; sIdx <= 10; sIdx++) {
     assert.equal(new Set(c.gimmicks.map(g => g.id)).size, 4, `${c.cartridgeId}: gimmick ids unique`);
     for (const g of c.gimmicks) assert.ok(c.camera.focusPresets[g.interactive.focusPreset], `${c.cartridgeId}/${g.id}`);
     assert.ok(c.title && c.text.caption, `${c.cartridgeId}: title and caption present`);
+    // Rebuilt continuations (2026-12-15): every spread is its own scene, not a clone.
+    const sig = c => JSON.stringify(c.gimmicks.map(g => [g.anchor, g.prop ? g.prop.parts.map(p => p.size) : g.params]));
+    const sibs = [1, 2, 3, 4, 5, 6].filter(m => m !== n).map(m => JSON.parse(readFileSync(new URL(`../cartridges/${sid}_spread_${String(m).padStart(2, '0')}.json`, import.meta.url))));
+    for (const sib of sibs) assert.notEqual(sig(c), sig(sib), `${c.cartridgeId}: geometry must differ from ${sib.cartridgeId}`);
     assert.deepEqual(applyKinematics(c, 0.5, {}), applyKinematics(c, 0.5, {}));
     assert.notDeepEqual(applyKinematics(c, 0, {}), applyKinematics(c, 1, {}));
     count++;
