@@ -40,7 +40,7 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 100);
 camera.position.set(0.2, 3.3, 6.2);
-const controls = new OrbitControls(camera, canvas); controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.55; controls.minDistance = 2.2; controls.maxDistance = 12;
+const controls = new OrbitControls(camera, canvas); controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.55; controls.minDistance = 2.2; controls.maxDistance = 18;
 const rig = new CameraRig(camera, controls);
 const manager = new CartridgeManager(scene);
 
@@ -200,7 +200,7 @@ function buildToc() {
   updateNavUi();
 }
 buildToc();
-function resize() { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+function resize() { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); rig.setAspect(w / h); }
 window.addEventListener('resize', resize); resize(); refreshContinue(); showScreen('title');
 let last = performance.now();
 (function loop(now) { requestAnimationFrame(loop); const dt = Math.min(0.05, (now - last) / 1000); last = now;

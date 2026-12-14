@@ -98,3 +98,6 @@ TRUE root cause (found by local headless-Chrome reproduction with pixel reads, a
 
 ## v0.7.0 — visible version marker (user request 2026-12-15)
 The app showed no version anywhere, so the user could not tell whether an update had arrived (compounded by Pages/browser caching). A small "v0.7.0" badge is now fixed at the bottom-right of the title screen. Rule going forward: every published change bumps this visible version.
+
+## v0.7.2 — portrait framing fit (user request 2026-12-15)
+Camera specs are authored for landscape; in portrait phone aspect the book overflowed the frame. CameraRig now applies a fit correction below reference aspect 1.6: the correction factor sqrt(1.6/aspect) (capped at 2) is split between dollying the preset position back along the view direction and widening the fov (capped at 75deg). Applied uniformly to overview and focus presets via _adjust(); resize() feeds the live aspect through rig.setAspect(), which re-applies the current preset only when the camera is parked on one (manual orbit cancels it, as before). OrbitControls maxDistance raised 12 -> 18 for the longer portrait distances. Verified locally in headless Chrome: portrait 420x900 shows the whole book on the desk; landscape unchanged (factor 1 above 1.6).
