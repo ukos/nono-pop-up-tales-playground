@@ -9,7 +9,11 @@ import { makePaperTextures, paperMaterialFactory } from './paper.js';
 import { GimmickInteractionController } from './interaction.js';
 import { IntroSequenceController } from './intro.js';
 
-const CATALOGUE = [{ id: 'story_01', title: '霧の灯台と山並み', spreads: ['cartridges/story_01_spread_01.json'] }];
+const CATALOGUE = [
+  { id: 'story_01', title: '1: 三匹の子豚', spreads: ['cartridges/story_01_spread_01.json', 'cartridges/story_01_spread_02.json'] },
+  { id: 'story_02', title: '2: 桃太郎', spreads: ['cartridges/story_02_spread_01.json', 'cartridges/story_02_spread_02.json'] },
+  { id: 'story_03', title: '3: 金太郎', spreads: ['cartridges/story_03_spread_01.json', 'cartridges/story_03_spread_02.json'] },
+];
 const SAVE_KEY = 'pop_up_tales_save_v1';
 const $ = s => document.querySelector(s);
 
@@ -150,7 +154,7 @@ function showScreen(name) {
 function buildToc() {
   const el = $('#tocList'); el.innerHTML = '';
   for (const story of CATALOGUE) story.spreads.forEach((_, i) => {
-    const b = document.createElement('button'); b.className = 'menu-btn'; b.textContent = story.title;
+    const b = document.createElement('button'); b.className = 'menu-btn'; b.textContent = `${story.title} ― 見開き${i + 1}`;
     b.addEventListener('click', async () => { showScreen('book'); await openSpread(story.id, i); });
     el.appendChild(b);
   });

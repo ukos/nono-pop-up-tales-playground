@@ -1,11 +1,11 @@
 {
   "schemaVersion": "1.2.0",
   "cartridgeId": "story_01_spread_01",
-  "title": "霧の灯台と山並み",
+  "title": "わらの家と木の家",
   "meta": {
     "storyId": "story_01",
     "spreadIndex": 0,
-    "defaultSpreadT": 0.82
+    "defaultSpreadT": 0.84
   },
   "book": {
     "pageWidth": 2.4,
@@ -14,27 +14,27 @@
     "maxClosedAngleDeg": 88,
     "leftPage": {
       "range": [
-        0.0,
-        1.0
+        0,
+        1
       ],
       "easing": "blendedSmooth",
-      "frontColor": "#f3ead9",
-      "backColor": "#253447"
+      "frontColor": "#f4ebd6",
+      "backColor": "#3b4c3a"
     },
     "rightPage": {
       "range": [
-        0.0,
-        1.0
+        0,
+        1
       ],
       "easing": "blendedSmooth",
-      "frontColor": "#efe4d0",
-      "backColor": "#253447"
+      "frontColor": "#efe3c8",
+      "backColor": "#3b4c3a"
     }
   },
   "environment": {
-    "backgroundColor": "#0e1526",
+    "backgroundColor": "#141d18",
     "fog": {
-      "color": "#0e1526",
+      "color": "#141d18",
       "near": 11,
       "far": 25
     }
@@ -42,12 +42,12 @@
   "camera": {
     "basePosition": [
       0.2,
-      3.3,
-      6.2
+      3.25,
+      6.1
     ],
     "baseTarget": [
       0.0,
-      0.85,
+      0.82,
       0.0
     ],
     "fov": 36,
@@ -55,43 +55,43 @@
       "overview": {
         "position": [
           0.2,
-          3.3,
-          6.2
+          3.25,
+          6.1
         ],
         "target": [
           0.0,
-          0.85,
+          0.82,
           0.0
         ],
         "fov": 36
       },
-      "vfold_ridge": {
+      "meadow_hills": {
         "position": [
           -1.25,
-          2.35,
-          2.85
+          2.3,
+          2.9
         ],
         "target": [
           0.0,
-          0.85,
-          -0.62
+          0.82,
+          -0.58
         ],
         "fov": 32
       },
-      "lighthouse_link": {
+      "straw_house": {
         "position": [
-          1.45,
-          2.15,
-          3.45
+          1.4,
+          2.05,
+          3.35
         ],
         "target": [
           0.0,
-          0.92,
+          0.78,
           0.56
         ],
         "fov": 31
       },
-      "pull_tab_focus": {
+      "pig_run_tab": {
         "position": [
           2.25,
           1.85,
@@ -104,7 +104,7 @@
         ],
         "fov": 32
       },
-      "flap_focus": {
+      "wood_door_flap": {
         "position": [
           -1.85,
           2.05,
@@ -121,7 +121,7 @@
   },
   "gimmicks": [
     {
-      "id": "vfold_ridge_01",
+      "id": "meadow_vfold_01",
       "type": "v_fold",
       "anchor": [
         0.0,
@@ -129,48 +129,48 @@
         -0.58
       ],
       "range": [
-        0.15,
-        0.85
+        0.14,
+        0.84
       ],
       "easing": "smoothstep",
       "params": {
-        "wingWidth": 1.35,
-        "wingHeight": 1.48,
-        "foldAngleDeg": 38,
+        "wingWidth": 1.38,
+        "wingHeight": 1.4,
+        "foldAngleDeg": 36,
         "closedPitchDeg": -88.2,
-        "leftColor": "#d9c3a3",
-        "rightColor": "#e6d3b5",
-        "backColor": "#b8a182"
+        "leftColor": "#9ab57d",
+        "rightColor": "#acc490",
+        "backColor": "#6f8a57"
       },
       "tiers": [
         {
-          "id": "ridge_back_tier",
+          "id": "forest_back_tier",
           "offset": [
             0.0,
             0.0,
             -0.34
           ],
           "range": [
-            0.28,
-            0.94
+            0.26,
+            0.92
           ],
           "easing": "smoothstep",
           "params": {
             "width": 2.15,
-            "height": 1.82,
+            "height": 1.75,
             "closedPitchDeg": -86.4,
-            "frontColor": "#6d8998",
-            "backColor": "#536d7c"
+            "frontColor": "#547359",
+            "backColor": "#3e5942"
           }
         }
       ],
       "interactive": {
-        "focusPreset": "vfold_ridge",
+        "focusPreset": "meadow_hills",
         "tapPitchDeltaDeg": 5
       }
     },
     {
-      "id": "lighthouse_link_02",
+      "id": "straw_house_link_02",
       "type": "parallelogram_link",
       "anchor": [
         0.0,
@@ -178,72 +178,72 @@
         0.56
       ],
       "range": [
-        0.25,
+        0.24,
         0.9
       ],
       "easing": "easeOutCubic",
       "params": {
-        "armLength": 0.76,
+        "armLength": 0.7,
         "armSpacingZ": 0.34,
         "closedPitchDeg": 86,
-        "openPitchDeg": 14,
+        "openPitchDeg": 16,
         "keepPropLevel": true,
-        "armAColor": "#d59b6a",
-        "armBColor": "#e3ad7e"
+        "armAColor": "#c89b62",
+        "armBColor": "#d9ad73"
       },
       "prop": {
         "parts": [
           {
             "size": [
-              1.08,
+              1.06,
               0.024,
-              0.5
+              0.52
             ],
             "pivotOffset": [
               0,
               0.012,
               0
             ],
-            "frontColor": "#f7efe1",
-            "backColor": "#dfd3be"
+            "frontColor": "#c8b38a",
+            "backColor": "#a8936d"
           },
           {
             "size": [
-              0.42,
-              0.78,
-              0.34
+              0.68,
+              0.56,
+              0.4
             ],
             "pivotOffset": [
               0,
-              0.414,
+              0.304,
               0
             ],
-            "frontColor": "#faf5ec",
-            "backColor": "#e4dac9"
+            "frontColor": "#f0d38c",
+            "backColor": "#d1b36c"
           },
           {
             "size": [
-              0.52,
-              0.16,
-              0.42
+              0.84,
+              0.22,
+              0.48
             ],
             "pivotOffset": [
               0,
-              0.884,
+              0.694,
               0
             ],
-            "frontColor": "#c9624a",
-            "backColor": "#a44b36"
+            "frontColor": "#dfb14c",
+            "backColor": "#b88d32"
           }
         ]
       },
       "interactive": {
-        "focusPreset": "lighthouse_link",
-        "tapPitchDeltaDeg": 10
+        "focusPreset": "straw_house",
+        "tapPitchDeltaDeg": 11
       }
     },
     {
-      "id": "shore_pull_tab_03",
+      "id": "pig_run_pull_tab_03",
       "type": "pull_tab",
       "anchor": [
         1.15,
@@ -251,7 +251,7 @@
         1.05
       ],
       "range": [
-        0.45,
+        0.44,
         1.0
       ],
       "easing": "easeOutCubic",
@@ -269,20 +269,20 @@
           0.0,
           0.0
         ],
-        "frontColor": "#e09f5f",
-        "backColor": "#be8045"
+        "frontColor": "#e8a5a8",
+        "backColor": "#c98386"
       },
       "interactive": {
-        "focusPreset": "pull_tab_focus",
+        "focusPreset": "pig_run_tab",
         "extraSlide": [
-          0.22,
+          0.24,
           0.0,
           0.0
         ]
       }
     },
     {
-      "id": "cliff_flap_04",
+      "id": "wood_house_flap_04",
       "type": "flap",
       "anchor": [
         -1.05,
@@ -290,7 +290,7 @@
         0.45
       ],
       "range": [
-        0.55,
+        0.54,
         1.0
       ],
       "easing": "smoothstep",
@@ -298,19 +298,19 @@
         "width": 0.72,
         "height": 0.022,
         "depth": 0.56,
-        "hingeEdge": "top",
+        "hingeEdge": "left",
         "closedAngleDeg": 0,
         "openAngleDeg": -115,
-        "frontColor": "#7ea18a",
-        "backColor": "#f2d29b"
+        "frontColor": "#a47449",
+        "backColor": "#f2c6c2"
       },
       "interactive": {
-        "focusPreset": "flap_focus",
+        "focusPreset": "wood_door_flap",
         "extraAngleDeg": -22
       }
     }
   ],
   "text": {
-    "caption": "霧の灯台が、山並みの向こうで光っています。仕掛けをタップすると、近くで見られます。"
+    "caption": "三匹の子豚は、それぞれ家を建てました。わらの家と木の家です。仕掛けをタップすると、近くで見られます。"
   }
 }

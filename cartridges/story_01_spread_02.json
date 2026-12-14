@@ -1,11 +1,11 @@
 {
   "schemaVersion": "1.2.0",
   "cartridgeId": "story_01_spread_02",
-  "title": "霧の灯台と小さな山並み",
+  "title": "レンガの家と煙突のオオカミ",
   "meta": {
     "storyId": "story_01",
     "spreadIndex": 1,
-    "defaultSpreadT": 0.82
+    "defaultSpreadT": 0.86
   },
   "book": {
     "pageWidth": 2.4,
@@ -14,36 +14,36 @@
     "maxClosedAngleDeg": 88,
     "leftPage": {
       "range": [
-        0.0,
-        1.0
+        0,
+        1
       ],
       "easing": "blendedSmooth",
-      "frontColor": "#f4ecde",
-      "backColor": "#3b4d5e"
+      "frontColor": "#f2e5d0",
+      "backColor": "#4a2c24"
     },
     "rightPage": {
       "range": [
-        0.0,
-        1.0
+        0,
+        1
       ],
       "easing": "blendedSmooth",
-      "frontColor": "#f1e8d8",
-      "backColor": "#3b4d5e"
+      "frontColor": "#ecdcc3",
+      "backColor": "#4a2c24"
     }
   },
   "environment": {
-    "backgroundColor": "#1b1815",
+    "backgroundColor": "#1d1412",
     "fog": {
-      "color": "#1b1815",
+      "color": "#1d1412",
       "near": 11,
-      "far": 24
+      "far": 25
     }
   },
   "camera": {
     "basePosition": [
-      0.2,
-      3.3,
-      6.2
+      -0.22,
+      3.25,
+      6.05
     ],
     "baseTarget": [
       0.0,
@@ -54,9 +54,9 @@
     "focusPresets": {
       "overview": {
         "position": [
-          0.2,
-          3.3,
-          6.2
+          -0.22,
+          3.25,
+          6.05
         ],
         "target": [
           0.0,
@@ -65,33 +65,20 @@
         ],
         "fov": 36
       },
-      "vfold_ridge": {
+      "brick_house": {
         "position": [
-          -1.25,
-          2.35,
-          2.85
-        ],
-        "target": [
-          0.0,
-          0.85,
-          -0.62
-        ],
-        "fov": 32
-      },
-      "lighthouse_link": {
-        "position": [
-          1.45,
+          1.35,
           2.15,
-          3.45
+          3.3
         ],
         "target": [
           0.0,
-          0.92,
-          0.56
+          0.9,
+          0.52
         ],
         "fov": 31
       },
-      "pull_tab_focus": {
+      "steam_tab": {
         "position": [
           2.25,
           1.85,
@@ -104,7 +91,7 @@
         ],
         "fov": 32
       },
-      "flap_focus": {
+      "hearth_flap": {
         "position": [
           -1.85,
           2.05,
@@ -121,7 +108,7 @@
   },
   "gimmicks": [
     {
-      "id": "vfold_ridge_01",
+      "id": "dusk_hill_vfold_01",
       "type": "v_fold",
       "anchor": [
         0.0,
@@ -129,125 +116,113 @@
         -0.58
       ],
       "range": [
-        0.15,
-        0.85
+        0.12,
+        0.82
       ],
       "easing": "smoothstep",
       "params": {
-        "wingWidth": 1.35,
-        "wingHeight": 1.48,
-        "foldAngleDeg": 38,
+        "wingWidth": 1.4,
+        "wingHeight": 1.42,
+        "foldAngleDeg": 35,
         "closedPitchDeg": -88.2,
-        "leftColor": "#d9c3a3",
-        "rightColor": "#e6d3b5",
-        "backColor": "#c2ab8a"
+        "leftColor": "#8b9870",
+        "rightColor": "#9ca880",
+        "backColor": "#636e4d"
       },
-      "tiers": [
-        {
-          "id": "ridge_back_tier",
-          "offset": [
-            0.0,
-            0.0,
-            -0.34
-          ],
-          "range": [
-            0.28,
-            0.94
-          ],
-          "easing": "smoothstep",
-          "params": {
-            "width": 2.15,
-            "height": 1.82,
-            "closedPitchDeg": -86.4,
-            "frontColor": "#7b9891",
-            "backColor": "#627c76"
-          }
-        }
-      ],
       "interactive": {
-        "focusPreset": "vfold_ridge",
+        "focusPreset": "brick_house",
         "tapPitchDeltaDeg": 5
       }
     },
     {
-      "id": "lighthouse_link_02",
+      "id": "brick_house_link_02",
       "type": "parallelogram_link",
       "anchor": [
         0.0,
         0.036,
-        0.56
+        0.52
       ],
       "range": [
-        0.25,
+        0.22,
         0.9
       ],
       "easing": "easeOutCubic",
       "params": {
-        "armLength": 0.76,
+        "armLength": 0.74,
         "armSpacingZ": 0.34,
         "closedPitchDeg": 86,
         "openPitchDeg": 14,
         "keepPropLevel": true,
-        "armAColor": "#d98e5f",
-        "armBColor": "#e6a173"
+        "armAColor": "#9c523b",
+        "armBColor": "#b06249"
       },
       "prop": {
-        "id": "lighthouse_tower",
         "parts": [
           {
-            "kind": "card",
             "size": [
-              1.08,
-              0.024,
+              1.12,
+              0.026,
+              0.54
+            ],
+            "pivotOffset": [
+              0,
+              0.013,
+              0
+            ],
+            "frontColor": "#d9ccb8",
+            "backColor": "#b8ab97"
+          },
+          {
+            "size": [
+              0.74,
+              0.62,
+              0.44
+            ],
+            "pivotOffset": [
+              0,
+              0.336,
+              0
+            ],
+            "frontColor": "#b8553f",
+            "backColor": "#913f2d"
+          },
+          {
+            "size": [
+              0.88,
+              0.18,
               0.5
             ],
             "pivotOffset": [
               0,
-              0.012,
+              0.736,
               0
             ],
-            "frontColor": "#f7efe1",
-            "backColor": "#dfd3be"
+            "frontColor": "#5b6470",
+            "backColor": "#424954"
           },
           {
-            "kind": "card",
             "size": [
-              0.42,
-              0.78,
-              0.34
+              0.22,
+              0.34,
+              0.22
             ],
             "pivotOffset": [
-              0,
-              0.414,
-              0
+              0.24,
+              0.996,
+              -0.06
             ],
-            "frontColor": "#faf5ec",
-            "backColor": "#e4dac9"
-          },
-          {
-            "kind": "card",
-            "size": [
-              0.52,
-              0.16,
-              0.42
-            ],
-            "pivotOffset": [
-              0,
-              0.884,
-              0
-            ],
-            "frontColor": "#c95b48",
-            "backColor": "#a84838"
+            "frontColor": "#8f3d2b",
+            "backColor": "#6e2c1e"
           }
         ]
       },
       "interactive": {
-        "focusPreset": "lighthouse_link",
-        "tapPitchDeltaDeg": 10
+        "focusPreset": "brick_house",
+        "tapPitchDeltaDeg": 8
       }
     },
     {
-      "id": "shore_pull_tab_03",
+      "id": "cauldron_pull_tab_03",
       "type": "pull_tab",
       "anchor": [
         1.15,
@@ -255,7 +230,7 @@
         1.05
       ],
       "range": [
-        0.45,
+        0.42,
         1.0
       ],
       "easing": "easeOutCubic",
@@ -269,16 +244,15 @@
           0.0
         ],
         "openOffset": [
-          0.48,
+          0.5,
           0.0,
           0.0
         ],
-        "frontColor": "#e07a5f",
-        "backColor": "#c46248"
+        "frontColor": "#d98245",
+        "backColor": "#b0632e"
       },
       "interactive": {
-        "focusPreset": "pull_tab_focus",
-        "tapToggleSlide": true,
+        "focusPreset": "steam_tab",
         "extraSlide": [
           0.22,
           0.0,
@@ -287,7 +261,7 @@
       }
     },
     {
-      "id": "cliff_flap_04",
+      "id": "hearth_flap_04",
       "type": "flap",
       "anchor": [
         -1.05,
@@ -295,7 +269,7 @@
         0.45
       ],
       "range": [
-        0.55,
+        0.5,
         1.0
       ],
       "easing": "smoothstep",
@@ -306,17 +280,16 @@
         "hingeEdge": "top",
         "closedAngleDeg": 0,
         "openAngleDeg": -115,
-        "frontColor": "#81b29a",
-        "backColor": "#f2cc8f"
+        "frontColor": "#4b525c",
+        "backColor": "#f2a65a"
       },
       "interactive": {
-        "focusPreset": "flap_focus",
-        "tapToggleOpen": true,
+        "focusPreset": "hearth_flap",
         "extraAngleDeg": -22
       }
     }
   ],
   "text": {
-    "caption": "霧の灯台が、小さな山並みの向こうで光っています。仕掛けをタップすると、近くで見られます。"
+    "caption": "三匹めの子豚は、レンガの家を建てました。煙突には、オオカミが忍び寄っています。"
   }
 }

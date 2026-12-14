@@ -86,14 +86,21 @@ export const GIMMICK_REGISTRY = {
       hitMeshes: [tab, boat] };
   },
   flap(THREE, spec, mats) {
+    // Hinge semantics aligned with the delivered data (design §3 + prototype): the anchor is the
+    // hinge point; the panel extends away from it; axis is X for top/bottom, Z for left/right;
+    // front/back colours go on the +Y / -Y faces of the horizontal panel.
     const p = spec.params, group = new THREE.Group(); group.position.set(...spec.anchor);
-    // hinge along the top edge (z = -depth/2 for hingeEdge "top" in spread space): pivot at that edge, panel extends +z
-    const pivot = new THREE.Group(); pivot.position.set(0, 0, -p.depth / 2); group.add(pivot);
-    const panel = card(THREE, p.width, p.height, p.depth, p.frontColor, p.backColor, mats);
-    panel.position.set(0, p.height / 2, p.depth / 2); pivot.add(panel);
-    if (p.hingeEdge !== 'top') { /* v0.1 sample uses "top"; other edges recorded as future work in BUILD-NOTES */ }
+    const pivot = new THREE.Group(); group.add(pivot);
+    let axis = 'x', offset = [0, p.height / 2, p.depth / 2];
+    if (p.hingeEdge === 'bottom') { axis = 'x'; offset = [0, p.height / 2, -p.depth / 2]; }
+    else if (p.hingeEdge === 'left') { axis = 'z'; offset = [p.width / 2, p.height / 2, 0]; }
+    else if (p.hingeEdge === 'right') { axis = 'z'; offset = [-p.width / 2, p.height / 2, 0]; }
+    const geo = new THREE.BoxGeometry(p.width, p.height, p.depth);
+    const panel = new THREE.Mesh(geo, [mats.edge, mats.edge, mats.mat(p.frontColor), mats.mat(p.backColor), mats.edge, mats.edge]);
+    panel.castShadow = panel.receiveShadow = true;
+    panel.position.set(...offset); pivot.add(panel);
     return { id: spec.id, spec, group, focusPreset: spec.interactive?.focusPreset,
-      update(t, interaction) { const k = gimmickTransform(spec, t, interaction); pivot.rotation.x = k.angleRad; },
+      update(t, interaction) { const k = gimmickTransform(spec, t, interaction); pivot.rotation.x = 0; pivot.rotation.z = 0; pivot.rotation[axis] = k.angleRad; },
       hitMeshes: [panel] };
   },
 };

@@ -1,0 +1,281 @@
+{
+  "schemaVersion": "1.2.0",
+  "cartridgeId": "story_02_spread_02",
+  "title": "鬼ヶ島の門と宝船",
+  "meta": {
+    "storyId": "story_02",
+    "spreadIndex": 1,
+    "defaultSpreadT": 0.86
+  },
+  "book": {
+    "pageWidth": 2.4,
+    "pageDepth": 3.2,
+    "pageThickness": 0.032,
+    "maxClosedAngleDeg": 88,
+    "leftPage": {
+      "range": [
+        0,
+        1
+      ],
+      "easing": "blendedSmooth",
+      "frontColor": "#efe4d2",
+      "backColor": "#3d2228"
+    },
+    "rightPage": {
+      "range": [
+        0,
+        1
+      ],
+      "easing": "blendedSmooth",
+      "frontColor": "#e8dac5",
+      "backColor": "#3d2228"
+    }
+  },
+  "environment": {
+    "backgroundColor": "#1b1116",
+    "fog": {
+      "color": "#1b1116",
+      "near": 11,
+      "far": 25
+    }
+  },
+  "camera": {
+    "basePosition": [
+      -0.24,
+      3.25,
+      6.08
+    ],
+    "baseTarget": [
+      0.0,
+      0.85,
+      0.0
+    ],
+    "fov": 36,
+    "focusPresets": {
+      "overview": {
+        "position": [
+          -0.24,
+          3.25,
+          6.08
+        ],
+        "target": [
+          0.0,
+          0.85,
+          0.0
+        ],
+        "fov": 36
+      },
+      "oni_gate": {
+        "position": [
+          1.35,
+          2.15,
+          3.3
+        ],
+        "target": [
+          0.0,
+          0.9,
+          0.52
+        ],
+        "fov": 31
+      },
+      "companions_tab": {
+        "position": [
+          2.25,
+          1.85,
+          3.35
+        ],
+        "target": [
+          1.35,
+          0.15,
+          1.05
+        ],
+        "fov": 32
+      },
+      "treasure_flap": {
+        "position": [
+          -1.85,
+          2.05,
+          3.1
+        ],
+        "target": [
+          -1.05,
+          0.25,
+          0.45
+        ],
+        "fov": 32
+      }
+    }
+  },
+  "gimmicks": [
+    {
+      "id": "onigashima_vfold_01",
+      "type": "v_fold",
+      "anchor": [
+        0.0,
+        0.034,
+        -0.58
+      ],
+      "range": [
+        0.12,
+        0.82
+      ],
+      "easing": "smoothstep",
+      "params": {
+        "wingWidth": 1.4,
+        "wingHeight": 1.44,
+        "foldAngleDeg": 35,
+        "closedPitchDeg": -88.2,
+        "leftColor": "#5e606e",
+        "rightColor": "#707282",
+        "backColor": "#444652"
+      },
+      "interactive": {
+        "focusPreset": "oni_gate",
+        "tapPitchDeltaDeg": 6
+      }
+    },
+    {
+      "id": "oni_gate_link_02",
+      "type": "parallelogram_link",
+      "anchor": [
+        0.0,
+        0.036,
+        0.52
+      ],
+      "range": [
+        0.22,
+        0.9
+      ],
+      "easing": "easeOutCubic",
+      "params": {
+        "armLength": 0.76,
+        "armSpacingZ": 0.34,
+        "closedPitchDeg": 86,
+        "openPitchDeg": 14,
+        "keepPropLevel": true,
+        "armAColor": "#a83832",
+        "armBColor": "#bf453e"
+      },
+      "prop": {
+        "parts": [
+          {
+            "size": [
+              1.14,
+              0.026,
+              0.52
+            ],
+            "pivotOffset": [
+              0,
+              0.013,
+              0
+            ],
+            "frontColor": "#8a857e",
+            "backColor": "#6b6660"
+          },
+          {
+            "size": [
+              0.82,
+              0.62,
+              0.34
+            ],
+            "pivotOffset": [
+              0,
+              0.336,
+              0
+            ],
+            "frontColor": "#b83b32",
+            "backColor": "#8f2a23"
+          },
+          {
+            "size": [
+              1.06,
+              0.18,
+              0.44
+            ],
+            "pivotOffset": [
+              0,
+              0.736,
+              0
+            ],
+            "frontColor": "#383b42",
+            "backColor": "#27292e"
+          }
+        ]
+      },
+      "interactive": {
+        "focusPreset": "oni_gate",
+        "tapPitchDeltaDeg": 8
+      }
+    },
+    {
+      "id": "companions_pull_tab_03",
+      "type": "pull_tab",
+      "anchor": [
+        1.15,
+        0.034,
+        1.05
+      ],
+      "range": [
+        0.42,
+        1.0
+      ],
+      "easing": "easeOutCubic",
+      "params": {
+        "tabWidth": 0.48,
+        "tabHeight": 0.022,
+        "tabDepth": 0.72,
+        "closedOffset": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "openOffset": [
+          0.5,
+          0.0,
+          0.0
+        ],
+        "frontColor": "#e6b85c",
+        "backColor": "#bf933e"
+      },
+      "interactive": {
+        "focusPreset": "companions_tab",
+        "extraSlide": [
+          0.22,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "id": "treasure_flap_04",
+      "type": "flap",
+      "anchor": [
+        -1.05,
+        0.034,
+        0.45
+      ],
+      "range": [
+        0.5,
+        1.0
+      ],
+      "easing": "smoothstep",
+      "params": {
+        "width": 0.72,
+        "height": 0.022,
+        "depth": 0.56,
+        "hingeEdge": "top",
+        "closedAngleDeg": 0,
+        "openAngleDeg": -115,
+        "frontColor": "#8c4a32",
+        "backColor": "#f5cf6b"
+      },
+      "interactive": {
+        "focusPreset": "treasure_flap",
+        "extraAngleDeg": -22
+      }
+    }
+  ],
+  "text": {
+    "caption": "桃太郎は犬・猿・雉をお供に、鬼ヶ島の門へたどり着きました。宝船が待っています。"
+  }
+}

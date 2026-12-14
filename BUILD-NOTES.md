@@ -42,6 +42,14 @@ Intake-checked against the v0.1 design: cartridge diff is value/colour changes p
 - §6: rustle threshold |Δt| > 0.003. Audio unlock remains click/touchend/input per the house iOS rule (design lists pointerdown too; pointerdown is not treated as an unlock gesture here — recorded deviation).
 - Known leftover: the old cartridge file `cartridges/story_01_spread_02.json` remains on the playground repo (snapshot pushes cannot delete files); it is unreferenced by the catalogue.
 
+## v0.3 — story library: 3 stories × 2 spreads (delivered 2026-12-15 via user)
+Source: two chat definitions (story_01 三匹の子豚； story_02 桃太郎 / story_03 金太郎） plus the integrated-prototype ZIP (`raise-upon-a-time-prototype.zip`, Gemini environment). Intake: the ZIP's `data/stories.json` matched both chat definitions on every checked discriminator (titles, cartridgeIds, meta, tapPitchDeltaDeg straw 11 vs brick 8, hingeEdge pattern, focusPreset resolution), so the JSON was taken as the machine-readable source and split into per-spread cartridge files. The lighthouse sample cartridge is REPLACED (user instruction): story_01 is now 三匹の子豚； the former story_02 placeholder （夕暮れの港） in the first delivery was superseded by the second delivery's 桃太郎.
+- Library: story_01 三匹の子豚 / story_02 桃太郎 / story_03 金太郎， 2 spreads each, 24 gimmicks total. Catalogue, TOC, story buttons, prev/next and neighbour preload all run off the same CATALOGUE table.
+- **flap hingeEdge "left"** (3 of 6 flaps): previously unimplemented in our builder. Aligned to the delivered prototype's semantics: anchor = hinge point, panel extends +X for "left" (axis Z), +Z for "top" (axis X), front/back colours on +Y/−Y faces, shared edge material elsewhere.
+- Captions: spreads arrived without text; implementation-side captions were added per spread under the existing `text.caption` mechanism (see v0.1 decision 1).
+- Logo: the ZIP's splash SVG (`assets/raise-upon-a-time-logo.svg`) is shown on the title screen. It is a prototype-grade SVG wordmark, not the adopted logo artwork from the logo prompt — recorded as provisional.
+- The ZIP's own index.html (single-file prototype) was NOT adopted; integration is into this repo's modular engine, per the standing routing (Gemini deliverables are integrated on nono's side; its stated behaviour was re-verified here via tests/verify-library.mjs + verify-three.mjs over all 6 spreads).
+
 ## Verification
 - `node tests/verify.mjs` — schema/gimmick-type coverage, apply(t) determinism (0.5 → 0.9 → 0.5 identical), page flattening monotonicity, range clamping, easing endpoints, tap isolation (only the tapped gimmick changes), every gimmick's focusPreset exists in the cartridge, StoryNavigator stale-load discard. All passed 2026-12-14.
 - `node tests/verify-three.mjs` — headless Three.js check: all 4 gimmick builders build from the real cartridge, move between t=0 and t=1, change under tap state, and are deterministic in the scene graph. Passed 2026-12-14.

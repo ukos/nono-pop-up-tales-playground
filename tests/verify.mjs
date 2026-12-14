@@ -17,9 +17,9 @@ assert.equal(rangeProgress(-1, [0.15, 0.85]), 0); assert.equal(rangeProgress(2, 
 // easings stay in [0,1] endpoints
 for (const [n, f] of Object.entries(EASINGS)) { assert.ok(Math.abs(f(0)) < 1e-9 && Math.abs(f(1) - 1) < 1e-9, n); }
 // interaction changes only the tapped gimmick's transform
-const tapped = applyKinematics(cart, 1, { shore_pull_tab_03: true });
-assert.notDeepEqual(tapped.gimmicks.shore_pull_tab_03, applyKinematics(cart, 1, {}).gimmicks.shore_pull_tab_03);
-assert.deepEqual(tapped.gimmicks.cliff_flap_04, applyKinematics(cart, 1, {}).gimmicks.cliff_flap_04);
+const tapped = applyKinematics(cart, 1, { pig_run_pull_tab_03: true });
+assert.notDeepEqual(tapped.gimmicks.pig_run_pull_tab_03, applyKinematics(cart, 1, {}).gimmicks.pig_run_pull_tab_03);
+assert.deepEqual(tapped.gimmicks.wood_house_flap_04, applyKinematics(cart, 1, {}).gimmicks.wood_house_flap_04);
 // focus presets referenced by gimmicks all exist
 for (const g of cart.gimmicks) assert.ok(cart.camera.focusPresets[g.interactive.focusPreset], g.id);
 // StoryNavigator race guard: slow first load must be discarded after a newer load
