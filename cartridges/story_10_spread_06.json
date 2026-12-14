@@ -5,7 +5,7 @@
   "meta": {
     "storyId": "story_10",
     "spreadIndex": 5,
-    "defaultSpreadT": 0.86,
+    "defaultSpreadT": 1.0,
     "emotions": {
       "ベル": {
         "wrath": 0.05,

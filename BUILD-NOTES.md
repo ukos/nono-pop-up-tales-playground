@@ -134,3 +134,8 @@ User ordered nono to draw the piece art directly (「ギミックの絵はお前
 
 ## v0.14.0 — piece art complete (126 of 126)
 After the provider rate limit cleared (user asked 「上限解けた？」; a single test generation succeeded), the remaining 73 images were generated in two waves with fewer parallel workers: v-fold pictures 60/60, prop fronts 60/60, flap fronts 6/6 — the full expected set verified file-by-file (126 files, no missing, no extras, all valid JPEG). Two previously declined pictures were recomposed and succeeded: story_03_spread_01_vfold (rock-lifting strength feat instead of sumo wrestling) and story_05_spread_05_vfold (empty glass case on a flower hill, no figures); story_05_spread_03_vfold also succeeded with the miners-with-lanterns composition. PIECE_ART sets now list all 60 cartridge ids for both vfold and prop. Headless screenshot verified on story_08 spread_01: v-fold wings carry the fog-river scene and the centre prop stands as one plane with the golden-sailed war junk. Flap generic art remains unassigned to specific flaps (no mapping designed yet).
+
+## v0.14.1 (2026-12-15) — starts fully open
+- User: 「スタートが0.84と半端なのはなに？」. Cause: the intro opened each spread only to the cartridge's meta.defaultSpreadT (story_01_spread_01 = 0.84, the other originals 0.84, continuations 0.86) — a leftover of the design sample's example value (0.82), carried into all 60 cartridges. A picture book spread should open fully.
+- Fix (data): defaultSpreadT = 1.0 in all 60 cartridges. The mechanism is kept (a future cartridge may still specify less); scene spreads already opened to 1. 「つづきから」 still restores the reader's own last t, unchanged.
+- Verified: verify.mjs pass; headless open of story_01 spread_01 settles at spreadT = 1.00 after the intro.
