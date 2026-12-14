@@ -59,9 +59,9 @@ let controllers = [], pagePivots = null, currentCartridge = null, spreadT = 0, a
 let scenePlayer = null, currentSceneId = null;
 let backdropCard = null;
 // Delivered backdrop art (instruction doc 2026-12-15): one framed picture card per
-// spread, standing behind the book. Stories 1-4 delivered 2026-12-15 (24 of 60).
+// spread, standing behind the book. Stories 1-5 delivered 2026-12-15 (30 of 60).
 const ART = {};
-for (const sid of ['story_01', 'story_02', 'story_03', 'story_04']) for (let n = 1; n <= 6; n++) ART[`${sid}_spread_0${n}`] = `art/${sid}_spread_0${n}.jpg`;
+for (const sid of ['story_01', 'story_02', 'story_03', 'story_04', 'story_05']) for (let n = 1; n <= 6; n++) ART[`${sid}_spread_0${n}`] = `art/${sid}_spread_0${n}.jpg`;
 const interactionState = { tappedIds: new Set() };
 const interactionProxy = () => Object.fromEntries([...interactionState.tappedIds].map(id => [id, true]));
 
