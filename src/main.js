@@ -57,6 +57,11 @@ const mats = paperMaterialFactory(THREE, textures);
 manager.markShared(mats.edge);
 let controllers = [], pagePivots = null, currentCartridge = null, spreadT = 0, autoplay = false, ornaments = [];
 let scenePlayer = null, currentSceneId = null;
+let backdropCard = null;
+// Delivered backdrop art (instruction doc 2026-12-15): one framed picture card per
+// spread, standing behind the book. Stories 1-4 delivered 2026-12-15 (24 of 60).
+const ART = {};
+for (const sid of ['story_01', 'story_02', 'story_03', 'story_04']) for (let n = 1; n <= 6; n++) ART[`${sid}_spread_0${n}`] = `art/${sid}_spread_0${n}.jpg`;
 const interactionState = { tappedIds: new Set() };
 const interactionProxy = () => Object.fromEntries([...interactionState.tappedIds].map(id => [id, true]));
 
@@ -110,6 +115,18 @@ function buildSpread(cart) {
     const star = new THREE.Mesh(starGeo, gold); star.position.y = -(4.3 - oy); star.castShadow = true; g.add(star);
     g.userData.phase = i * 1.7; root.add(g); ornaments.push(g);
   });
+  backdropCard = null;
+  const artUrl = ART[cart.cartridgeId];
+  if (artUrl) {
+    const g = new THREE.Group();
+    const frame = new THREE.Mesh(new THREE.BoxGeometry(2.86, 3.56, 0.05), mats.mat('#2e2118'));
+    frame.position.z = -0.032; frame.castShadow = true; g.add(frame);
+    const tex = new THREE.TextureLoader().load(artUrl); tex.colorSpace = THREE.SRGBColorSpace;
+    const pic = new THREE.Mesh(new THREE.PlaneGeometry(2.72, 3.4), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95 }));
+    pic.receiveShadow = true; g.add(pic);
+    g.position.set(0, 0.3, -1.78); g.rotation.x = -0.05;
+    root.add(g); backdropCard = g; manager.track(tex);
+  }
   controllers = (cart.gimmicks || []).map(spec => { const c = buildGimmick(THREE, spec, mats); root.add(c.group); c.group.traverse(o => { o.userData.gimmickId = spec.id; }); return c; });
   // resource bookkeeping (design §5): geometries are owned; cached paper materials + edge + maps are shared
   root.traverse(o => { if (o.geometry) manager.track(o.geometry); });
@@ -133,6 +150,7 @@ function setSpreadT(t, instant = false) {
   pagePivots.left.rotation.z = -k.pages.left; pagePivots.right.rotation.z = k.pages.right;
   for (const c of controllers) c.update(spreadT, interactionProxy());
   for (const o of ornaments) o.rotation.z = Math.sin(spreadT * Math.PI + o.userData.phase) * 0.07;
+  if (backdropCard) backdropCard.position.y = 0.3 + spreadT * 1.25;
   if (instant) sound.resetSpreadTracker(spreadT);
 }
 
