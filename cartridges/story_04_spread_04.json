@@ -1,0 +1,332 @@
+{
+  "schemaVersion": "1.2.0",
+  "cartridgeId": "story_04_spread_04",
+  "title": "旧友との再会",
+  "meta": {
+    "storyId": "story_04",
+    "spreadIndex": 3,
+    "defaultSpreadT": 0.86,
+    "emotions": {
+      "李徴": {
+        "wrath": 0.25,
+        "fear": 0.6,
+        "respect": 0.9,
+        "loyalty": 0.65,
+        "ambition": 0.55
+      },
+      "袁傪": {
+        "wrath": 0.1,
+        "fear": 0.2,
+        "respect": 0.95,
+        "loyalty": 0.95,
+        "ambition": 0.3
+      }
+    }
+  },
+  "book": {
+    "pageWidth": 2.4,
+    "pageDepth": 3.2,
+    "pageThickness": 0.032,
+    "maxClosedAngleDeg": 88,
+    "leftPage": {
+      "range": [
+        0,
+        1
+      ],
+      "easing": "blendedSmooth",
+      "frontColor": "#f0eed8",
+      "backColor": "#2d2f42"
+    },
+    "rightPage": {
+      "range": [
+        0,
+        1
+      ],
+      "easing": "blendedSmooth",
+      "frontColor": "#e8e6cb",
+      "backColor": "#2d2f42"
+    }
+  },
+  "environment": {
+    "backgroundColor": "#161824",
+    "fog": {
+      "color": "#161824",
+      "near": 11,
+      "far": 25
+    }
+  },
+  "camera": {
+    "basePosition": [
+      -0.22,
+      3.25,
+      6.08
+    ],
+    "baseTarget": [
+      0.0,
+      0.84,
+      0.0
+    ],
+    "fov": 36,
+    "focusPresets": {
+      "overview": {
+        "position": [
+          -0.22,
+          3.25,
+          6.08
+        ],
+        "target": [
+          0.0,
+          0.84,
+          0.0
+        ],
+        "fov": 36
+      },
+      "backdrop": {
+        "position": [
+          -1.25,
+          2.3,
+          2.9
+        ],
+        "target": [
+          0.0,
+          0.82,
+          -0.58
+        ],
+        "fov": 32
+      },
+      "centerpiece": {
+        "position": [
+          1.36,
+          2.1,
+          3.3
+        ],
+        "target": [
+          0.0,
+          0.84,
+          0.54
+        ],
+        "fov": 31
+      },
+      "pull_tab": {
+        "position": [
+          2.25,
+          1.85,
+          3.35
+        ],
+        "target": [
+          1.35,
+          0.15,
+          1.05
+        ],
+        "fov": 32
+      },
+      "flap": {
+        "position": [
+          -1.85,
+          2.05,
+          3.1
+        ],
+        "target": [
+          -1.05,
+          0.25,
+          0.45
+        ],
+        "fov": 32
+      }
+    }
+  },
+  "gimmicks": [
+    {
+      "id": "dawn_ridge_vfold_01_s4",
+      "type": "v_fold",
+      "anchor": [
+        0.0,
+        0.034,
+        -0.58
+      ],
+      "range": [
+        0.13,
+        0.83
+      ],
+      "easing": "smoothstep",
+      "params": {
+        "wingWidth": 1.4,
+        "wingHeight": 1.44,
+        "foldAngleDeg": 36,
+        "closedPitchDeg": -88.2,
+        "leftColor": "#7c82a1",
+        "rightColor": "#989db8",
+        "backColor": "#565b75"
+      },
+      "tiers": [
+        {
+          "id": "dawn_ridge_vfold_01_tier",
+          "offset": [
+            0.0,
+            0.0,
+            -0.34
+          ],
+          "range": [
+            0.25,
+            0.92
+          ],
+          "easing": "smoothstep",
+          "params": {
+            "width": 2.16,
+            "height": 1.78,
+            "closedPitchDeg": -86.4,
+            "frontColor": "#d9c89c",
+            "backColor": "#a89973"
+          }
+        }
+      ],
+      "interactive": {
+        "focusPreset": "backdrop",
+        "tapPitchDeltaDeg": 5
+      }
+    },
+    {
+      "id": "recital_rock_link_02_s4",
+      "type": "parallelogram_link",
+      "anchor": [
+        0.0,
+        0.036,
+        0.54
+      ],
+      "range": [
+        0.23,
+        0.9
+      ],
+      "easing": "easeOutCubic",
+      "params": {
+        "armLength": 0.72,
+        "armSpacingZ": 0.34,
+        "closedPitchDeg": 86,
+        "openPitchDeg": 15,
+        "keepPropLevel": true,
+        "armAColor": "#7d7b6d",
+        "armBColor": "#919080"
+      },
+      "prop": {
+        "parts": [
+          {
+            "size": [
+              1.12,
+              0.03,
+              0.52
+            ],
+            "pivotOffset": [
+              0,
+              0.015,
+              0
+            ],
+            "frontColor": "#8c8a7b",
+            "backColor": "#69675b"
+          },
+          {
+            "size": [
+              0.58,
+              0.58,
+              0.34
+            ],
+            "pivotOffset": [
+              -0.12,
+              0.32,
+              0
+            ],
+            "frontColor": "#d1be52",
+            "backColor": "#9e8e33"
+          },
+          {
+            "size": [
+              0.46,
+              0.24,
+              0.3
+            ],
+            "pivotOffset": [
+              0.28,
+              0.15,
+              0.06
+            ],
+            "frontColor": "#6e623e",
+            "backColor": "#52482c"
+          }
+        ]
+      },
+      "interactive": {
+        "focusPreset": "centerpiece",
+        "tapPitchDeltaDeg": 9
+      }
+    },
+    {
+      "id": "scroll_pull_tab_03_s4",
+      "type": "pull_tab",
+      "anchor": [
+        1.15,
+        0.034,
+        1.05
+      ],
+      "range": [
+        0.43,
+        1.0
+      ],
+      "easing": "easeOutCubic",
+      "params": {
+        "tabWidth": 0.48,
+        "tabHeight": 0.022,
+        "tabDepth": 0.72,
+        "closedOffset": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "openOffset": [
+          0.5,
+          0.0,
+          0.0
+        ],
+        "frontColor": "#f2f1c9",
+        "backColor": "#c7c597"
+      },
+      "interactive": {
+        "focusPreset": "pull_tab",
+        "extraSlide": [
+          0.22,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "id": "thicket_curtain_flap_04_s4",
+      "type": "flap",
+      "anchor": [
+        -1.05,
+        0.034,
+        0.45
+      ],
+      "range": [
+        0.52,
+        1.0
+      ],
+      "easing": "smoothstep",
+      "params": {
+        "width": 0.72,
+        "height": 0.022,
+        "depth": 0.56,
+        "hingeEdge": "top",
+        "closedAngleDeg": 0,
+        "openAngleDeg": -115,
+        "frontColor": "#4f6b5e",
+        "backColor": "#f5efb8"
+      },
+      "interactive": {
+        "focusPreset": "flap",
+        "extraAngleDeg": -22
+      }
+    }
+  ],
+  "text": {
+    "caption": "通りかかった袁傪に、李徴は草むらから声をかけました。旧友は驚きながらも、馬を止めました。"
+  }
+}

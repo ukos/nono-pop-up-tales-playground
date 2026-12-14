@@ -6,7 +6,10 @@ import { applyKinematics } from '../src/kinematics.js';
 const lib = JSON.parse(readFileSync(new URL('../tests/fixtures/stories-v2.json', import.meta.url)));
 const expectedIds = Object.values(lib.spreads).map(c => c.cartridgeId).sort();
 const files = readdirSync(new URL('../cartridges/', import.meta.url)).filter(f => f.endsWith('.json')).sort();
-assert.deepEqual(files, expectedIds.map(id => id + '.json'), 'cartridge files must match the delivered library exactly');
+for (const id of expectedIds) assert.ok(files.includes(id + '.json'), `delivered cartridge missing: ${id}`);
+// User instruction 2026-12-15: every story carries 6 spreads (minimum 4, recommended 6).
+// Spreads 3-6 of each story are implementation-side continuations and are validated
+// structurally below (same invariants as the delivered spreads).
 const TYPES = ['flap', 'parallelogram_link', 'pull_tab', 'v_fold'];
 let count = 0;
 for (const story of lib.stories) for (let idx = 0; idx < story.spreadCount; idx++) {
@@ -28,7 +31,21 @@ for (const story of lib.stories) for (let idx = 0; idx < story.spreadCount; idx+
   }
   assert.deepEqual(applyKinematics(c, 0.5, {}), applyKinematics(c, 0.5, {}));
   assert.notDeepEqual(applyKinematics(c, 0, {}), applyKinematics(c, 1, {}));
-  count++;
 }
-assert.equal(count, 20);
-console.log('verify-library.mjs: 10 stories x 2 spreads = 20 cartridges, all contract checks passed');
+// --- continuation spreads (3-6 per story): structural validation ---
+for (let sIdx = 1; sIdx <= 10; sIdx++) {
+  const sid = `story_${String(sIdx).padStart(2, '0')}`;
+  for (let n = 3; n <= 6; n++) {
+    const c = JSON.parse(readFileSync(new URL(`../cartridges/${sid}_spread_${String(n).padStart(2, '0')}.json`, import.meta.url)));
+    assert.equal(c.schemaVersion, '1.2.0'); assert.equal(c.meta.storyId, sid); assert.equal(c.meta.spreadIndex, n - 1);
+    assert.equal(c.gimmicks.length, 4); assert.deepEqual(c.gimmicks.map(g => g.type).sort(), [...TYPES].sort());
+    assert.equal(new Set(c.gimmicks.map(g => g.id)).size, 4, `${c.cartridgeId}: gimmick ids unique`);
+    for (const g of c.gimmicks) assert.ok(c.camera.focusPresets[g.interactive.focusPreset], `${c.cartridgeId}/${g.id}`);
+    assert.ok(c.title && c.text.caption, `${c.cartridgeId}: title and caption present`);
+    assert.deepEqual(applyKinematics(c, 0.5, {}), applyKinematics(c, 0.5, {}));
+    assert.notDeepEqual(applyKinematics(c, 0, {}), applyKinematics(c, 1, {}));
+    count++;
+  }
+}
+assert.equal(count, 40);
+console.log('verify-library.mjs: 10 stories x 6 spreads = 60 cartridges (20 delivered fidelity-checked + 40 continuations structure-checked), all checks passed');

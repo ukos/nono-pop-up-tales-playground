@@ -1,0 +1,316 @@
+{
+  "schemaVersion": "1.2.0",
+  "cartridgeId": "story_03_spread_05",
+  "title": "谷川の大きな鯉",
+  "meta": {
+    "storyId": "story_03",
+    "spreadIndex": 4,
+    "defaultSpreadT": 0.84
+  },
+  "book": {
+    "pageWidth": 2.4,
+    "pageDepth": 3.2,
+    "pageThickness": 0.032,
+    "maxClosedAngleDeg": 88,
+    "leftPage": {
+      "range": [
+        0,
+        1
+      ],
+      "easing": "blendedSmooth",
+      "frontColor": "#ecf2d8",
+      "backColor": "#2d4039"
+    },
+    "rightPage": {
+      "range": [
+        0,
+        1
+      ],
+      "easing": "blendedSmooth",
+      "frontColor": "#e4ebcc",
+      "backColor": "#2d4039"
+    }
+  },
+  "environment": {
+    "backgroundColor": "#111a19",
+    "fog": {
+      "color": "#111a19",
+      "near": 11,
+      "far": 25
+    }
+  },
+  "camera": {
+    "basePosition": [
+      0.24,
+      3.25,
+      6.1
+    ],
+    "baseTarget": [
+      0.0,
+      0.82,
+      0.0
+    ],
+    "fov": 36,
+    "focusPresets": {
+      "overview": {
+        "position": [
+          0.24,
+          3.25,
+          6.1
+        ],
+        "target": [
+          0.0,
+          0.82,
+          0.0
+        ],
+        "fov": 36
+      },
+      "ashigara_ridge": {
+        "position": [
+          -1.25,
+          2.3,
+          2.9
+        ],
+        "target": [
+          0.0,
+          0.82,
+          -0.58
+        ],
+        "fov": 32
+      },
+      "dohyo_ring": {
+        "position": [
+          1.38,
+          2.08,
+          3.32
+        ],
+        "target": [
+          0.0,
+          0.78,
+          0.56
+        ],
+        "fov": 31
+      },
+      "bear_sumo_tab": {
+        "position": [
+          2.25,
+          1.85,
+          3.35
+        ],
+        "target": [
+          1.35,
+          0.15,
+          1.05
+        ],
+        "fov": 32
+      },
+      "stump_flap": {
+        "position": [
+          -1.85,
+          2.05,
+          3.1
+        ],
+        "target": [
+          -1.05,
+          0.25,
+          0.45
+        ],
+        "fov": 32
+      }
+    }
+  },
+  "gimmicks": [
+    {
+      "id": "ashigara_vfold_01_s5",
+      "type": "v_fold",
+      "anchor": [
+        0.0,
+        0.034,
+        -0.58
+      ],
+      "range": [
+        0.14,
+        0.84
+      ],
+      "easing": "smoothstep",
+      "params": {
+        "wingWidth": 1.4,
+        "wingHeight": 1.44,
+        "foldAngleDeg": 36,
+        "closedPitchDeg": -88.2,
+        "leftColor": "#689479",
+        "rightColor": "#7aa68a",
+        "backColor": "#486e57"
+      },
+      "tiers": [
+        {
+          "id": "cedar_peak_tier",
+          "offset": [
+            0.0,
+            0.0,
+            -0.34
+          ],
+          "range": [
+            0.26,
+            0.92
+          ],
+          "easing": "smoothstep",
+          "params": {
+            "width": 2.18,
+            "height": 1.8,
+            "closedPitchDeg": -86.4,
+            "frontColor": "#3e635b",
+            "backColor": "#2d4a44"
+          }
+        }
+      ],
+      "interactive": {
+        "focusPreset": "ashigara_ridge",
+        "tapPitchDeltaDeg": 5
+      }
+    },
+    {
+      "id": "dohyo_link_02_s5",
+      "type": "parallelogram_link",
+      "anchor": [
+        0.0,
+        0.036,
+        0.56
+      ],
+      "range": [
+        0.24,
+        0.9
+      ],
+      "easing": "easeOutCubic",
+      "params": {
+        "armLength": 0.7,
+        "armSpacingZ": 0.34,
+        "closedPitchDeg": 86,
+        "openPitchDeg": 15,
+        "keepPropLevel": true,
+        "armAColor": "#b2b858",
+        "armBColor": "#c3c968"
+      },
+      "prop": {
+        "parts": [
+          {
+            "size": [
+              1.14,
+              0.03,
+              0.56
+            ],
+            "pivotOffset": [
+              0,
+              0.015,
+              0
+            ],
+            "frontColor": "#cad688",
+            "backColor": "#a9b568"
+          },
+          {
+            "size": [
+              0.46,
+              0.54,
+              0.34
+            ],
+            "pivotOffset": [
+              0,
+              0.3,
+              0
+            ],
+            "frontColor": "#cf9838",
+            "backColor": "#a67827"
+          },
+          {
+            "size": [
+              0.58,
+              0.16,
+              0.22
+            ],
+            "pivotOffset": [
+              0.18,
+              0.65,
+              0
+            ],
+            "frontColor": "#7f8096",
+            "backColor": "#5e5f73"
+          }
+        ]
+      },
+      "interactive": {
+        "focusPreset": "dohyo_ring",
+        "tapPitchDeltaDeg": 9
+      }
+    },
+    {
+      "id": "bear_pull_tab_03_s5",
+      "type": "pull_tab",
+      "anchor": [
+        1.15,
+        0.034,
+        1.05
+      ],
+      "range": [
+        0.44,
+        1.0
+      ],
+      "easing": "easeOutCubic",
+      "params": {
+        "tabWidth": 0.48,
+        "tabHeight": 0.022,
+        "tabDepth": 0.72,
+        "closedOffset": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "openOffset": [
+          0.48,
+          0.0,
+          0.0
+        ],
+        "frontColor": "#6e6a3a",
+        "backColor": "#524f28"
+      },
+      "interactive": {
+        "focusPreset": "bear_sumo_tab",
+        "extraSlide": [
+          0.24,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "id": "stump_flap_04_s5",
+      "type": "flap",
+      "anchor": [
+        -1.05,
+        0.034,
+        0.45
+      ],
+      "range": [
+        0.54,
+        1.0
+      ],
+      "easing": "smoothstep",
+      "params": {
+        "width": 0.72,
+        "height": 0.022,
+        "depth": 0.56,
+        "hingeEdge": "left",
+        "closedAngleDeg": 0,
+        "openAngleDeg": -115,
+        "frontColor": "#8b8c3d",
+        "backColor": "#d8e68c"
+      },
+      "interactive": {
+        "focusPreset": "stump_flap",
+        "extraAngleDeg": -22
+      }
+    }
+  ],
+  "text": {
+    "caption": "谷川では大きな鯉が泳いでいました。金太郎は鯉の背に乗って、滝の近くまで行きました。"
+  }
+}

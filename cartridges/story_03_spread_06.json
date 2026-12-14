@@ -1,0 +1,267 @@
+{
+  "schemaVersion": "1.2.0",
+  "cartridgeId": "story_03_spread_06",
+  "title": "都への旅立ち",
+  "meta": {
+    "storyId": "story_03",
+    "spreadIndex": 5,
+    "defaultSpreadT": 0.86
+  },
+  "book": {
+    "pageWidth": 2.4,
+    "pageDepth": 3.2,
+    "pageThickness": 0.032,
+    "maxClosedAngleDeg": 88,
+    "leftPage": {
+      "range": [
+        0,
+        1
+      ],
+      "easing": "blendedSmooth",
+      "frontColor": "#e4eeda",
+      "backColor": "#282445"
+    },
+    "rightPage": {
+      "range": [
+        0,
+        1
+      ],
+      "easing": "blendedSmooth",
+      "frontColor": "#dbe6d0",
+      "backColor": "#282445"
+    }
+  },
+  "environment": {
+    "backgroundColor": "#120e1f",
+    "fog": {
+      "color": "#120e1f",
+      "near": 11,
+      "far": 25
+    }
+  },
+  "camera": {
+    "basePosition": [
+      -0.22,
+      3.25,
+      6.06
+    ],
+    "baseTarget": [
+      0.0,
+      0.85,
+      0.0
+    ],
+    "fov": 36,
+    "focusPresets": {
+      "overview": {
+        "position": [
+          -0.22,
+          3.25,
+          6.06
+        ],
+        "target": [
+          0.0,
+          0.85,
+          0.0
+        ],
+        "fov": 36
+      },
+      "log_bridge": {
+        "position": [
+          1.35,
+          2.15,
+          3.3
+        ],
+        "target": [
+          0.0,
+          0.88,
+          0.52
+        ],
+        "fov": 31
+      },
+      "march_tab": {
+        "position": [
+          2.25,
+          1.85,
+          3.35
+        ],
+        "target": [
+          1.35,
+          0.15,
+          1.05
+        ],
+        "fov": 32
+      },
+      "teahouse_flap": {
+        "position": [
+          -1.85,
+          2.05,
+          3.1
+        ],
+        "target": [
+          -1.05,
+          0.25,
+          0.45
+        ],
+        "fov": 32
+      }
+    }
+  },
+  "gimmicks": [
+    {
+      "id": "waterfall_vfold_01_s6",
+      "type": "v_fold",
+      "anchor": [
+        0.0,
+        0.034,
+        -0.58
+      ],
+      "range": [
+        0.12,
+        0.82
+      ],
+      "easing": "smoothstep",
+      "params": {
+        "wingWidth": 1.4,
+        "wingHeight": 1.46,
+        "foldAngleDeg": 35,
+        "closedPitchDeg": -88.2,
+        "leftColor": "#6c63b5",
+        "rightColor": "#837aca",
+        "backColor": "#4e468c"
+      },
+      "interactive": {
+        "focusPreset": "log_bridge",
+        "tapPitchDeltaDeg": 5
+      }
+    },
+    {
+      "id": "log_bridge_link_02_s6",
+      "type": "parallelogram_link",
+      "anchor": [
+        0.0,
+        0.036,
+        0.52
+      ],
+      "range": [
+        0.22,
+        0.9
+      ],
+      "easing": "easeOutCubic",
+      "params": {
+        "armLength": 0.72,
+        "armSpacingZ": 0.34,
+        "closedPitchDeg": 86,
+        "openPitchDeg": 16,
+        "keepPropLevel": true,
+        "armAColor": "#6a7d36",
+        "armBColor": "#7c9142"
+      },
+      "prop": {
+        "parts": [
+          {
+            "size": [
+              1.46,
+              0.05,
+              0.42
+            ],
+            "pivotOffset": [
+              0,
+              0.025,
+              0
+            ],
+            "frontColor": "#7d9441",
+            "backColor": "#60732e"
+          },
+          {
+            "size": [
+              0.42,
+              0.44,
+              0.32
+            ],
+            "pivotOffset": [
+              0,
+              0.27,
+              0
+            ],
+            "frontColor": "#d6c73a",
+            "backColor": "#ada129"
+          }
+        ]
+      },
+      "interactive": {
+        "focusPreset": "log_bridge",
+        "tapPitchDeltaDeg": 8
+      }
+    },
+    {
+      "id": "animals_pull_tab_03_s6",
+      "type": "pull_tab",
+      "anchor": [
+        1.15,
+        0.034,
+        1.05
+      ],
+      "range": [
+        0.42,
+        1.0
+      ],
+      "easing": "easeOutCubic",
+      "params": {
+        "tabWidth": 0.48,
+        "tabHeight": 0.022,
+        "tabDepth": 0.72,
+        "closedOffset": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "openOffset": [
+          0.5,
+          0.0,
+          0.0
+        ],
+        "frontColor": "#aed94c",
+        "backColor": "#8cb334"
+      },
+      "interactive": {
+        "focusPreset": "march_tab",
+        "extraSlide": [
+          0.22,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "id": "teahouse_flap_04_s6",
+      "type": "flap",
+      "anchor": [
+        -1.05,
+        0.034,
+        0.45
+      ],
+      "range": [
+        0.5,
+        1.0
+      ],
+      "easing": "smoothstep",
+      "params": {
+        "width": 0.72,
+        "height": 0.022,
+        "depth": 0.56,
+        "hingeEdge": "top",
+        "closedAngleDeg": 0,
+        "openAngleDeg": -115,
+        "frontColor": "#93b56d",
+        "backColor": "#c6f299"
+      },
+      "interactive": {
+        "focusPreset": "teahouse_flap",
+        "extraAngleDeg": -22
+      }
+    }
+  ],
+  "text": {
+    "caption": "立派に育った金太郎は、都へ旅立つことになりました。動物たちが見送る中、山を下りていきました。"
+  }
+}

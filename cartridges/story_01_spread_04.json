@@ -1,0 +1,295 @@
+{
+  "schemaVersion": "1.2.0",
+  "cartridgeId": "story_01_spread_04",
+  "title": "オオカミと煙突",
+  "meta": {
+    "storyId": "story_01",
+    "spreadIndex": 3,
+    "defaultSpreadT": 0.86
+  },
+  "book": {
+    "pageWidth": 2.4,
+    "pageDepth": 3.2,
+    "pageThickness": 0.032,
+    "maxClosedAngleDeg": 88,
+    "leftPage": {
+      "range": [
+        0,
+        1
+      ],
+      "easing": "blendedSmooth",
+      "frontColor": "#f2eed0",
+      "backColor": "#4a3624"
+    },
+    "rightPage": {
+      "range": [
+        0,
+        1
+      ],
+      "easing": "blendedSmooth",
+      "frontColor": "#ece7c3",
+      "backColor": "#4a3624"
+    }
+  },
+  "environment": {
+    "backgroundColor": "#1d1712",
+    "fog": {
+      "color": "#1d1712",
+      "near": 11,
+      "far": 25
+    }
+  },
+  "camera": {
+    "basePosition": [
+      -0.22,
+      3.25,
+      6.05
+    ],
+    "baseTarget": [
+      0.0,
+      0.85,
+      0.0
+    ],
+    "fov": 36,
+    "focusPresets": {
+      "overview": {
+        "position": [
+          -0.22,
+          3.25,
+          6.05
+        ],
+        "target": [
+          0.0,
+          0.85,
+          0.0
+        ],
+        "fov": 36
+      },
+      "brick_house": {
+        "position": [
+          1.35,
+          2.15,
+          3.3
+        ],
+        "target": [
+          0.0,
+          0.9,
+          0.52
+        ],
+        "fov": 31
+      },
+      "steam_tab": {
+        "position": [
+          2.25,
+          1.85,
+          3.35
+        ],
+        "target": [
+          1.35,
+          0.15,
+          1.05
+        ],
+        "fov": 32
+      },
+      "hearth_flap": {
+        "position": [
+          -1.85,
+          2.05,
+          3.1
+        ],
+        "target": [
+          -1.05,
+          0.25,
+          0.45
+        ],
+        "fov": 32
+      }
+    }
+  },
+  "gimmicks": [
+    {
+      "id": "dusk_hill_vfold_01_s4",
+      "type": "v_fold",
+      "anchor": [
+        0.0,
+        0.034,
+        -0.58
+      ],
+      "range": [
+        0.12,
+        0.82
+      ],
+      "easing": "smoothstep",
+      "params": {
+        "wingWidth": 1.4,
+        "wingHeight": 1.42,
+        "foldAngleDeg": 35,
+        "closedPitchDeg": -88.2,
+        "leftColor": "#809870",
+        "rightColor": "#91a880",
+        "backColor": "#5a6e4d"
+      },
+      "interactive": {
+        "focusPreset": "brick_house",
+        "tapPitchDeltaDeg": 5
+      }
+    },
+    {
+      "id": "brick_house_link_02_s4",
+      "type": "parallelogram_link",
+      "anchor": [
+        0.0,
+        0.036,
+        0.52
+      ],
+      "range": [
+        0.22,
+        0.9
+      ],
+      "easing": "easeOutCubic",
+      "params": {
+        "armLength": 0.74,
+        "armSpacingZ": 0.34,
+        "closedPitchDeg": 86,
+        "openPitchDeg": 14,
+        "keepPropLevel": true,
+        "armAColor": "#9c6c3b",
+        "armBColor": "#b07e49"
+      },
+      "prop": {
+        "parts": [
+          {
+            "size": [
+              1.12,
+              0.026,
+              0.54
+            ],
+            "pivotOffset": [
+              0,
+              0.013,
+              0
+            ],
+            "frontColor": "#d9d5b8",
+            "backColor": "#b8b497"
+          },
+          {
+            "size": [
+              0.74,
+              0.62,
+              0.44
+            ],
+            "pivotOffset": [
+              0,
+              0.336,
+              0
+            ],
+            "frontColor": "#b8763f",
+            "backColor": "#915a2d"
+          },
+          {
+            "size": [
+              0.88,
+              0.18,
+              0.5
+            ],
+            "pivotOffset": [
+              0,
+              0.736,
+              0
+            ],
+            "frontColor": "#5b5e70",
+            "backColor": "#424454"
+          },
+          {
+            "size": [
+              0.22,
+              0.34,
+              0.22
+            ],
+            "pivotOffset": [
+              0.24,
+              0.996,
+              -0.06
+            ],
+            "frontColor": "#8f582b",
+            "backColor": "#6e421e"
+          }
+        ]
+      },
+      "interactive": {
+        "focusPreset": "brick_house",
+        "tapPitchDeltaDeg": 8
+      }
+    },
+    {
+      "id": "cauldron_pull_tab_03_s4",
+      "type": "pull_tab",
+      "anchor": [
+        1.15,
+        0.034,
+        1.05
+      ],
+      "range": [
+        0.42,
+        1.0
+      ],
+      "easing": "easeOutCubic",
+      "params": {
+        "tabWidth": 0.48,
+        "tabHeight": 0.022,
+        "tabDepth": 0.72,
+        "closedOffset": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "openOffset": [
+          0.5,
+          0.0,
+          0.0
+        ],
+        "frontColor": "#d9aa45",
+        "backColor": "#b0862e"
+      },
+      "interactive": {
+        "focusPreset": "steam_tab",
+        "extraSlide": [
+          0.22,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "id": "hearth_flap_04_s4",
+      "type": "flap",
+      "anchor": [
+        -1.05,
+        0.034,
+        0.45
+      ],
+      "range": [
+        0.5,
+        1.0
+      ],
+      "easing": "smoothstep",
+      "params": {
+        "width": 0.72,
+        "height": 0.022,
+        "depth": 0.56,
+        "hingeEdge": "top",
+        "closedAngleDeg": 0,
+        "openAngleDeg": -115,
+        "frontColor": "#4b4d5c",
+        "backColor": "#f2cf5a"
+      },
+      "interactive": {
+        "focusPreset": "hearth_flap",
+        "extraAngleDeg": -22
+      }
+    }
+  ],
+  "text": {
+    "caption": "オオカミは屋根に登り、煙突から入ろうとしました。子豚たちは、お鍋にお湯を沸かして待ちました。"
+  }
+}

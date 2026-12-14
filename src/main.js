@@ -11,16 +11,16 @@ import { IntroSequenceController } from './intro.js';
 import { ScenePlayer } from './scene.js';
 
 const CATALOGUE = [
-  { id: 'story_01', title: '1: 三匹の子豚', spreads: ['cartridges/story_01_spread_01.json', 'cartridges/story_01_spread_02.json'] },
-  { id: 'story_02', title: '2: 桃太郎', spreads: ['cartridges/story_02_spread_01.json', 'cartridges/story_02_spread_02.json'] },
-  { id: 'story_03', title: '3: 金太郎', spreads: ['cartridges/story_03_spread_01.json', 'cartridges/story_03_spread_02.json'] },
-  { id: 'story_04', title: '4: 山月記', spreads: ['cartridges/story_04_spread_01.json', 'cartridges/story_04_spread_02.json'] },
-  { id: 'story_05', title: '5: 白雪姫', spreads: ['cartridges/story_05_spread_01.json', 'cartridges/story_05_spread_02.json'] },
-  { id: 'story_06', title: '6: 赤ずきん', spreads: ['cartridges/story_06_spread_01.json', 'cartridges/story_06_spread_02.json'] },
-  { id: 'story_07', title: '7: ロミオとジュリエット', spreads: ['cartridges/story_07_spread_01.json', 'cartridges/story_07_spread_02.json'] },
-  { id: 'story_08', title: '8: 赤壁の戦い', spreads: ['cartridges/story_08_spread_01.json', 'cartridges/story_08_spread_02.json'] },
-  { id: 'story_09', title: '9: 桃園の誓い', spreads: ['cartridges/story_09_spread_01.json', 'cartridges/story_09_spread_02.json'] },
-  { id: 'story_10', title: '10: 美女と野獣', spreads: ['cartridges/story_10_spread_01.json', 'cartridges/story_10_spread_02.json'] },
+  { id: 'story_01', title: '1: 三匹の子豚', spreads: ['cartridges/story_01_spread_01.json', 'cartridges/story_01_spread_02.json', 'cartridges/story_01_spread_03.json', 'cartridges/story_01_spread_04.json', 'cartridges/story_01_spread_05.json', 'cartridges/story_01_spread_06.json'] },
+  { id: 'story_02', title: '2: 桃太郎', spreads: ['cartridges/story_02_spread_01.json', 'cartridges/story_02_spread_02.json', 'cartridges/story_02_spread_03.json', 'cartridges/story_02_spread_04.json', 'cartridges/story_02_spread_05.json', 'cartridges/story_02_spread_06.json'] },
+  { id: 'story_03', title: '3: 金太郎', spreads: ['cartridges/story_03_spread_01.json', 'cartridges/story_03_spread_02.json', 'cartridges/story_03_spread_03.json', 'cartridges/story_03_spread_04.json', 'cartridges/story_03_spread_05.json', 'cartridges/story_03_spread_06.json'] },
+  { id: 'story_04', title: '4: 山月記', spreads: ['cartridges/story_04_spread_01.json', 'cartridges/story_04_spread_02.json', 'cartridges/story_04_spread_03.json', 'cartridges/story_04_spread_04.json', 'cartridges/story_04_spread_05.json', 'cartridges/story_04_spread_06.json'] },
+  { id: 'story_05', title: '5: 白雪姫', spreads: ['cartridges/story_05_spread_01.json', 'cartridges/story_05_spread_02.json', 'cartridges/story_05_spread_03.json', 'cartridges/story_05_spread_04.json', 'cartridges/story_05_spread_05.json', 'cartridges/story_05_spread_06.json'] },
+  { id: 'story_06', title: '6: 赤ずきん', spreads: ['cartridges/story_06_spread_01.json', 'cartridges/story_06_spread_02.json', 'cartridges/story_06_spread_03.json', 'cartridges/story_06_spread_04.json', 'cartridges/story_06_spread_05.json', 'cartridges/story_06_spread_06.json'] },
+  { id: 'story_07', title: '7: ロミオとジュリエット', spreads: ['cartridges/story_07_spread_01.json', 'cartridges/story_07_spread_02.json', 'cartridges/story_07_spread_03.json', 'cartridges/story_07_spread_04.json', 'cartridges/story_07_spread_05.json', 'cartridges/story_07_spread_06.json'] },
+  { id: 'story_08', title: '8: 赤壁の戦い', spreads: ['cartridges/story_08_spread_01.json', 'cartridges/story_08_spread_02.json', 'cartridges/story_08_spread_03.json', 'cartridges/story_08_spread_04.json', 'cartridges/story_08_spread_05.json', 'cartridges/story_08_spread_06.json'] },
+  { id: 'story_09', title: '9: 桃園の誓い', spreads: ['cartridges/story_09_spread_01.json', 'cartridges/story_09_spread_02.json', 'cartridges/story_09_spread_03.json', 'cartridges/story_09_spread_04.json', 'cartridges/story_09_spread_05.json', 'cartridges/story_09_spread_06.json'] },
+  { id: 'story_10', title: '10: 美女と野獣', spreads: ['cartridges/story_10_spread_01.json', 'cartridges/story_10_spread_02.json', 'cartridges/story_10_spread_03.json', 'cartridges/story_10_spread_04.json', 'cartridges/story_10_spread_05.json', 'cartridges/story_10_spread_06.json'] },
 ];
 const BOOK_URL = 'scenes/popup_book.json';
 let bookCache = null;

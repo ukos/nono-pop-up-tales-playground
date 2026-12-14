@@ -1,0 +1,332 @@
+{
+  "schemaVersion": "1.2.0",
+  "cartridgeId": "story_09_spread_03",
+  "title": "黄巾の乱と義勇軍",
+  "meta": {
+    "storyId": "story_09",
+    "spreadIndex": 2,
+    "defaultSpreadT": 0.84,
+    "emotions": {
+      "劉備": {
+        "wrath": 0.2,
+        "fear": 0.25,
+        "respect": 0.85,
+        "loyalty": 0.85,
+        "ambition": 0.6
+      },
+      "関羽・張飛": {
+        "wrath": 0.45,
+        "fear": 0.05,
+        "respect": 0.8,
+        "loyalty": 0.8,
+        "ambition": 0.55
+      }
+    }
+  },
+  "book": {
+    "pageWidth": 2.4,
+    "pageDepth": 3.2,
+    "pageThickness": 0.032,
+    "maxClosedAngleDeg": 88,
+    "leftPage": {
+      "range": [
+        0,
+        1
+      ],
+      "easing": "blendedSmooth",
+      "frontColor": "#efe7d8",
+      "backColor": "#36322b"
+    },
+    "rightPage": {
+      "range": [
+        0,
+        1
+      ],
+      "easing": "blendedSmooth",
+      "frontColor": "#e6dccb",
+      "backColor": "#36322b"
+    }
+  },
+  "environment": {
+    "backgroundColor": "#171512",
+    "fog": {
+      "color": "#171512",
+      "near": 11,
+      "far": 25
+    }
+  },
+  "camera": {
+    "basePosition": [
+      0.22,
+      3.25,
+      6.1
+    ],
+    "baseTarget": [
+      0.0,
+      0.84,
+      0.0
+    ],
+    "fov": 36,
+    "focusPresets": {
+      "overview": {
+        "position": [
+          0.22,
+          3.25,
+          6.1
+        ],
+        "target": [
+          0.0,
+          0.84,
+          0.0
+        ],
+        "fov": 36
+      },
+      "backdrop": {
+        "position": [
+          -1.25,
+          2.3,
+          2.9
+        ],
+        "target": [
+          0.0,
+          0.82,
+          -0.58
+        ],
+        "fov": 32
+      },
+      "centerpiece": {
+        "position": [
+          1.36,
+          2.1,
+          3.3
+        ],
+        "target": [
+          0.0,
+          0.84,
+          0.54
+        ],
+        "fov": 31
+      },
+      "pull_tab": {
+        "position": [
+          2.25,
+          1.85,
+          3.35
+        ],
+        "target": [
+          1.35,
+          0.15,
+          1.05
+        ],
+        "fov": 32
+      },
+      "flap": {
+        "position": [
+          -1.85,
+          2.05,
+          3.1
+        ],
+        "target": [
+          -1.05,
+          0.25,
+          0.45
+        ],
+        "fov": 32
+      }
+    }
+  },
+  "gimmicks": [
+    {
+      "id": "zhuo_town_vfold_01_s3",
+      "type": "v_fold",
+      "anchor": [
+        0.0,
+        0.034,
+        -0.58
+      ],
+      "range": [
+        0.13,
+        0.83
+      ],
+      "easing": "smoothstep",
+      "params": {
+        "wingWidth": 1.4,
+        "wingHeight": 1.44,
+        "foldAngleDeg": 36,
+        "closedPitchDeg": -88.2,
+        "leftColor": "#9e907a",
+        "rightColor": "#b0a28b",
+        "backColor": "#736857"
+      },
+      "tiers": [
+        {
+          "id": "zhuo_town_vfold_01_tier",
+          "offset": [
+            0.0,
+            0.0,
+            -0.34
+          ],
+          "range": [
+            0.25,
+            0.92
+          ],
+          "easing": "smoothstep",
+          "params": {
+            "width": 2.16,
+            "height": 1.78,
+            "closedPitchDeg": -86.4,
+            "frontColor": "#c9b396",
+            "backColor": "#9c8970"
+          }
+        }
+      ],
+      "interactive": {
+        "focusPreset": "backdrop",
+        "tapPitchDeltaDeg": 5
+      }
+    },
+    {
+      "id": "notice_board_link_02_s3",
+      "type": "parallelogram_link",
+      "anchor": [
+        0.0,
+        0.036,
+        0.54
+      ],
+      "range": [
+        0.23,
+        0.9
+      ],
+      "easing": "easeOutCubic",
+      "params": {
+        "armLength": 0.72,
+        "armSpacingZ": 0.34,
+        "closedPitchDeg": 86,
+        "openPitchDeg": 15,
+        "keepPropLevel": true,
+        "armAColor": "#856242",
+        "armBColor": "#99724f"
+      },
+      "prop": {
+        "parts": [
+          {
+            "size": [
+              1.06,
+              0.024,
+              0.5
+            ],
+            "pivotOffset": [
+              0,
+              0.012,
+              0
+            ],
+            "frontColor": "#b8a78c",
+            "backColor": "#91826b"
+          },
+          {
+            "size": [
+              0.74,
+              0.52,
+              0.18
+            ],
+            "pivotOffset": [
+              0,
+              0.284,
+              0
+            ],
+            "frontColor": "#f2e8cf",
+            "backColor": "#c9be9f"
+          },
+          {
+            "size": [
+              0.84,
+              0.14,
+              0.24
+            ],
+            "pivotOffset": [
+              0,
+              0.614,
+              0
+            ],
+            "frontColor": "#755436",
+            "backColor": "#543b24"
+          }
+        ]
+      },
+      "interactive": {
+        "focusPreset": "centerpiece",
+        "tapPitchDeltaDeg": 9
+      }
+    },
+    {
+      "id": "brothers_meet_tab_03_s3",
+      "type": "pull_tab",
+      "anchor": [
+        1.15,
+        0.034,
+        1.05
+      ],
+      "range": [
+        0.43,
+        1.0
+      ],
+      "easing": "easeOutCubic",
+      "params": {
+        "tabWidth": 0.48,
+        "tabHeight": 0.022,
+        "tabDepth": 0.72,
+        "closedOffset": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "openOffset": [
+          0.5,
+          0.0,
+          0.0
+        ],
+        "frontColor": "#5e8c68",
+        "backColor": "#42664a"
+      },
+      "interactive": {
+        "focusPreset": "pull_tab",
+        "extraSlide": [
+          0.22,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "id": "realm_map_flap_04_s3",
+      "type": "flap",
+      "anchor": [
+        -1.05,
+        0.034,
+        0.45
+      ],
+      "range": [
+        0.52,
+        1.0
+      ],
+      "easing": "smoothstep",
+      "params": {
+        "width": 0.72,
+        "height": 0.022,
+        "depth": 0.56,
+        "hingeEdge": "left",
+        "closedAngleDeg": 0,
+        "openAngleDeg": -115,
+        "frontColor": "#b89c72",
+        "backColor": "#f5dfb8"
+      },
+      "interactive": {
+        "focusPreset": "flap",
+        "extraAngleDeg": -22
+      }
+    }
+  ],
+  "text": {
+    "caption": "黄巾の乱が国を揺るがす中、劉備は義勇軍を募りました。張飛と関羽が、その呼びかけに応えました。"
+  }
+}

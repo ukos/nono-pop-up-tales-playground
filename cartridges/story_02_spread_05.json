@@ -1,0 +1,316 @@
+{
+  "schemaVersion": "1.2.0",
+  "cartridgeId": "story_02_spread_05",
+  "title": "鬼ヶ島の戦い",
+  "meta": {
+    "storyId": "story_02",
+    "spreadIndex": 4,
+    "defaultSpreadT": 0.84
+  },
+  "book": {
+    "pageWidth": 2.4,
+    "pageDepth": 3.2,
+    "pageThickness": 0.032,
+    "maxClosedAngleDeg": 88,
+    "leftPage": {
+      "range": [
+        0,
+        1
+      ],
+      "easing": "blendedSmooth",
+      "frontColor": "#f1f4e1",
+      "backColor": "#282a52"
+    },
+    "rightPage": {
+      "range": [
+        0,
+        1
+      ],
+      "easing": "blendedSmooth",
+      "frontColor": "#ecefd8",
+      "backColor": "#282a52"
+    }
+  },
+  "environment": {
+    "backgroundColor": "#111124",
+    "fog": {
+      "color": "#111124",
+      "near": 11,
+      "far": 25
+    }
+  },
+  "camera": {
+    "basePosition": [
+      0.22,
+      3.25,
+      6.1
+    ],
+    "baseTarget": [
+      0.0,
+      0.82,
+      0.0
+    ],
+    "fov": 36,
+    "focusPresets": {
+      "overview": {
+        "position": [
+          0.22,
+          3.25,
+          6.1
+        ],
+        "target": [
+          0.0,
+          0.82,
+          0.0
+        ],
+        "fov": 36
+      },
+      "river_bank": {
+        "position": [
+          -1.25,
+          2.3,
+          2.9
+        ],
+        "target": [
+          0.0,
+          0.82,
+          -0.58
+        ],
+        "fov": 32
+      },
+      "giant_peach": {
+        "position": [
+          1.35,
+          2.05,
+          3.3
+        ],
+        "target": [
+          0.0,
+          0.78,
+          0.56
+        ],
+        "fov": 31
+      },
+      "peach_stream_tab": {
+        "position": [
+          2.25,
+          1.85,
+          3.35
+        ],
+        "target": [
+          1.35,
+          0.15,
+          1.05
+        ],
+        "fov": 32
+      },
+      "cottage_gate_flap": {
+        "position": [
+          -1.85,
+          2.05,
+          3.1
+        ],
+        "target": [
+          -1.05,
+          0.25,
+          0.45
+        ],
+        "fov": 32
+      }
+    }
+  },
+  "gimmicks": [
+    {
+      "id": "river_vfold_01_s5",
+      "type": "v_fold",
+      "anchor": [
+        0.0,
+        0.034,
+        -0.58
+      ],
+      "range": [
+        0.14,
+        0.84
+      ],
+      "easing": "smoothstep",
+      "params": {
+        "wingWidth": 1.38,
+        "wingHeight": 1.38,
+        "foldAngleDeg": 36,
+        "closedPitchDeg": -88.2,
+        "leftColor": "#7e85be",
+        "rightColor": "#939ad0",
+        "backColor": "#5a6296"
+      },
+      "tiers": [
+        {
+          "id": "bamboo_mountain_tier",
+          "offset": [
+            0.0,
+            0.0,
+            -0.34
+          ],
+          "range": [
+            0.26,
+            0.92
+          ],
+          "easing": "smoothstep",
+          "params": {
+            "width": 2.15,
+            "height": 1.74,
+            "closedPitchDeg": -86.4,
+            "frontColor": "#5e857e",
+            "backColor": "#466660"
+          }
+        }
+      ],
+      "interactive": {
+        "focusPreset": "river_bank",
+        "tapPitchDeltaDeg": 5
+      }
+    },
+    {
+      "id": "giant_peach_link_02_s5",
+      "type": "parallelogram_link",
+      "anchor": [
+        0.0,
+        0.036,
+        0.56
+      ],
+      "range": [
+        0.24,
+        0.9
+      ],
+      "easing": "easeOutCubic",
+      "params": {
+        "armLength": 0.72,
+        "armSpacingZ": 0.34,
+        "closedPitchDeg": 86,
+        "openPitchDeg": 15,
+        "keepPropLevel": true,
+        "armAColor": "#7880b8",
+        "armBColor": "#8c95ca"
+      },
+      "prop": {
+        "parts": [
+          {
+            "size": [
+              1.04,
+              0.024,
+              0.5
+            ],
+            "pivotOffset": [
+              0,
+              0.012,
+              0
+            ],
+            "frontColor": "#a8aed6",
+            "backColor": "#868db5"
+          },
+          {
+            "size": [
+              0.62,
+              0.54,
+              0.44
+            ],
+            "pivotOffset": [
+              0,
+              0.294,
+              0
+            ],
+            "frontColor": "#f6d2b7",
+            "backColor": "#d9b193"
+          },
+          {
+            "size": [
+              0.46,
+              0.22,
+              0.36
+            ],
+            "pivotOffset": [
+              0,
+              0.674,
+              0
+            ],
+            "frontColor": "#f2bc96",
+            "backColor": "#cf9974"
+          }
+        ]
+      },
+      "interactive": {
+        "focusPreset": "giant_peach",
+        "tapPitchDeltaDeg": 10
+      }
+    },
+    {
+      "id": "stream_pull_tab_03_s5",
+      "type": "pull_tab",
+      "anchor": [
+        1.15,
+        0.034,
+        1.05
+      ],
+      "range": [
+        0.44,
+        1.0
+      ],
+      "easing": "easeOutCubic",
+      "params": {
+        "tabWidth": 0.48,
+        "tabHeight": 0.022,
+        "tabDepth": 0.72,
+        "closedOffset": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "openOffset": [
+          0.5,
+          0.0,
+          0.0
+        ],
+        "frontColor": "#f2c1a0",
+        "backColor": "#cf9e7d"
+      },
+      "interactive": {
+        "focusPreset": "peach_stream_tab",
+        "extraSlide": [
+          0.24,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "id": "garden_flap_04_s5",
+      "type": "flap",
+      "anchor": [
+        -1.05,
+        0.034,
+        0.45
+      ],
+      "range": [
+        0.54,
+        1.0
+      ],
+      "easing": "smoothstep",
+      "params": {
+        "width": 0.72,
+        "height": 0.022,
+        "depth": 0.56,
+        "hingeEdge": "left",
+        "closedAngleDeg": 0,
+        "openAngleDeg": -115,
+        "frontColor": "#afb868",
+        "backColor": "#f7e3d4"
+      },
+      "interactive": {
+        "focusPreset": "cottage_gate_flap",
+        "extraAngleDeg": -22
+      }
+    }
+  ],
+  "text": {
+    "caption": "鬼ヶ島では、鬼たちが待ち構えていました。犬が噛み、サルが引っかき、キジが空から襲い、桃太郎が刀を振るいました。"
+  }
+}

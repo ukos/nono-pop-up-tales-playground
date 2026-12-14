@@ -1,0 +1,316 @@
+{
+  "schemaVersion": "1.2.0",
+  "cartridgeId": "story_03_spread_03",
+  "title": "山の動物たち",
+  "meta": {
+    "storyId": "story_03",
+    "spreadIndex": 2,
+    "defaultSpreadT": 0.84
+  },
+  "book": {
+    "pageWidth": 2.4,
+    "pageDepth": 3.2,
+    "pageThickness": 0.032,
+    "maxClosedAngleDeg": 88,
+    "leftPage": {
+      "range": [
+        0,
+        1
+      ],
+      "easing": "blendedSmooth",
+      "frontColor": "#f2ead8",
+      "backColor": "#2d402f"
+    },
+    "rightPage": {
+      "range": [
+        0,
+        1
+      ],
+      "easing": "blendedSmooth",
+      "frontColor": "#ebe1cc",
+      "backColor": "#2d402f"
+    }
+  },
+  "environment": {
+    "backgroundColor": "#111a14",
+    "fog": {
+      "color": "#111a14",
+      "near": 11,
+      "far": 25
+    }
+  },
+  "camera": {
+    "basePosition": [
+      0.24,
+      3.25,
+      6.1
+    ],
+    "baseTarget": [
+      0.0,
+      0.82,
+      0.0
+    ],
+    "fov": 36,
+    "focusPresets": {
+      "overview": {
+        "position": [
+          0.24,
+          3.25,
+          6.1
+        ],
+        "target": [
+          0.0,
+          0.82,
+          0.0
+        ],
+        "fov": 36
+      },
+      "ashigara_ridge": {
+        "position": [
+          -1.25,
+          2.3,
+          2.9
+        ],
+        "target": [
+          0.0,
+          0.82,
+          -0.58
+        ],
+        "fov": 32
+      },
+      "dohyo_ring": {
+        "position": [
+          1.38,
+          2.08,
+          3.32
+        ],
+        "target": [
+          0.0,
+          0.78,
+          0.56
+        ],
+        "fov": 31
+      },
+      "bear_sumo_tab": {
+        "position": [
+          2.25,
+          1.85,
+          3.35
+        ],
+        "target": [
+          1.35,
+          0.15,
+          1.05
+        ],
+        "fov": 32
+      },
+      "stump_flap": {
+        "position": [
+          -1.85,
+          2.05,
+          3.1
+        ],
+        "target": [
+          -1.05,
+          0.25,
+          0.45
+        ],
+        "fov": 32
+      }
+    }
+  },
+  "gimmicks": [
+    {
+      "id": "ashigara_vfold_01_s3",
+      "type": "v_fold",
+      "anchor": [
+        0.0,
+        0.034,
+        -0.58
+      ],
+      "range": [
+        0.14,
+        0.84
+      ],
+      "easing": "smoothstep",
+      "params": {
+        "wingWidth": 1.4,
+        "wingHeight": 1.44,
+        "foldAngleDeg": 36,
+        "closedPitchDeg": -88.2,
+        "leftColor": "#6f9468",
+        "rightColor": "#82a67a",
+        "backColor": "#4e6e48"
+      },
+      "tiers": [
+        {
+          "id": "cedar_peak_tier",
+          "offset": [
+            0.0,
+            0.0,
+            -0.34
+          ],
+          "range": [
+            0.26,
+            0.92
+          ],
+          "easing": "smoothstep",
+          "params": {
+            "width": 2.18,
+            "height": 1.8,
+            "closedPitchDeg": -86.4,
+            "frontColor": "#3e6347",
+            "backColor": "#2d4a34"
+          }
+        }
+      ],
+      "interactive": {
+        "focusPreset": "ashigara_ridge",
+        "tapPitchDeltaDeg": 5
+      }
+    },
+    {
+      "id": "dohyo_link_02_s3",
+      "type": "parallelogram_link",
+      "anchor": [
+        0.0,
+        0.036,
+        0.56
+      ],
+      "range": [
+        0.24,
+        0.9
+      ],
+      "easing": "easeOutCubic",
+      "params": {
+        "armLength": 0.7,
+        "armSpacingZ": 0.34,
+        "closedPitchDeg": 86,
+        "openPitchDeg": 15,
+        "keepPropLevel": true,
+        "armAColor": "#b88a58",
+        "armBColor": "#c99b68"
+      },
+      "prop": {
+        "parts": [
+          {
+            "size": [
+              1.14,
+              0.03,
+              0.56
+            ],
+            "pivotOffset": [
+              0,
+              0.015,
+              0
+            ],
+            "frontColor": "#d6b888",
+            "backColor": "#b59768"
+          },
+          {
+            "size": [
+              0.46,
+              0.54,
+              0.34
+            ],
+            "pivotOffset": [
+              0,
+              0.3,
+              0
+            ],
+            "frontColor": "#cf4638",
+            "backColor": "#a63327"
+          },
+          {
+            "size": [
+              0.58,
+              0.16,
+              0.22
+            ],
+            "pivotOffset": [
+              0.18,
+              0.65,
+              0
+            ],
+            "frontColor": "#7f8c96",
+            "backColor": "#5e6a73"
+          }
+        ]
+      },
+      "interactive": {
+        "focusPreset": "dohyo_ring",
+        "tapPitchDeltaDeg": 9
+      }
+    },
+    {
+      "id": "bear_pull_tab_03_s3",
+      "type": "pull_tab",
+      "anchor": [
+        1.15,
+        0.034,
+        1.05
+      ],
+      "range": [
+        0.44,
+        1.0
+      ],
+      "easing": "easeOutCubic",
+      "params": {
+        "tabWidth": 0.48,
+        "tabHeight": 0.022,
+        "tabDepth": 0.72,
+        "closedOffset": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "openOffset": [
+          0.48,
+          0.0,
+          0.0
+        ],
+        "frontColor": "#6e4e3a",
+        "backColor": "#523828"
+      },
+      "interactive": {
+        "focusPreset": "bear_sumo_tab",
+        "extraSlide": [
+          0.24,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "id": "stump_flap_04_s3",
+      "type": "flap",
+      "anchor": [
+        -1.05,
+        0.034,
+        0.45
+      ],
+      "range": [
+        0.54,
+        1.0
+      ],
+      "easing": "smoothstep",
+      "params": {
+        "width": 0.72,
+        "height": 0.022,
+        "depth": 0.56,
+        "hingeEdge": "left",
+        "closedAngleDeg": 0,
+        "openAngleDeg": -115,
+        "frontColor": "#8c623d",
+        "backColor": "#e6c38c"
+      },
+      "interactive": {
+        "focusPreset": "stump_flap",
+        "extraAngleDeg": -22
+      }
+    }
+  ],
+  "text": {
+    "caption": "金太郎は山の動物たちと仲良しでした。うさぎや鹿や熊が、毎日遊びに来ました。"
+  }
+}

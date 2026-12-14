@@ -1,0 +1,316 @@
+{
+  "schemaVersion": "1.2.0",
+  "cartridgeId": "story_02_spread_03",
+  "title": "犬との出会い",
+  "meta": {
+    "storyId": "story_02",
+    "spreadIndex": 2,
+    "defaultSpreadT": 0.84
+  },
+  "book": {
+    "pageWidth": 2.4,
+    "pageDepth": 3.2,
+    "pageThickness": 0.032,
+    "maxClosedAngleDeg": 88,
+    "leftPage": {
+      "range": [
+        0,
+        1
+      ],
+      "easing": "blendedSmooth",
+      "frontColor": "#f4ede1",
+      "backColor": "#284152"
+    },
+    "rightPage": {
+      "range": [
+        0,
+        1
+      ],
+      "easing": "blendedSmooth",
+      "frontColor": "#efe6d8",
+      "backColor": "#284152"
+    }
+  },
+  "environment": {
+    "backgroundColor": "#111b24",
+    "fog": {
+      "color": "#111b24",
+      "near": 11,
+      "far": 25
+    }
+  },
+  "camera": {
+    "basePosition": [
+      0.22,
+      3.25,
+      6.1
+    ],
+    "baseTarget": [
+      0.0,
+      0.82,
+      0.0
+    ],
+    "fov": 36,
+    "focusPresets": {
+      "overview": {
+        "position": [
+          0.22,
+          3.25,
+          6.1
+        ],
+        "target": [
+          0.0,
+          0.82,
+          0.0
+        ],
+        "fov": 36
+      },
+      "river_bank": {
+        "position": [
+          -1.25,
+          2.3,
+          2.9
+        ],
+        "target": [
+          0.0,
+          0.82,
+          -0.58
+        ],
+        "fov": 32
+      },
+      "giant_peach": {
+        "position": [
+          1.35,
+          2.05,
+          3.3
+        ],
+        "target": [
+          0.0,
+          0.78,
+          0.56
+        ],
+        "fov": 31
+      },
+      "peach_stream_tab": {
+        "position": [
+          2.25,
+          1.85,
+          3.35
+        ],
+        "target": [
+          1.35,
+          0.15,
+          1.05
+        ],
+        "fov": 32
+      },
+      "cottage_gate_flap": {
+        "position": [
+          -1.85,
+          2.05,
+          3.1
+        ],
+        "target": [
+          -1.05,
+          0.25,
+          0.45
+        ],
+        "fov": 32
+      }
+    }
+  },
+  "gimmicks": [
+    {
+      "id": "river_vfold_01_s3",
+      "type": "v_fold",
+      "anchor": [
+        0.0,
+        0.034,
+        -0.58
+      ],
+      "range": [
+        0.14,
+        0.84
+      ],
+      "easing": "smoothstep",
+      "params": {
+        "wingWidth": 1.38,
+        "wingHeight": 1.38,
+        "foldAngleDeg": 36,
+        "closedPitchDeg": -88.2,
+        "leftColor": "#7ea8be",
+        "rightColor": "#93bbd0",
+        "backColor": "#5a8296"
+      },
+      "tiers": [
+        {
+          "id": "bamboo_mountain_tier",
+          "offset": [
+            0.0,
+            0.0,
+            -0.34
+          ],
+          "range": [
+            0.26,
+            0.92
+          ],
+          "easing": "smoothstep",
+          "params": {
+            "width": 2.15,
+            "height": 1.74,
+            "closedPitchDeg": -86.4,
+            "frontColor": "#5e8569",
+            "backColor": "#46664f"
+          }
+        }
+      ],
+      "interactive": {
+        "focusPreset": "river_bank",
+        "tapPitchDeltaDeg": 5
+      }
+    },
+    {
+      "id": "giant_peach_link_02_s3",
+      "type": "parallelogram_link",
+      "anchor": [
+        0.0,
+        0.036,
+        0.56
+      ],
+      "range": [
+        0.24,
+        0.9
+      ],
+      "easing": "easeOutCubic",
+      "params": {
+        "armLength": 0.72,
+        "armSpacingZ": 0.34,
+        "closedPitchDeg": 86,
+        "openPitchDeg": 15,
+        "keepPropLevel": true,
+        "armAColor": "#78a3b8",
+        "armBColor": "#8cb6ca"
+      },
+      "prop": {
+        "parts": [
+          {
+            "size": [
+              1.04,
+              0.024,
+              0.5
+            ],
+            "pivotOffset": [
+              0,
+              0.012,
+              0
+            ],
+            "frontColor": "#a8c7d6",
+            "backColor": "#86a6b5"
+          },
+          {
+            "size": [
+              0.62,
+              0.54,
+              0.44
+            ],
+            "pivotOffset": [
+              0,
+              0.294,
+              0
+            ],
+            "frontColor": "#f6b7be",
+            "backColor": "#d9939b"
+          },
+          {
+            "size": [
+              0.46,
+              0.22,
+              0.36
+            ],
+            "pivotOffset": [
+              0,
+              0.674,
+              0
+            ],
+            "frontColor": "#f296a2",
+            "backColor": "#cf7480"
+          }
+        ]
+      },
+      "interactive": {
+        "focusPreset": "giant_peach",
+        "tapPitchDeltaDeg": 10
+      }
+    },
+    {
+      "id": "stream_pull_tab_03_s3",
+      "type": "pull_tab",
+      "anchor": [
+        1.15,
+        0.034,
+        1.05
+      ],
+      "range": [
+        0.44,
+        1.0
+      ],
+      "easing": "easeOutCubic",
+      "params": {
+        "tabWidth": 0.48,
+        "tabHeight": 0.022,
+        "tabDepth": 0.72,
+        "closedOffset": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "openOffset": [
+          0.5,
+          0.0,
+          0.0
+        ],
+        "frontColor": "#f2a0ab",
+        "backColor": "#cf7d88"
+      },
+      "interactive": {
+        "focusPreset": "peach_stream_tab",
+        "extraSlide": [
+          0.24,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "id": "garden_flap_04_s3",
+      "type": "flap",
+      "anchor": [
+        -1.05,
+        0.034,
+        0.45
+      ],
+      "range": [
+        0.54,
+        1.0
+      ],
+      "easing": "smoothstep",
+      "params": {
+        "width": 0.72,
+        "height": 0.022,
+        "depth": 0.56,
+        "hingeEdge": "left",
+        "closedAngleDeg": 0,
+        "openAngleDeg": -115,
+        "frontColor": "#b89668",
+        "backColor": "#f7d4d8"
+      },
+      "interactive": {
+        "focusPreset": "cottage_gate_flap",
+        "extraAngleDeg": -22
+      }
+    }
+  ],
+  "text": {
+    "caption": "道の途中で、犬が声をかけました。きびだんごを分けると、犬は家来になると誓いました。"
+  }
+}

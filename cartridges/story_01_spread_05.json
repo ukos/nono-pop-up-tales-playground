@@ -1,0 +1,316 @@
+{
+  "schemaVersion": "1.2.0",
+  "cartridgeId": "story_01_spread_05",
+  "title": "お鍋の罠",
+  "meta": {
+    "storyId": "story_01",
+    "spreadIndex": 4,
+    "defaultSpreadT": 0.84
+  },
+  "book": {
+    "pageWidth": 2.4,
+    "pageDepth": 3.2,
+    "pageThickness": 0.032,
+    "maxClosedAngleDeg": 88,
+    "leftPage": {
+      "range": [
+        0,
+        1
+      ],
+      "easing": "blendedSmooth",
+      "frontColor": "#edf4d6",
+      "backColor": "#3a4c43"
+    },
+    "rightPage": {
+      "range": [
+        0,
+        1
+      ],
+      "easing": "blendedSmooth",
+      "frontColor": "#e6efc8",
+      "backColor": "#3a4c43"
+    }
+  },
+  "environment": {
+    "backgroundColor": "#141d1d",
+    "fog": {
+      "color": "#141d1d",
+      "near": 11,
+      "far": 25
+    }
+  },
+  "camera": {
+    "basePosition": [
+      0.2,
+      3.25,
+      6.1
+    ],
+    "baseTarget": [
+      0.0,
+      0.82,
+      0.0
+    ],
+    "fov": 36,
+    "focusPresets": {
+      "overview": {
+        "position": [
+          0.2,
+          3.25,
+          6.1
+        ],
+        "target": [
+          0.0,
+          0.82,
+          0.0
+        ],
+        "fov": 36
+      },
+      "meadow_hills": {
+        "position": [
+          -1.25,
+          2.3,
+          2.9
+        ],
+        "target": [
+          0.0,
+          0.82,
+          -0.58
+        ],
+        "fov": 32
+      },
+      "straw_house": {
+        "position": [
+          1.4,
+          2.05,
+          3.35
+        ],
+        "target": [
+          0.0,
+          0.78,
+          0.56
+        ],
+        "fov": 31
+      },
+      "pig_run_tab": {
+        "position": [
+          2.25,
+          1.85,
+          3.35
+        ],
+        "target": [
+          1.35,
+          0.15,
+          1.05
+        ],
+        "fov": 32
+      },
+      "wood_door_flap": {
+        "position": [
+          -1.85,
+          2.05,
+          3.1
+        ],
+        "target": [
+          -1.05,
+          0.25,
+          0.45
+        ],
+        "fov": 32
+      }
+    }
+  },
+  "gimmicks": [
+    {
+      "id": "meadow_vfold_01_s5",
+      "type": "v_fold",
+      "anchor": [
+        0.0,
+        0.034,
+        -0.58
+      ],
+      "range": [
+        0.14,
+        0.84
+      ],
+      "easing": "smoothstep",
+      "params": {
+        "wingWidth": 1.38,
+        "wingHeight": 1.4,
+        "foldAngleDeg": 36,
+        "closedPitchDeg": -88.2,
+        "leftColor": "#7db57e",
+        "rightColor": "#90c490",
+        "backColor": "#578a5b"
+      },
+      "tiers": [
+        {
+          "id": "forest_back_tier",
+          "offset": [
+            0.0,
+            0.0,
+            -0.34
+          ],
+          "range": [
+            0.26,
+            0.92
+          ],
+          "easing": "smoothstep",
+          "params": {
+            "width": 2.15,
+            "height": 1.75,
+            "closedPitchDeg": -86.4,
+            "frontColor": "#54736a",
+            "backColor": "#3e5951"
+          }
+        }
+      ],
+      "interactive": {
+        "focusPreset": "meadow_hills",
+        "tapPitchDeltaDeg": 5
+      }
+    },
+    {
+      "id": "straw_house_link_02_s5",
+      "type": "parallelogram_link",
+      "anchor": [
+        0.0,
+        0.036,
+        0.56
+      ],
+      "range": [
+        0.24,
+        0.9
+      ],
+      "easing": "easeOutCubic",
+      "params": {
+        "armLength": 0.7,
+        "armSpacingZ": 0.34,
+        "closedPitchDeg": 86,
+        "openPitchDeg": 16,
+        "keepPropLevel": true,
+        "armAColor": "#bec862",
+        "armBColor": "#ced973"
+      },
+      "prop": {
+        "parts": [
+          {
+            "size": [
+              1.06,
+              0.024,
+              0.52
+            ],
+            "pivotOffset": [
+              0,
+              0.012,
+              0
+            ],
+            "frontColor": "#bcc88a",
+            "backColor": "#9da86d"
+          },
+          {
+            "size": [
+              0.68,
+              0.56,
+              0.4
+            ],
+            "pivotOffset": [
+              0,
+              0.304,
+              0
+            ],
+            "frontColor": "#d7f08c",
+            "backColor": "#b8d16c"
+          },
+          {
+            "size": [
+              0.84,
+              0.22,
+              0.48
+            ],
+            "pivotOffset": [
+              0,
+              0.694,
+              0
+            ],
+            "frontColor": "#bedf4c",
+            "backColor": "#9bb832"
+          }
+        ]
+      },
+      "interactive": {
+        "focusPreset": "straw_house",
+        "tapPitchDeltaDeg": 11
+      }
+    },
+    {
+      "id": "pig_run_pull_tab_03_s5",
+      "type": "pull_tab",
+      "anchor": [
+        1.15,
+        0.034,
+        1.05
+      ],
+      "range": [
+        0.44,
+        1.0
+      ],
+      "easing": "easeOutCubic",
+      "params": {
+        "tabWidth": 0.48,
+        "tabHeight": 0.022,
+        "tabDepth": 0.72,
+        "closedOffset": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "openOffset": [
+          0.48,
+          0.0,
+          0.0
+        ],
+        "frontColor": "#e8c6a5",
+        "backColor": "#c9a683"
+      },
+      "interactive": {
+        "focusPreset": "pig_run_tab",
+        "extraSlide": [
+          0.24,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "id": "wood_house_flap_04_s5",
+      "type": "flap",
+      "anchor": [
+        -1.05,
+        0.034,
+        0.45
+      ],
+      "range": [
+        0.54,
+        1.0
+      ],
+      "easing": "smoothstep",
+      "params": {
+        "width": 0.72,
+        "height": 0.022,
+        "depth": 0.56,
+        "hingeEdge": "left",
+        "closedAngleDeg": 0,
+        "openAngleDeg": -115,
+        "frontColor": "#a3a449",
+        "backColor": "#f2e0c2"
+      },
+      "interactive": {
+        "focusPreset": "wood_door_flap",
+        "extraAngleDeg": -22
+      }
+    }
+  ],
+  "text": {
+    "caption": "オオカミは煙突を滑り落ちて、熱いお鍋に真っ逆さま。驚いて、森の奥へ逃げていきました。"
+  }
+}
