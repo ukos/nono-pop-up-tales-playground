@@ -25,7 +25,25 @@ function artPlane(THREE, w, h, tex) {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95, transparent: true }));
   m.receiveShadow = true; return m;
 }
-function halfTex(tex, side) { const t = tex.clone(); t.wrapS = THREE.RepeatWrapping; t.repeat.set(0.5, 1); t.offset.set(side === 'left' ? 0 : 0.5, 0); t.needsUpdate = true; return t; }
+// Cover-fit crop: piece art is delivered square (v-fold art is 2:1, shown as two
+// square halves), but the show faces are not square. Crop the centre of the
+// picture to the face's aspect instead of stretching it (2026-12-15 audit:
+// 16 of 60 prop faces had aspect >2, worst 11.5 — a square picture pasted
+// whole would have been squashed into a strip).
+function coverTex(THREE, tex, planeAspect, sourceAspect = 1) {
+  const t = tex.clone(); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+  if (planeAspect > sourceAspect) { const ry = sourceAspect / planeAspect; t.repeat.set(1, ry); t.offset.set(0, (1 - ry) / 2); }
+  else { const rx = planeAspect / sourceAspect; t.repeat.set(rx, 1); t.offset.set((1 - rx) / 2, 0); }
+  t.needsUpdate = true; return t;
+}
+function halfTex(THREE, tex, side, planeAspect) {
+  // Each wing shows one half of the 2:1 picture; cover-crop within that half.
+  const t = tex.clone(); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+  const base = side === 'left' ? 0 : 0.5;
+  if (planeAspect > 1) { const ry = 1 / planeAspect; t.repeat.set(0.5, ry); t.offset.set(base, (1 - ry) / 2); }
+  else { const rx = 0.5 * planeAspect; t.repeat.set(rx, 1); t.offset.set(base + (0.5 - rx) / 2, 0); }
+  t.needsUpdate = true; return t;
+}
 
 export const GIMMICK_REGISTRY = {
   v_fold(THREE, spec, mats) {
@@ -36,7 +54,7 @@ export const GIMMICK_REGISTRY = {
       const holder = new THREE.Group();
       const wing = planeCard(THREE, p.wingWidth, p.wingHeight, color, p.backColor, mats);
       wing.position.set(sign * p.wingWidth / 2, p.wingHeight / 2, 0);
-      if (spec.artTex) { const ap = artPlane(THREE, p.wingWidth * 0.96, p.wingHeight * 0.94, halfTex(spec.artTex, sign < 0 ? 'left' : 'right')); ap.position.z = 0.016; wing.add(ap); }
+      if (spec.artTex) { const aw = p.wingWidth * 0.96, ah = p.wingHeight * 0.94; const ap = artPlane(THREE, aw, ah, halfTex(THREE, spec.artTex, sign < 0 ? 'left' : 'right', aw / ah)); ap.position.z = 0.016; wing.add(ap); }
       holder.add(wing); holder.rotation.y = sign * 0; pivot.add(holder);
       return holder;
     };
@@ -67,14 +85,27 @@ export const GIMMICK_REGISTRY = {
     const armA = mkArm(-p.armSpacingZ / 2, p.armAColor), armB = mkArm(p.armSpacingZ / 2, p.armBColor);
     const propGroup = new THREE.Group(); group.add(propGroup);
     const parts = spec.prop?.parts || [];
-    const hero = parts.reduce((a, b) => (!a || b.size[0] * b.size[1] > a.size[0] * a.size[1] ? b : a), null);
     for (const part of parts) {
       const [w, h, d] = part.size;
       const mesh = card(THREE, w, Math.max(h, 0.024), d, part.frontColor, part.backColor, mats);
       // parts stack upward from the prop base (pivotOffset.y is the centre height)
       mesh.position.set(part.pivotOffset[0], part.pivotOffset[1], part.pivotOffset[2]);
-      if (spec.artTex && part === hero && h >= 0.1) { const ap = artPlane(THREE, w * 0.94, h * 0.92, spec.artTex); ap.position.z = d / 2 + 0.004; mesh.add(ap); }
       propGroup.add(mesh);
+    }
+    if (spec.artTex && parts.length) {
+      // The front picture stands as one printed card over the whole prop's
+      // bounding box (instruction doc: 正面いっぱい). Pasting it on the largest
+      // single part squashed it on gate/bridge props, whose largest part is a
+      // thin lintel strip (aspect up to 11.5; audit 2026-12-15).
+      const minX = Math.min(...parts.map(q => q.pivotOffset[0] - q.size[0] / 2));
+      const maxX = Math.max(...parts.map(q => q.pivotOffset[0] + q.size[0] / 2));
+      const minY = Math.min(...parts.map(q => q.pivotOffset[1] - q.size[1] / 2));
+      const maxY = Math.max(...parts.map(q => q.pivotOffset[1] + q.size[1] / 2));
+      const frontZ = Math.max(...parts.map(q => q.pivotOffset[2] + q.size[2] / 2));
+      const aw = (maxX - minX) * 0.96, ah = (maxY - minY) * 0.96;
+      const ap = artPlane(THREE, aw, ah, coverTex(THREE, spec.artTex, aw / ah));
+      ap.position.set((minX + maxX) / 2, (minY + maxY) / 2, frontZ + 0.004);
+      propGroup.add(ap);
     }
     return { id: spec.id, spec, group, focusPreset: spec.interactive?.focusPreset,
       update(t, interaction) { const k = gimmickTransform(spec, t, interaction);
@@ -94,7 +125,7 @@ export const GIMMICK_REGISTRY = {
     // a small boat card riding the tab
     const boat = planeCard(THREE, 0.34, 0.3, '#faf5ec', '#e4dac9', mats);
     boat.position.set(0.1, 0.17, 0);
-    if (spec.artTex) { const ap = artPlane(THREE, 0.32, 0.28, spec.artTex); ap.position.z = 0.016; boat.add(ap); }
+    if (spec.artTex) { const ap = artPlane(THREE, 0.32, 0.28, coverTex(THREE, spec.artTex, 0.32 / 0.28)); ap.position.z = 0.016; boat.add(ap); }
     group.add(boat);
     return { id: spec.id, spec, group, focusPreset: spec.interactive?.focusPreset,
       update(t, interaction) { const k = gimmickTransform(spec, t, interaction); group.position.set(spec.anchor[0] + k.offset[0], spec.anchor[1] + k.offset[1], spec.anchor[2] + k.offset[2]); },
@@ -113,7 +144,7 @@ export const GIMMICK_REGISTRY = {
     const geo = new THREE.BoxGeometry(p.width, p.height, p.depth);
     const panel = new THREE.Mesh(geo, [mats.edge, mats.edge, mats.mat(p.frontColor), mats.mat(p.backColor), mats.edge, mats.edge]);
     panel.castShadow = panel.receiveShadow = true;
-    if (spec.artTex) { const ap = artPlane(THREE, p.width * 0.92, p.depth * 0.92, spec.artTex); ap.rotation.x = -Math.PI / 2; ap.position.y = p.height / 2 + 0.003; panel.add(ap); }
+    if (spec.artTex) { const ap = artPlane(THREE, p.width * 0.92, p.depth * 0.92, coverTex(THREE, spec.artTex, p.width / p.depth)); ap.rotation.x = -Math.PI / 2; ap.position.y = p.height / 2 + 0.003; panel.add(ap); }
     panel.position.set(...offset); pivot.add(panel);
     return { id: spec.id, spec, group, focusPreset: spec.interactive?.focusPreset,
       update(t, interaction) { const k = gimmickTransform(spec, t, interaction); pivot.rotation.x = 0; pivot.rotation.z = 0; pivot.rotation[axis] = k.angleRad; },

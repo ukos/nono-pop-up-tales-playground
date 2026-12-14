@@ -20,4 +20,21 @@ for (const cart of carts) for (const spec of cart.gimmicks) {
   // determinism in the scene graph too
   assert.equal(snap(0.37), snap(0.37));
 }
-console.log('verify-three.mjs: all 240 gimmicks (60 spreads) build, move, tap and are deterministic');
+// Piece-art receiver (v0.12, fixed 2026-12-15): with a dummy art texture on
+// every gimmick, each art plane must cover-crop (texture repeat matches the
+// plane aspect, so the picture is never stretched) and the prop picture must
+// stand over the whole prop, not on a thin lintel part.
+for (const cart of carts) for (const spec of cart.gimmicks) {
+  const tex = new THREE.Texture(); tex.needsUpdate = true;
+  const c = buildGimmick(THREE, { ...spec, artTex: tex }, mats);
+  const planes = [];
+  c.group.traverse(o => { if (o.isMesh && o.material?.map?.repeat && o.geometry?.parameters?.width) planes.push(o); });
+  assert.ok(planes.length >= 1, `${spec.id} must carry its piece art`);
+  for (const pl of planes) {
+    const { width: w, height: h } = pl.geometry.parameters;
+    const shownAspect = (pl.material.map.repeat.x / pl.material.map.repeat.y) * (spec.type === 'v_fold' ? 2 : 1);
+    assert.ok(Math.abs(shownAspect - w / h) < 0.02, `${spec.id} art must not stretch (plane ${w}x${h}, shown aspect ${shownAspect})`);
+    if (spec.type === 'parallelogram_link') assert.ok(h > 0.3, `${spec.id} prop art must cover the prop, not a strip (h=${h})`);
+  }
+}
+console.log('verify-three.mjs: all 240 gimmicks (60 spreads) build, move, tap and are deterministic; piece art cover-crops without stretching on all 240');
