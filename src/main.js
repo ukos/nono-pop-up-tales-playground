@@ -55,7 +55,7 @@ const textures = makePaperTextures(THREE);
 manager.markShared(textures.roughnessMap); manager.markShared(textures.bumpMap);
 const mats = paperMaterialFactory(THREE, textures);
 manager.markShared(mats.edge);
-let controllers = [], pagePivots = null, currentCartridge = null, spreadT = 0, autoplay = false;
+let controllers = [], pagePivots = null, currentCartridge = null, spreadT = 0, autoplay = false, ornaments = [];
 let scenePlayer = null, currentSceneId = null;
 const interactionState = { tappedIds: new Set() };
 const interactionProxy = () => Object.fromEntries([...interactionState.tappedIds].map(id => [id, true]));
@@ -77,6 +77,39 @@ function buildSpread(cart) {
   pagePivots = { left: mkPage('left'), right: mkPage('right') };
   const cover = new THREE.Mesh(new THREE.BoxGeometry(W * 2 + 0.16, 0.02, D + 0.16), mats.mat(b.leftPage.backColor));
   cover.position.y = -0.012; cover.receiveShadow = true; root.add(cover);
+  // --- set dressing (v0.8 enrichment): layered boards, gold trim, page stacks,
+  // back-edge paper ridges on each page, and hanging gold ornaments.
+  const gold = new THREE.MeshStandardMaterial({ color: 0xd9a441, metalness: 0.85, roughness: 0.32 });
+  manager.markShared(gold);
+  const board = new THREE.Mesh(new THREE.BoxGeometry(W * 2 + 0.3, 0.03, D + 0.3), mats.mat('#2e2118'));
+  board.position.y = -0.038; board.receiveShadow = true; root.add(board);
+  const trimG = new THREE.BoxGeometry(W * 2 + 0.2, 0.006, 0.035);
+  for (const zz of [-(D / 2 + 0.06), D / 2 + 0.06]) { const tr = new THREE.Mesh(trimG, gold); tr.position.set(0, 0.002, zz); root.add(tr); }
+  const trimS = new THREE.BoxGeometry(0.035, 0.006, D + 0.2);
+  for (const xx of [-(W + 0.06), W + 0.06]) { const tr = new THREE.Mesh(trimS, gold); tr.position.set(xx, 0.002, 0); root.add(tr); }
+  const shade = hex => '#' + new THREE.Color(hex).multiplyScalar(0.7).getHexString();
+  const triGeo = h => { const sh = new THREE.Shape(); sh.moveTo(-0.5, 0); sh.lineTo(0.5, 0); sh.lineTo(0, h); sh.closePath(); const g = new THREE.ExtrudeGeometry(sh, { depth: 0.05, bevelEnabled: false }); return g; };
+  for (const side of ['left', 'right']) {
+    const spec = side === 'left' ? b.leftPage : b.rightPage;
+    const pivot = pagePivots[side], cx = side === 'left' ? -W / 2 : W / 2;
+    for (let i = 1; i <= 2; i++) { const st = new THREE.Mesh(new THREE.BoxGeometry(W * (1 - i * 0.012), T * 0.7, D * (1 - i * 0.012)), mats.edge); st.position.set(cx, T / 2 - i * 0.011, 0); st.receiveShadow = true; pivot.add(st); }
+    const ridgeMat = mats.mat(shade(spec.frontColor));
+    [[-0.3, 0.34], [0, 0.52], [0.3, 0.4]].forEach(([fx, h]) => {
+      const r = new THREE.Mesh(triGeo(h), ridgeMat);
+      r.scale.x = W * 0.34; r.position.set(cx + fx * W, T, -D / 2 + 0.14); r.castShadow = true; pivot.add(r);
+    });
+  }
+  ornaments = [];
+  const starShape = new THREE.Shape();
+  for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, r = i % 2 ? 0.045 : 0.11; const px = Math.cos(a) * r, py = Math.sin(a) * r; i ? starShape.lineTo(px, py) : starShape.moveTo(px, py); }
+  starShape.closePath();
+  const starGeo = new THREE.ExtrudeGeometry(starShape, { depth: 0.03, bevelEnabled: false });
+  [[-1.5, -0.7, 3.1], [-0.5, 0.4, 3.5], [0.6, -0.3, 3.3], [1.6, 0.6, 3.15], [0.1, 1.1, 3.6]].forEach(([ox, oz, oy], i) => {
+    const g = new THREE.Group(); g.position.set(ox, 4.3, oz);
+    const line = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 4.3 - oy, 4), gold); line.position.y = -(4.3 - oy) / 2; g.add(line);
+    const star = new THREE.Mesh(starGeo, gold); star.position.y = -(4.3 - oy); star.castShadow = true; g.add(star);
+    g.userData.phase = i * 1.7; root.add(g); ornaments.push(g);
+  });
   controllers = (cart.gimmicks || []).map(spec => { const c = buildGimmick(THREE, spec, mats); root.add(c.group); c.group.traverse(o => { o.userData.gimmickId = spec.id; }); return c; });
   // resource bookkeeping (design §5): geometries are owned; cached paper materials + edge + maps are shared
   root.traverse(o => { if (o.geometry) manager.track(o.geometry); });
@@ -99,6 +132,7 @@ function setSpreadT(t, instant = false) {
   const k = applyKinematics(currentCartridge, spreadT, interactionProxy());
   pagePivots.left.rotation.z = -k.pages.left; pagePivots.right.rotation.z = k.pages.right;
   for (const c of controllers) c.update(spreadT, interactionProxy());
+  for (const o of ornaments) o.rotation.z = Math.sin(spreadT * Math.PI + o.userData.phase) * 0.07;
   if (instant) sound.resetSpreadTracker(spreadT);
 }
 
