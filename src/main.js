@@ -61,6 +61,10 @@ let backdropCard = null;
 // Delivered backdrop art (instruction doc 2026-12-15): one framed picture card per
 // spread, standing behind the book. Stories 1-5 delivered 2026-12-15 (30 of 60).
 const ART = {};
+// Piece art (v0.12): illustration pasted onto a gimmick's show face, keyed by
+// cartridge id then gimmick id. Filled as piece art is delivered (see the piece
+// art instruction doc). Loading is per-build; textures are manager-tracked.
+const PIECE_ART = {};
 for (const sid of ['story_01', 'story_02', 'story_03', 'story_04', 'story_05']) for (let n = 1; n <= 6; n++) ART[`${sid}_spread_0${n}`] = `art/${sid}_spread_0${n}.jpg`;
 const interactionState = { tappedIds: new Set() };
 const interactionProxy = () => Object.fromEntries([...interactionState.tappedIds].map(id => [id, true]));
@@ -127,7 +131,11 @@ function buildSpread(cart) {
     g.position.set(0, 0.3, -1.78); g.rotation.x = -0.05;
     root.add(g); backdropCard = g; manager.track(tex);
   }
-  controllers = (cart.gimmicks || []).map(spec => { const c = buildGimmick(THREE, spec, mats); root.add(c.group); c.group.traverse(o => { o.userData.gimmickId = spec.id; }); return c; });
+  controllers = (cart.gimmicks || []).map(spec0 => {
+    let spec = spec0; const artFile = PIECE_ART[cart.cartridgeId]?.[spec0.id];
+    if (artFile) { const tex = new THREE.TextureLoader().load(artFile); tex.colorSpace = THREE.SRGBColorSpace; manager.track(tex); spec = { ...spec0, artTex: tex }; }
+    const c = buildGimmick(THREE, spec, mats); root.add(c.group); c.group.traverse(o => { o.userData.gimmickId = spec.id; }); return c;
+  });
   // resource bookkeeping (design §5): geometries are owned; cached paper materials + edge + maps are shared
   root.traverse(o => { if (o.geometry) manager.track(o.geometry); });
   for (const m of mats.cache.values()) manager.markShared(m);

@@ -34,7 +34,9 @@ function hexToHsl(hex) { const n = parseInt(hex.slice(1), 16); const r = (n >> 1
 export function patternForColor(hex) {
   const [h, s, l] = hexToHsl(hex);
   if (l < 0.16) return 'night';
-  if (s < 0.18) return 'plain';
+  if (h >= 200 && h < 255 && s >= 0.12 && l >= 0.22 && l < 0.5) return 'tile';
+  if (h >= 40 && h < 62 && s > 0.35 && l >= 0.5) return 'thatch';
+  if (s < 0.18) return (l >= 0.3 && l < 0.68) ? 'stone' : 'plain';
   if (h >= 75 && h < 165) return 'meadow';
   if (h >= 185 && h < 255) return 'water';
   if (h >= 18 && h < 48 && l < 0.55) return 'wood';
@@ -42,16 +44,56 @@ export function patternForColor(hex) {
   return 'plain';
 }
 export function makePrintTexture(THREE, baseHex, pattern) {
-  const S = 256, cv = document.createElement('canvas'); cv.width = cv.height = S;
+  // Printed artwork for every paper surface (v0.12, user instruction: texture the
+  // gimmicks properly — no plain low-poly). 512px prints with per-element tone
+  // jitter, mortar/grain lines and fibre noise, seeded per colour for stability.
+  const S = 512, cv = document.createElement('canvas'); cv.width = cv.height = S;
   const x = cv.getContext('2d'); x.fillStyle = baseHex; x.fillRect(0, 0, S, S);
   const rnd = mulberry32([...baseHex].reduce((a, c) => a * 31 + c.charCodeAt(0) | 0, 7));
-  x.globalAlpha = 0.16; x.strokeStyle = '#ffffff'; x.fillStyle = '#ffffff';
-  if (pattern === 'meadow') { for (let i = 0; i < 500; i++) { x.fillRect(rnd() * S, rnd() * S, 2, 3 + rnd() * 4); } x.globalAlpha = 0.5; for (let i = 0; i < 26; i++) { x.beginPath(); x.arc(rnd() * S, rnd() * S, 1.6, 0, 7); x.fill(); } }
-  else if (pattern === 'water') { x.lineWidth = 2; for (let r = 0; r < 8; r++) for (let cx = 0; cx < 4; cx++) { x.beginPath(); x.arc(cx * 72 + (r % 2) * 36, r * 34 + 16, 16, Math.PI * 0.15, Math.PI * 0.85); x.stroke(); } }
-  else if (pattern === 'wood') { x.lineWidth = 1.4; for (let i = 0; i < 22; i++) { const y = rnd() * S; x.beginPath(); x.moveTo(0, y); for (let px = 0; px <= S; px += 32) x.lineTo(px, y + Math.sin(px * 0.05 + i) * 2.4); x.stroke(); } }
-  else if (pattern === 'brick') { x.lineWidth = 2; const bh = 32, bw = 64; for (let r = 0; r < S / bh; r++) { x.beginPath(); x.moveTo(0, r * bh); x.lineTo(S, r * bh); x.stroke(); for (let cx = 0; cx <= S / bw; cx++) { const ox = (r % 2) * bw / 2; x.beginPath(); x.moveTo(cx * bw + ox, r * bh); x.lineTo(cx * bw + ox, r * bh + bh); x.stroke(); } } }
-  else if (pattern === 'night') { x.globalAlpha = 0.75; for (let i = 0; i < 90; i++) { const px = rnd() * S, py = rnd() * S, r = 0.8 + rnd() * 1.6; x.beginPath(); x.arc(px, py, r, 0, 7); x.fill(); } }
-  else { x.globalAlpha = 0.10; for (let i = 0; i < 2600; i++) { x.fillRect(rnd() * S, rnd() * S, 1.5, 1.5); } }
-  x.globalAlpha = 0.05; x.fillStyle = '#000000'; for (let i = 0; i < 1600; i++) x.fillRect(rnd() * S, rnd() * S, 1.4, 1.4);
+  const jit = (amt) => (rnd() - 0.5) * 2 * amt;
+  x.lineJoin = 'round';
+  if (pattern === 'brick') {
+    const bh = 42, bw = 106;
+    for (let r = 0; r * bh < S + bh; r++) for (let cx = -1; cx * bw < S + bw; cx++) {
+      const ox = cx * bw + (r % 2) * bw / 2, oy = r * bh;
+      x.fillStyle = `rgba(${jit(255) > 0 ? '255,255,255' : '0,0,0'},${Math.abs(jit(0.14)).toFixed(3)})`; x.fillRect(ox + 2, oy + 2, bw - 4, bh - 4);
+      x.fillStyle = 'rgba(255,255,255,0.10)'; x.fillRect(ox + 2, oy + 2, bw - 4, 5);
+    }
+    x.strokeStyle = 'rgba(60,30,20,0.55)'; x.lineWidth = 3;
+    for (let r = 0; r * bh <= S; r++) { x.beginPath(); x.moveTo(0, r * bh); x.lineTo(S, r * bh); x.stroke(); }
+    for (let r = 0; r * bh < S; r++) for (let cx = 0; cx * bw <= S + bw; cx++) { const ox = cx * bw + (r % 2) * bw / 2; x.beginPath(); x.moveTo(ox, r * bh); x.lineTo(ox, r * bh + bh); x.stroke(); }
+  } else if (pattern === 'tile') {
+    const tw = 64, th = 46;
+    for (let r = 0; r * th < S + th; r++) { x.fillStyle = `rgba(0,0,0,${(0.05 + rnd() * 0.08).toFixed(3)})`; x.fillRect(0, r * th, S, 8); for (let cx = -1; cx * tw < S + tw; cx++) { const ox = cx * tw + (r % 2) * tw / 2; x.beginPath(); x.arc(ox + tw / 2, r * th + th, tw / 2 - 2, Math.PI, 0); x.strokeStyle = 'rgba(20,24,40,0.5)'; x.lineWidth = 3; x.stroke(); x.fillStyle = `rgba(255,255,255,${(rnd() * 0.09).toFixed(3)})`; x.beginPath(); x.arc(ox + tw / 2, r * th + th, tw / 2 - 5, Math.PI * 1.15, Math.PI * 1.6); x.fill(); } }
+  } else if (pattern === 'thatch') {
+    x.lineWidth = 2.4;
+    for (let i = 0; i < 2600; i++) { const px = rnd() * S, py = rnd() * S, l = 12 + rnd() * 22, a = Math.PI / 2 + (rnd() - 0.5) * 0.5; x.strokeStyle = rnd() > 0.5 ? 'rgba(255,240,190,0.20)' : 'rgba(120,85,20,0.20)'; x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(a) * l, py + Math.sin(a) * l); x.stroke(); }
+    x.fillStyle = 'rgba(120,85,20,0.16)'; for (let r = 0; r < 9; r++) x.fillRect(0, r * 58 + 54, S, 4);
+  } else if (pattern === 'stone') {
+    const bh = 74, bw = 128;
+    for (let r = 0; r * bh < S + bh; r++) for (let cx = -1; cx * bw < S + bw; cx++) { const ox = cx * bw + (r % 2) * bw / 2 + jit(6), oy = r * bh + jit(4); x.fillStyle = `rgba(${rnd() > 0.5 ? '255,255,255' : '0,0,0'},${(rnd() * 0.13).toFixed(3)})`; x.beginPath(); x.roundRect(ox + 3, oy + 3, bw - 6, bh - 6, 14); x.fill(); x.strokeStyle = 'rgba(30,30,36,0.45)'; x.lineWidth = 3; x.stroke(); }
+  } else if (pattern === 'wood') {
+    const pw = 128;
+    for (let px = 0; px < S; px += pw) { x.fillStyle = `rgba(${rnd() > 0.5 ? '255,255,255' : '0,0,0'},${(rnd() * 0.10).toFixed(3)})`; x.fillRect(px, 0, pw, S); }
+    x.lineWidth = 1.6;
+    for (let i = 0; i < 90; i++) { const px = rnd() * S; x.strokeStyle = `rgba(60,35,15,${(0.10 + rnd() * 0.14).toFixed(3)})`; x.beginPath(); x.moveTo(px, 0); for (let py = 0; py <= S; py += 42) x.lineTo(px + Math.sin(py * 0.02 + i) * 3.2, py); x.stroke(); }
+    for (let i = 0; i < 7; i++) { const kx = rnd() * S, ky = rnd() * S; x.strokeStyle = 'rgba(60,35,15,0.35)'; for (let rr = 3; rr < 13; rr += 3.4) { x.beginPath(); x.arc(kx, ky, rr, 0, 7); x.stroke(); } }
+    x.fillStyle = 'rgba(40,22,8,0.55)'; for (let px = 0; px <= S; px += pw) x.fillRect(px - 1.5, 0, 3, S);
+  } else if (pattern === 'water') {
+    x.lineWidth = 3;
+    for (let r = 0; r < 11; r++) for (let cx = 0; cx < 6; cx++) { x.strokeStyle = `rgba(255,255,255,${(0.13 + rnd() * 0.13).toFixed(3)})`; x.beginPath(); x.arc(cx * 96 + (r % 2) * 48, r * 48 + 22, 24, Math.PI * 0.12, Math.PI * 0.88); x.stroke(); }
+    x.fillStyle = 'rgba(255,255,255,0.20)'; for (let i = 0; i < 130; i++) { x.beginPath(); x.arc(rnd() * S, rnd() * S, 1 + rnd() * 1.8, 0, 7); x.fill(); }
+  } else if (pattern === 'meadow') {
+    x.lineWidth = 2;
+    for (let i = 0; i < 1500; i++) { const px = rnd() * S, py = rnd() * S, l = 6 + rnd() * 9; x.strokeStyle = rnd() > 0.45 ? 'rgba(255,255,230,0.13)' : 'rgba(10,50,16,0.16)'; x.beginPath(); x.moveTo(px, py); x.lineTo(px + jit(2.4), py - l); x.stroke(); }
+    for (let i = 0; i < 60; i++) { const px = rnd() * S, py = rnd() * S; x.fillStyle = 'rgba(255,255,255,0.5)'; for (let pt = 0; pt < 5; pt++) { const a = pt / 5 * Math.PI * 2; x.beginPath(); x.arc(px + Math.cos(a) * 2.6, py + Math.sin(a) * 2.6, 1.7, 0, 7); x.fill(); } x.fillStyle = 'rgba(255,205,60,0.65)'; x.beginPath(); x.arc(px, py, 1.5, 0, 7); x.fill(); }
+  } else if (pattern === 'night') {
+    x.globalAlpha = 0.8; x.fillStyle = '#ffffff';
+    for (let i = 0; i < 170; i++) { const px = rnd() * S, py = rnd() * S, r = 0.8 + rnd() * 1.9; x.beginPath(); x.arc(px, py, r, 0, 7); x.fill(); }
+    x.globalAlpha = 1;
+  } else {
+    x.globalAlpha = 0.10; x.fillStyle = '#ffffff'; for (let i = 0; i < 2600; i++) x.fillRect(rnd() * S, rnd() * S, 1.5, 1.5); x.globalAlpha = 1;
+  }
+  x.globalAlpha = 0.05; x.fillStyle = '#000000'; for (let i = 0; i < 2400; i++) x.fillRect(rnd() * S, rnd() * S, 1.4, 1.4); x.globalAlpha = 1;
   const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return t;
 }
