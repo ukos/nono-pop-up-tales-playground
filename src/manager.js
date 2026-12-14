@@ -1,19 +1,17 @@
 // CartridgeManager (dispose management) + StoryNavigator (catalogue, neighbour preload, loadSeq race guard).
+// Design 2026-12-15 §5: shared assets (paper maps, sharedEdgeMaterial, desk, cached paper materials)
+// are never disposed on switch; owned disposables are disposed texture-slots first, then material/geometry.
+export const TEXTURE_SLOTS = ['map', 'roughnessMap', 'bumpMap', 'normalMap', 'alphaMap', 'emissiveMap'];
 export class CartridgeManager {
-  constructor(scene) { this.scene = scene; this.spreadRoot = null; this.owned = new Set(); this.shared = new Set(); this.tappedIds = new Set(); }
+  constructor(scene) { this.scene = scene; this.spreadRoot = null; this.owned = new Set(); this.shared = new Set(); this.tappedIds = new Set(); this.disposedCount = 0; }
   markShared(obj) { this.shared.add(obj); return obj; }
-  track(obj) { if (!this.shared.has(obj)) this.owned.add(obj); return obj; }
+  track(obj) { if (obj && !this.shared.has(obj)) this.owned.add(obj); return obj; }
   unload() {
-    if (this.spreadRoot) {
-      this.scene.remove(this.spreadRoot);
-      this.spreadRoot.traverse(o => {
-        if (o.geometry && !this.shared.has(o.geometry)) o.geometry.dispose();
-        const mats = Array.isArray(o.material) ? o.material : (o.material ? [o.material] : []);
-        for (const m of mats) { if (this.shared.has(m)) continue; for (const k of ['map','roughnessMap','bumpMap','normalMap']) if (m[k] && !this.shared.has(m[k])) m[k].dispose(); m.dispose(); }
-      });
-      this.spreadRoot = null;
+    if (this.spreadRoot) { this.scene.remove(this.spreadRoot); this.spreadRoot = null; }
+    for (const o of this.owned) {
+      if (o && o.isMaterial) for (const k of TEXTURE_SLOTS) if (o[k] && !this.shared.has(o[k])) { o[k].dispose(); this.disposedCount++; }
+      if (o && o.dispose) { o.dispose(); this.disposedCount++; }
     }
-    for (const o of this.owned) if (o.dispose) o.dispose();
     this.owned.clear(); this.tappedIds.clear();
   }
 }
@@ -35,8 +33,8 @@ export class StoryNavigator {
       const url = story.spreads[n]; if (!url || this.cache.has(url)) continue;
       Promise.resolve(this.fetcher(url)).then(d => this.cache.set(url, d)).catch(() => {});
     }
-    // prune cache to current story's spreads to bound memory
-    const keep = new Set(story.spreads);
+    // prune cache to current spread + neighbours (design §8)
+    const keep = new Set([story.spreads[idx - 1], story.spreads[idx], story.spreads[idx + 1]].filter(Boolean));
     for (const k of [...this.cache.keys()]) if (!keep.has(k)) this.cache.delete(k);
   }
 }

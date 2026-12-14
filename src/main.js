@@ -6,14 +6,16 @@ import { CameraRig } from './cameraRig.js';
 import { PaperSoundEngine } from './sound.js';
 import { CartridgeManager, StoryNavigator } from './manager.js';
 import { makePaperTextures, paperMaterialFactory } from './paper.js';
+import { GimmickInteractionController } from './interaction.js';
+import { IntroSequenceController } from './intro.js';
 
-const CATALOGUE = [{ id: 'story_01', title: '霧の灯台と小さな山並み', spreads: ['cartridges/story_01_spread_02.json'] }];
+const CATALOGUE = [{ id: 'story_01', title: '霧の灯台と山並み', spreads: ['cartridges/story_01_spread_01.json'] }];
 const SAVE_KEY = 'pop_up_tales_save_v1';
 const $ = s => document.querySelector(s);
 
 const sound = new PaperSoundEngine();
-// Audio unlock strictly inside click/touchend (iOS rule). No BGM anywhere in this app (undecided -> no BGM code).
-for (const ev of ['click', 'touchend']) window.addEventListener(ev, () => sound.unlock(), { passive: true });
+// Audio unlock inside click/touchend/input user gestures (house iOS rule: pointerdown alone is not used as the unlock gesture). No BGM anywhere in this app (undecided -> no BGM code).
+for (const ev of ['click', 'touchend', 'input']) window.addEventListener(ev, () => sound.unlock(), { passive: true });
 
 const canvas = $('#scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -27,113 +29,120 @@ const controls = new OrbitControls(camera, canvas); controls.enableDamping = tru
 const rig = new CameraRig(camera, controls);
 const manager = new CartridgeManager(scene);
 
-// lights
 const key = new THREE.DirectionalLight(0xffe3b3, 2.6); key.position.set(4, 7, 3); key.castShadow = true;
 key.shadow.bias = -0.0004; key.shadow.normalBias = 0.02; key.shadow.mapSize.set(2048, 2048); scene.add(key);
 const rim = new THREE.DirectionalLight(0x9db8e8, 0.9); rim.position.set(-5, 3, -4); scene.add(rim);
 scene.add(new THREE.HemisphereLight(0xf5ead2, 0x2a2622, 0.75));
-// desk (shared asset: never disposed on cartridge switch)
 const desk = new THREE.Mesh(new THREE.BoxGeometry(9, 0.18, 7), new THREE.MeshStandardMaterial({ color: 0x4a3826, roughness: 0.9 }));
 desk.position.y = -0.12; desk.receiveShadow = true; scene.add(desk); manager.markShared(desk.geometry); manager.markShared(desk.material);
 
 const textures = makePaperTextures(THREE);
+manager.markShared(textures.roughnessMap); manager.markShared(textures.bumpMap);
 const mats = paperMaterialFactory(THREE, textures);
-let controllers = [], pagePivots = null, currentCartridge = null, spreadT = 0, anim = null;
-const interaction = {};
+manager.markShared(mats.edge);
+let controllers = [], pagePivots = null, currentCartridge = null, spreadT = 0, autoplay = false;
+const interactionState = { tappedIds: new Set() };
+const interactionProxy = () => Object.fromEntries([...interactionState.tappedIds].map(id => [id, true]));
 
 function buildSpread(cart) {
   manager.unload();
+  interaction.resetOnCartridgeChange();
   const root = new THREE.Group(); scene.add(root); manager.spreadRoot = root;
   const b = cart.book, W = b.pageWidth, D = b.pageDepth, T = b.pageThickness;
   const mkPage = side => {
-    const pivot = new THREE.Group(); pivot.position.set(0, 0, 0); root.add(pivot);
+    const pivot = new THREE.Group(); root.add(pivot);
     const geo = new THREE.BoxGeometry(W, T, D);
     const spec = side === 'left' ? b.leftPage : b.rightPage;
-    const fm = mats.mat(spec.frontColor), bm = mats.mat(spec.backColor);
-    const page = new THREE.Mesh(geo, [bm, bm, fm, bm, bm, bm]);
+    const page = new THREE.Mesh(geo, [mats.edge, mats.edge, mats.mat(spec.frontColor), mats.edge, mats.edge, mats.mat(spec.backColor)]);
     page.position.set(side === 'left' ? -W / 2 : W / 2, T / 2, 0);
     page.castShadow = page.receiveShadow = true; pivot.add(page);
-    // gimmicks sit on the page surface in spread space (v0.1: attached to root at page height)
     return pivot;
   };
   pagePivots = { left: mkPage('left'), right: mkPage('right') };
-  // cover under the pages
   const cover = new THREE.Mesh(new THREE.BoxGeometry(W * 2 + 0.16, 0.02, D + 0.16), mats.mat(b.leftPage.backColor));
   cover.position.y = -0.012; cover.receiveShadow = true; root.add(cover);
   controllers = (cart.gimmicks || []).map(spec => { const c = buildGimmick(THREE, spec, mats); root.add(c.group); c.group.traverse(o => { o.userData.gimmickId = spec.id; }); return c; });
+  // resource bookkeeping (design §5): geometries are owned; cached paper materials + edge + maps are shared
+  root.traverse(o => { if (o.geometry) manager.track(o.geometry); });
+  for (const m of mats.cache.values()) manager.markShared(m);
   scene.background = new THREE.Color(cart.environment.backgroundColor);
   scene.fog = new THREE.Fog(cart.environment.fog.color, cart.environment.fog.near, cart.environment.fog.far);
-  rig.configure(cart.camera);
-  camera.position.set(...cart.camera.basePosition); controls.target.set(...cart.camera.baseTarget); camera.fov = cart.camera.fov; camera.updateProjectionMatrix();
+  rig.configure(cart.camera); rig.snapTo('overview');
   currentCartridge = cart;
-  setSpreadT(cart.meta.defaultSpreadT ?? 0.82, true);
   $('#caption').textContent = cart.text?.caption || '';
   $('#spreadTitle').textContent = cart.title;
+  updateNavUi();
 }
 
 function setSpreadT(t, instant = false) {
   spreadT = Math.min(1, Math.max(0, t));
   $('#scrub').value = String(Math.round(spreadT * 1000));
+  $('#tValue').textContent = spreadT.toFixed(2);
   if (!currentCartridge) return;
-  const k = applyKinematics(currentCartridge, spreadT, interaction);
-  // Pages: rotate pivots around the spine (Z axis in this layout: pages lie in XZ, spine along Z)
+  const k = applyKinematics(currentCartridge, spreadT, interactionProxy());
   pagePivots.left.rotation.z = -k.pages.left; pagePivots.right.rotation.z = k.pages.right;
-  for (const c of controllers) c.update(spreadT, interaction);
+  for (const c of controllers) c.update(spreadT, interactionProxy());
   if (instant) sound.resetSpreadTracker(spreadT);
 }
-function animateTo(target) {
-  if (anim) cancelAnimationFrame(anim.raf);
-  const from = spreadT, start = performance.now();
-  const step = now => { const u = Math.min(1, (now - start) / 700); const e = 1 - Math.pow(1 - u, 3); const prev = spreadT; setSpreadT(from + (target - from) * e); sound.onSpreadProgress(spreadT, Math.max(1, now - (anim.last || start)) / 1000); anim.last = now; if (u < 1) anim.raf = requestAnimationFrame(step); else anim = null; };
-  anim = { raf: requestAnimationFrame(step), last: start };
-}
+
+// tap sequence (design §9.3): toggle -> apply at currentT -> sound -> camera focus
+const interaction = new GimmickInteractionController(canvas, camera, controls, {
+  controllers: () => controllers,
+  onOrbitStart: () => rig.cancelFocus(),
+  onTap: c => {
+    intro.cancelToInteractive(spreadT);
+    if (interactionState.tappedIds.has(c.id)) interactionState.tappedIds.delete(c.id); else interactionState.tappedIds.add(c.id);
+    manager.tappedIds = interactionState.tappedIds;
+    setSpreadT(spreadT);
+    sound.onGimmickTap(c.spec.type, interactionState.tappedIds.has(c.id));
+    if (c.focusPreset) rig.toggleFocusPreset(c.focusPreset);
+  },
+});
+const intro = new IntroSequenceController({ durationSec: 1.65, onApplyT: t => setSpreadT(t), soundEngine: sound });
 
 const nav = new StoryNavigator(CATALOGUE, async url => { const r = await fetch(url); if (!r.ok) throw new Error(url); return r.json(); });
-async function openSpread(storyId, idx) {
-  const res = await nav.load(storyId, idx); if (!res) return; // stale load discarded
-  buildSpread(res.data); saveProgress();
+async function openSpread(storyId, idx, { withIntro = false } = {}) {
+  const res = await nav.load(storyId, idx); if (!res) return;
+  buildSpread(res.data); saveProgress(); updateCounters();
+  if (withIntro) intro.startOpening(res.data.meta.defaultSpreadT ?? 0.82); else { intro.phase = 'done'; setSpreadT(res.data.meta.defaultSpreadT ?? 0.82, true); }
 }
+function updateNavUi() {
+  if (!nav.current) return;
+  const story = CATALOGUE.find(s => s.id === nav.current.storyId);
+  $('#pageCounter').textContent = `${nav.current.spreadIndex + 1} / ${story.spreads.length}`;
+  $('#btnPrev').disabled = nav.current.spreadIndex <= 0;
+  $('#btnNext').disabled = nav.current.spreadIndex >= story.spreads.length - 1;
+  document.querySelectorAll('.story-btn').forEach(b => b.classList.toggle('is-active', b.dataset.story === nav.current.storyId));
+}
+function updateCounters() { $('#statDisposed').textContent = `Disposed ${manager.disposedCount}`; $('#statCache').textContent = `Cache ${nav.cache.size}`; }
 function saveProgress() { try { localStorage.setItem(SAVE_KEY, JSON.stringify({ storyId: nav.current.storyId, spreadIndex: nav.current.spreadIndex, t: spreadT })); } catch {} refreshContinue(); }
 function readSave() { try { return JSON.parse(localStorage.getItem(SAVE_KEY)); } catch { return null; } }
 function refreshContinue() { $('#btnContinue').style.display = readSave() ? '' : 'none'; }
 
-// tap = raycast to gimmick, toggle its interaction state, focus its preset, play its paper sound
-const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(); let downAt = null;
-canvas.addEventListener('pointerdown', e => { downAt = [e.clientX, e.clientY]; });
-canvas.addEventListener('pointerup', e => {
-  if (!downAt) return; const moved = Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]); downAt = null;
-  if (moved > 6) return; // it was a camera drag, not a tap
-  ptr.set((e.clientX / canvas.clientWidth) * 2 - 1, -(e.clientY / canvas.clientHeight) * 2 + 1);
-  ray.setFromCamera(ptr, camera);
-  const hits = ray.intersectObjects(controllers.flatMap(c => c.hitMeshes), false);
-  if (!hits.length) return;
-  const id = hits[0].object.userData.gimmickId; const c = controllers.find(x => x.id === id); if (!c) return;
-  interaction[id] = !interaction[id];
-  sound.onGimmickTap(c.spec.type, interaction[id]);
-  if (c.focusPreset) rig.focus(c.focusPreset);
-  setSpreadT(spreadT);
+$('#scrub').addEventListener('input', e => { intro.cancelToInteractive(spreadT); autoplay = false; $('#btnPlay').textContent = 'Play'; setSpreadT(Number(e.target.value) / 1000); sound.onSpreadProgress(spreadT, 0.016); });
+$('#btnPlay').addEventListener('click', () => { intro.cancelToInteractive(spreadT); if (!autoplay && spreadT >= 0.999) setSpreadT(0, true); autoplay = !autoplay; $('#btnPlay').textContent = autoplay ? 'Pause' : 'Play'; });
+$('#btnOverview').addEventListener('click', () => rig.toggleFocusPreset('overview'));
+$('#btnPrev').addEventListener('click', () => { if (nav.current && nav.current.spreadIndex > 0) openSpread(nav.current.storyId, nav.current.spreadIndex - 1); });
+$('#btnNext').addEventListener('click', () => { const s = CATALOGUE.find(x => x.id === nav.current?.storyId); if (s && nav.current.spreadIndex < s.spreads.length - 1) openSpread(nav.current.storyId, nav.current.spreadIndex + 1); });
+$('#btnSound').addEventListener('click', e => { const muted = sound.muted !== true; sound.setMuted(muted); e.currentTarget.setAttribute('aria-pressed', String(muted)); e.currentTarget.textContent = muted ? '♪ off' : '♪ on'; });
+// Title return = openSplash() (design §10): clear taps, reset interaction, snap overview, apply(0), reset tracker, show splash
+$('#btnTitle').addEventListener('click', () => {
+  interactionState.tappedIds.clear(); interaction.resetOnCartridgeChange(); rig.snapTo('overview');
+  setSpreadT(0, true); sound.resetSpreadTracker(0); intro.reset(); autoplay = false; $('#btnPlay').textContent = 'Play';
+  showScreen('title');
 });
-
-$('#scrub').addEventListener('input', e => { const prev = spreadT; setSpreadT(Number(e.target.value) / 1000); sound.onSpreadProgress(spreadT, 0.016); });
-$('#btnOpen').addEventListener('click', () => animateTo(1));
-$('#btnClose').addEventListener('click', () => animateTo(0));
-$('#btnOverview').addEventListener('click', () => rig.focus('overview'));
-$('#btnToc').addEventListener('click', () => { showScreen('toc'); });
+$('#btnToc').addEventListener('click', () => showScreen('toc'));
 $('#btnTocBack').addEventListener('click', () => showScreen(currentCartridge ? 'book' : 'title'));
-$('#btnStart').addEventListener('click', async () => { showScreen('book'); if (!currentCartridge) await openSpread('story_01', 0); });
-$('#btnContinue').addEventListener('click', async () => { const s = readSave(); showScreen('book'); await openSpread(s?.storyId || 'story_01', s?.spreadIndex || 0); if (s && typeof s.t === 'number') setSpreadT(s.t, true); });
-// "はじめから" with an existing save: in-page confirmation, 3 times (title-screen standard; native dialogs forbidden)
+$('#btnContinue').addEventListener('click', async () => { const s = readSave(); showScreen('book'); await openSpread(s?.storyId || 'story_01', s?.spreadIndex || 0); if (s && typeof s.t === 'number') { intro.phase = 'done'; setSpreadT(s.t, true); } });
 let confirmStep = 0;
-const startBtn = $('#btnStart');
-startBtn.addEventListener('click', e => {
-  if (!readSave()) return;
-  e.stopImmediatePropagation();
-  confirmStep++;
-  if (confirmStep < 3) { $('#confirmNote').textContent = `セーブデータが消えます。よろしいですか？（確認 ${confirmStep} / 3）`; return; }
-  confirmStep = 0; $('#confirmNote').textContent = ''; try { localStorage.removeItem(SAVE_KEY); } catch {}
-  showScreen('book'); openSpread('story_01', 0);
-}, true);
-
+$('#btnStart').addEventListener('click', async e => {
+  if (readSave()) {
+    confirmStep++;
+    if (confirmStep < 3) { $('#confirmNote').textContent = `セーブデータが消えます。よろしいですか？（確認 ${confirmStep} / 3）`; return; }
+    confirmStep = 0; $('#confirmNote').textContent = ''; try { localStorage.removeItem(SAVE_KEY); } catch {}
+  }
+  showScreen('book'); await openSpread('story_01', 0, { withIntro: true });
+});
 function showScreen(name) {
   for (const s of ['title', 'toc', 'book']) $('#screen-' + s).style.display = s === name ? '' : 'none';
   if (name === 'toc') buildToc();
@@ -145,10 +154,17 @@ function buildToc() {
     b.addEventListener('click', async () => { showScreen('book'); await openSpread(story.id, i); });
     el.appendChild(b);
   });
+  // story select buttons in the topbar
+  const bar = $('#storyBtns'); bar.innerHTML = '';
+  for (const story of CATALOGUE) { const b = document.createElement('button'); b.className = 'story-btn'; b.dataset.story = story.id; b.textContent = story.title; b.addEventListener('click', () => openSpread(story.id, 0)); bar.appendChild(b); }
+  updateNavUi();
 }
+buildToc();
 function resize() { const w = canvas.clientWidth, h = canvas.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
 window.addEventListener('resize', resize); resize(); refreshContinue(); showScreen('title');
 let last = performance.now();
-(function loop(now) { requestAnimationFrame(loop); const dt = Math.min(0.05, (now - last) / 1000); last = now; rig.update(dt); controls.update(); renderer.render(scene, camera); })(last);
-// test/debug surface (used by scripted verification)
-window.__popup = { applyKinematics, setSpreadT, get spreadT() { return spreadT; }, nav, manager, controllers: () => controllers, openSpread, THREE, scene, camera };
+(function loop(now) { requestAnimationFrame(loop); const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  intro.update(dt);
+  if (autoplay && intro.phase !== 'opening') { const nt = spreadT + dt / 6; if (nt >= 1) { setSpreadT(1); autoplay = false; $('#btnPlay').textContent = 'Play'; } else { setSpreadT(nt); sound.onSpreadProgress(spreadT, dt); } }
+  interaction.update(); rig.update(dt); controls.update(); renderer.render(scene, camera); })(last);
+window.__popup = { applyKinematics, setSpreadT, get spreadT() { return spreadT; }, nav, manager, controllers: () => controllers, openSpread, intro, interaction, THREE, scene, camera };

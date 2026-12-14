@@ -9,6 +9,8 @@ export class CameraRig {
   configure(cameraSpec) {
     this.presets = { overview: { position: cameraSpec.basePosition, target: cameraSpec.baseTarget, fov: cameraSpec.fov }, ...(cameraSpec.focusPresets || {}) };
   }
+  snapTo(name) { const p = this.presets[name]; if (!p) return; this.cancelFocus(); this.camera.position.set(...p.position); this.controls.target.set(...p.target); this.camera.fov = p.fov; this.camera.updateProjectionMatrix(); }
+  toggleFocusPreset(name) { return this.focus(name); }
   focus(name) {
     // Toggle: tapping the same preset again returns to overview.
     if (this.currentPreset === name && name !== 'overview') name = 'overview';

@@ -31,7 +31,7 @@ export class PaperSoundEngine {
     if (!this.ctx || dt <= 0) return;
     if (this.prevT === null) { this.prevT = t; return; }
     const d = Math.abs(t - this.prevT), now = performance.now();
-    if (d > 0.004 && now - this.lastRustle > 70) {
+    if (d > 0.003 && now - this.lastRustle > 70) {
       const speed = d / dt;
       this._noise({ dur: 0.12, gain: Math.min(0.3, 0.05 + speed * 0.12), f0: 1150 + Math.min(950, speed * 500) });
       this.lastRustle = now;
@@ -39,6 +39,7 @@ export class PaperSoundEngine {
     this.prevT = t;
   }
   resetSpreadTracker(startT) { this.prevT = startT; }
+  setMuted(muted) { if (this.master) this.master.gain.value = muted ? 0 : 0.5; this.muted = muted; }
   onGimmickTap(type, isActive) {
     if (!this.ctx) return;
     if (type === 'pull_tab') this._noise({ dur: 0.28, gain: 0.22, f0: isActive ? 900 : 1900, f1: isActive ? 1900 : 900 });

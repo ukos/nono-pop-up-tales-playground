@@ -5,14 +5,14 @@ import { gimmickTransform, deg } from './kinematics.js';
 function card(THREE, w, h, d, front, back, mats) {
   // Box with front/back tones on the large faces; edges use a slightly darker tone via materials array.
   const geo = new THREE.BoxGeometry(w, h, d);
-  const fm = mats.mat(front), bm = mats.mat(back), em = mats.mat(back);
+  const fm = mats.mat(front), bm = mats.mat(back), em = mats.edge || mats.mat(back);
   const mesh = new THREE.Mesh(geo, [em, em, em, em, fm, bm]);
   mesh.castShadow = true; mesh.receiveShadow = true;
   return mesh;
 }
 function planeCard(THREE, w, h, front, back, mats) {
   const geo = new THREE.BoxGeometry(w, h, 0.024);
-  const fm = mats.mat(front), bm = mats.mat(back), em = mats.mat(back);
+  const fm = mats.mat(front), bm = mats.mat(back), em = mats.edge || mats.mat(back);
   const mesh = new THREE.Mesh(geo, [em, em, em, em, fm, bm]);
   mesh.castShadow = true; mesh.receiveShadow = true;
   return mesh;

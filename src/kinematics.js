@@ -47,7 +47,8 @@ export function gimmickTransform(spec, t, interaction = {}) {
     }
     case 'pull_tab': {
       const base = (p.closedOffset || [0,0,0]).map((c, i) => c + ((p.openOffset || [0,0,0])[i] - c) * u);
-      const extra = active && spec.interactive?.tapToggleSlide ? (spec.interactive.extraSlide || [0,0,0]) : [0,0,0];
+      // Design v2026-12-15: toggle is implied by the presence of extraSlide (no tapToggleSlide flag).
+      const extra = active ? (spec.interactive?.extraSlide || [0,0,0]) : [0,0,0];
       return { u, offset: base.map((c, i) => c + extra[i]) };
     }
     case 'flap': {

@@ -1,0 +1,316 @@
+{
+  "schemaVersion": "1.2.0",
+  "cartridgeId": "story_01_spread_01",
+  "title": "霧の灯台と山並み",
+  "meta": {
+    "storyId": "story_01",
+    "spreadIndex": 0,
+    "defaultSpreadT": 0.82
+  },
+  "book": {
+    "pageWidth": 2.4,
+    "pageDepth": 3.2,
+    "pageThickness": 0.032,
+    "maxClosedAngleDeg": 88,
+    "leftPage": {
+      "range": [
+        0.0,
+        1.0
+      ],
+      "easing": "blendedSmooth",
+      "frontColor": "#f3ead9",
+      "backColor": "#253447"
+    },
+    "rightPage": {
+      "range": [
+        0.0,
+        1.0
+      ],
+      "easing": "blendedSmooth",
+      "frontColor": "#efe4d0",
+      "backColor": "#253447"
+    }
+  },
+  "environment": {
+    "backgroundColor": "#0e1526",
+    "fog": {
+      "color": "#0e1526",
+      "near": 11,
+      "far": 25
+    }
+  },
+  "camera": {
+    "basePosition": [
+      0.2,
+      3.3,
+      6.2
+    ],
+    "baseTarget": [
+      0.0,
+      0.85,
+      0.0
+    ],
+    "fov": 36,
+    "focusPresets": {
+      "overview": {
+        "position": [
+          0.2,
+          3.3,
+          6.2
+        ],
+        "target": [
+          0.0,
+          0.85,
+          0.0
+        ],
+        "fov": 36
+      },
+      "vfold_ridge": {
+        "position": [
+          -1.25,
+          2.35,
+          2.85
+        ],
+        "target": [
+          0.0,
+          0.85,
+          -0.62
+        ],
+        "fov": 32
+      },
+      "lighthouse_link": {
+        "position": [
+          1.45,
+          2.15,
+          3.45
+        ],
+        "target": [
+          0.0,
+          0.92,
+          0.56
+        ],
+        "fov": 31
+      },
+      "pull_tab_focus": {
+        "position": [
+          2.25,
+          1.85,
+          3.35
+        ],
+        "target": [
+          1.35,
+          0.15,
+          1.05
+        ],
+        "fov": 32
+      },
+      "flap_focus": {
+        "position": [
+          -1.85,
+          2.05,
+          3.1
+        ],
+        "target": [
+          -1.05,
+          0.25,
+          0.45
+        ],
+        "fov": 32
+      }
+    }
+  },
+  "gimmicks": [
+    {
+      "id": "vfold_ridge_01",
+      "type": "v_fold",
+      "anchor": [
+        0.0,
+        0.034,
+        -0.58
+      ],
+      "range": [
+        0.15,
+        0.85
+      ],
+      "easing": "smoothstep",
+      "params": {
+        "wingWidth": 1.35,
+        "wingHeight": 1.48,
+        "foldAngleDeg": 38,
+        "closedPitchDeg": -88.2,
+        "leftColor": "#d9c3a3",
+        "rightColor": "#e6d3b5",
+        "backColor": "#b8a182"
+      },
+      "tiers": [
+        {
+          "id": "ridge_back_tier",
+          "offset": [
+            0.0,
+            0.0,
+            -0.34
+          ],
+          "range": [
+            0.28,
+            0.94
+          ],
+          "easing": "smoothstep",
+          "params": {
+            "width": 2.15,
+            "height": 1.82,
+            "closedPitchDeg": -86.4,
+            "frontColor": "#6d8998",
+            "backColor": "#536d7c"
+          }
+        }
+      ],
+      "interactive": {
+        "focusPreset": "vfold_ridge",
+        "tapPitchDeltaDeg": 5
+      }
+    },
+    {
+      "id": "lighthouse_link_02",
+      "type": "parallelogram_link",
+      "anchor": [
+        0.0,
+        0.036,
+        0.56
+      ],
+      "range": [
+        0.25,
+        0.9
+      ],
+      "easing": "easeOutCubic",
+      "params": {
+        "armLength": 0.76,
+        "armSpacingZ": 0.34,
+        "closedPitchDeg": 86,
+        "openPitchDeg": 14,
+        "keepPropLevel": true,
+        "armAColor": "#d59b6a",
+        "armBColor": "#e3ad7e"
+      },
+      "prop": {
+        "parts": [
+          {
+            "size": [
+              1.08,
+              0.024,
+              0.5
+            ],
+            "pivotOffset": [
+              0,
+              0.012,
+              0
+            ],
+            "frontColor": "#f7efe1",
+            "backColor": "#dfd3be"
+          },
+          {
+            "size": [
+              0.42,
+              0.78,
+              0.34
+            ],
+            "pivotOffset": [
+              0,
+              0.414,
+              0
+            ],
+            "frontColor": "#faf5ec",
+            "backColor": "#e4dac9"
+          },
+          {
+            "size": [
+              0.52,
+              0.16,
+              0.42
+            ],
+            "pivotOffset": [
+              0,
+              0.884,
+              0
+            ],
+            "frontColor": "#c9624a",
+            "backColor": "#a44b36"
+          }
+        ]
+      },
+      "interactive": {
+        "focusPreset": "lighthouse_link",
+        "tapPitchDeltaDeg": 10
+      }
+    },
+    {
+      "id": "shore_pull_tab_03",
+      "type": "pull_tab",
+      "anchor": [
+        1.15,
+        0.034,
+        1.05
+      ],
+      "range": [
+        0.45,
+        1.0
+      ],
+      "easing": "easeOutCubic",
+      "params": {
+        "tabWidth": 0.48,
+        "tabHeight": 0.022,
+        "tabDepth": 0.72,
+        "closedOffset": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "openOffset": [
+          0.48,
+          0.0,
+          0.0
+        ],
+        "frontColor": "#e09f5f",
+        "backColor": "#be8045"
+      },
+      "interactive": {
+        "focusPreset": "pull_tab_focus",
+        "extraSlide": [
+          0.22,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "id": "cliff_flap_04",
+      "type": "flap",
+      "anchor": [
+        -1.05,
+        0.034,
+        0.45
+      ],
+      "range": [
+        0.55,
+        1.0
+      ],
+      "easing": "smoothstep",
+      "params": {
+        "width": 0.72,
+        "height": 0.022,
+        "depth": 0.56,
+        "hingeEdge": "top",
+        "closedAngleDeg": 0,
+        "openAngleDeg": -115,
+        "frontColor": "#7ea18a",
+        "backColor": "#f2d29b"
+      },
+      "interactive": {
+        "focusPreset": "flap_focus",
+        "extraAngleDeg": -22
+      }
+    }
+  ],
+  "text": {
+    "caption": "霧の灯台が、山並みの向こうで光っています。仕掛けをタップすると、近くで見られます。"
+  }
+}

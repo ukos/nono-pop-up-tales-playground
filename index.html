@@ -4,21 +4,20 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Raise Upon a Time ― A Book of Paper Worlds</title>
-<meta name="theme-color" content="#1b1815">
+<meta name="theme-color" content="#0e1526">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { height: 100%; background: #1b1815; color: #f4ecde; font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; overflow: hidden; }
+  html, body { height: 100%; background: #0e1526; color: #f4ecde; font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; overflow: hidden; }
   .screen { position: fixed; inset: 0; display: flex; flex-direction: column; padding: calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 20px); }
-  /* Title screen follows title-screen-menu-standard-2026-12-14: safe-area+20 top, logo->buttons 20px, buttons 56px, gap 12px, side margins 20px, centred text */
   .logo-lockup { text-align: center; }
-  .logo-lockup h1 { font-size: clamp(30px, 9vw, 54px); letter-spacing: .06em; color: #f7e8c8; text-shadow: 0 2px 0 #8a6d3b; }
+  .logo-lockup h1 { font-size: clamp(26px, 7.5vw, 48px); letter-spacing: .05em; color: #f7e8c8; text-shadow: 0 2px 0 #8a6d3b; }
   .logo-lockup p { margin-top: 8px; font-size: clamp(13px, 3.6vw, 18px); color: #d9c3a3; letter-spacing: .12em; }
   .logo-lockup .book-glyph { font-size: 44px; margin-bottom: 6px; }
   .menu { display: flex; flex-direction: column; gap: 12px; margin-top: 20px; width: 100%; max-width: 420px; align-self: center; }
-  .menu-btn { height: 56px; width: 100%; border: 1px solid #8a6d3b; border-radius: 10px; background: #2c2620; color: #f4ecde; font: inherit; font-size: 17px; text-align: center; cursor: pointer; }
-  .menu-btn:active { background: #3d342a; }
-  #confirmNote { min-height: 1.4em; text-align: center; color: #e07a5f; font-size: 14px; margin-top: 10px; }
+  .menu-btn { height: 56px; width: 100%; border: 1px solid #8a6d3b; border-radius: 10px; background: #16203a; color: #f4ecde; font: inherit; font-size: 17px; text-align: center; cursor: pointer; }
+  .menu-btn:active { background: #22304f; }
+  #confirmNote { min-height: 1.4em; text-align: center; color: #e09f5f; font-size: 14px; margin-top: 10px; }
   @media (orientation: landscape) {
     #screen-title { flex-direction: row; gap: 20px; }
     #screen-title .pane-left { flex: 0 0 46%; display: flex; align-items: flex-start; justify-content: center; overflow: hidden; }
@@ -27,15 +26,26 @@
   }
   #screen-book { padding: 0; }
   #scene { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
-  .book-ui { position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 20px calc(env(safe-area-inset-bottom) + 14px); background: linear-gradient(transparent, rgba(20,16,12,.88) 30%); display: flex; flex-direction: column; gap: 8px; }
-  .book-ui .row { display: flex; gap: 8px; align-items: center; }
-  .book-ui button { height: 44px; padding: 0 14px; border: 1px solid #8a6d3b; border-radius: 8px; background: #2c2620; color: #f4ecde; font: inherit; font-size: 14px; text-align: center; cursor: pointer; white-space: nowrap; }
-  #scrub { flex: 1; accent-color: #d9a441; height: 44px; }
-  #spreadTitle { position: absolute; top: calc(env(safe-area-inset-top) + 12px); left: 20px; font-size: 16px; color: #f7e8c8; text-shadow: 0 1px 3px #000; }
-  /* Implementation-side text mechanism (design doc has none): caption is a DOM overlay at the bottom, never rendered into the 3D scene. See BUILD-NOTES.md */
-  #caption { font-size: 15px; line-height: 1.6; color: #f4ecde; }
+  /* Minimal glass UI (design §11): overlay itself is click-through; only bars/controls receive events */
+  .book-ui { position: absolute; inset: 0; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; }
+  .glass { background: rgba(13, 19, 33, 0.74); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgba(230, 179, 112, 0.35); border-radius: 12px; pointer-events: auto; }
+  .book-topbar { margin: calc(env(safe-area-inset-top) + 10px) 12px 0; padding: 8px 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .book-topbar .work-title { color: #e6b370; font-size: clamp(13px, 3vw, 16px); letter-spacing: .04em; }
+  #spreadTitle { font-size: clamp(13px, 3vw, 16px); color: #f7e8c8; }
+  .book-topbar button, .book-dock button { height: 38px; padding: 0 12px; border: 1px solid rgba(230,179,112,.5); border-radius: 8px; background: rgba(22,32,58,.85); color: #f4ecde; font: inherit; font-size: 13px; text-align: center; cursor: pointer; white-space: nowrap; }
+  .book-topbar button:disabled { opacity: .35; cursor: default; }
+  .story-btn.is-active { background: #e6b370; color: #131a2c; }
+  #pageCounter { font-variant-numeric: tabular-nums; font-size: 13px; color: #d9c3a3; }
+  .book-dock { margin: 0 12px calc(env(safe-area-inset-bottom) + 10px); padding: 8px 12px; display: flex; flex-direction: column; gap: 8px; }
+  .book-dock .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  #scrub { flex: 1; min-width: 120px; accent-color: #e6b370; height: 38px; }
+  #tValue { font-variant-numeric: tabular-nums; font-size: 13px; color: #e6b370; min-width: 2.6em; text-align: right; }
+  .stats { font-size: 11px; color: #9db0cc; font-variant-numeric: tabular-nums; display: flex; gap: 12px; }
+  /* Implementation-side text mechanism (design doc has none): caption is a DOM overlay, never rendered into the 3D scene. See BUILD-NOTES.md */
+  #caption { font-size: clamp(13px, 3.4vw, 15px); line-height: 1.6; color: #f4ecde; }
   #tocList { display: flex; flex-direction: column; gap: 12px; margin-top: 20px; }
   h2.screen-h { text-align: center; font-size: 22px; color: #f7e8c8; }
+  @media (max-width: 640px) { .book-topbar { gap: 6px; } .book-topbar button, .book-dock button { padding: 0 9px; font-size: 12px; } }
 </style>
 <script type="importmap">
 { "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
@@ -64,19 +74,29 @@
 </section>
 <section id="screen-book" class="screen" style="display:none">
   <canvas id="scene"></canvas>
-  <div id="spreadTitle"></div>
   <div class="book-ui">
-    <p id="caption"></p>
-    <div class="row">
-      <button id="btnClose">とじる</button>
-      <input id="scrub" type="range" min="0" max="1000" value="820" aria-label="見開きの開き具合">
-      <button id="btnOpen">ひらく</button>
-      <button id="btnOverview">全体</button>
-      <button id="btnToc2" onclick="document.querySelector('#btnToc').click()">もくじ</button>
+    <div class="book-topbar glass">
+      <span class="work-title">Raise Upon a Time</span>
+      <span id="spreadTitle"></span>
+      <span id="storyBtns"></span>
+      <button id="btnPrev" aria-label="前の見開き">←</button>
+      <span id="pageCounter">1 / 1</span>
+      <button id="btnNext" aria-label="次の見開き">→</button>
+      <button id="btnTitle">Title</button>
+      <button id="btnSound" aria-pressed="false">♪ on</button>
+    </div>
+    <div class="book-dock glass">
+      <p id="caption"></p>
+      <div class="row">
+        <button id="btnPlay">Play</button>
+        <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="見開きの開き具合">
+        <span id="tValue">0.00</span>
+        <button id="btnOverview">Overview</button>
+        <span class="stats"><span id="statDisposed">Disposed 0</span><span id="statCache">Cache 0</span></span>
+      </div>
     </div>
   </div>
 </section>
-<script>document.querySelector('#btnToc2')?.addEventListener('click',()=>{});</script>
 <script type="module" src="src/main.js"></script>
 </body>
 </html>

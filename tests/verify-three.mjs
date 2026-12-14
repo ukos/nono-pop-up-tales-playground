@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import { buildGimmick } from '../src/gimmicks.js';
 
-const cart = JSON.parse(readFileSync(new URL('../cartridges/story_01_spread_02.json', import.meta.url)));
+const cart = JSON.parse(readFileSync(new URL('../cartridges/story_01_spread_01.json', import.meta.url)));
 const cache = new Map();
 const mats = { mat(c) { if (!cache.has(c)) cache.set(c, new THREE.MeshStandardMaterial({ color: c })); return cache.get(c); } };
 for (const spec of cart.gimmicks) {
