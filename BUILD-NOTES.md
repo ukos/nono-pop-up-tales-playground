@@ -92,3 +92,6 @@ The adopted logo artwork (raise-upon-a-time-logo.jpg, 1024x1024) and its icon se
 - raise-upon-a-time-logo.jpg + icons 512/192/180/32 — delivered earlier via the planning side (stored in app-concepts files folder); ADOPTED 2026-12-15 (title screen, manifest, favicon, portal card). Was missed on the dev side until the user pointed it out — see AGENTS.md lesson of 2026-12-15.
 - assets/raise-upon-a-time-logo.svg — provisional prototype wordmark from the v1 ZIP; no longer referenced.
 - scenes/assets/*.jpg (4 images) — delivered 2026-12-15 with scene_01; in use by popup_book.json scenes 01–02.
+
+## Bug fix 2026-12-15 — book invisible on device (user report + screenshot)
+Root cause: resize() ran only once at startup, while the book screen (and its canvas) was still display:none, so the renderer was sized 0x0 and camera.aspect became NaN; opening the book never re-ran resize, leaving the canvas black even though UI, caption and cartridge loading all worked (Cache counter advanced). This had been latent since v0.1 — the device visual check was still pending, so it surfaced only now. Fix: resize() ignores zero sizes, and showScreen('book') re-runs resize on the next frame. Verified by a live browser re-test after push.

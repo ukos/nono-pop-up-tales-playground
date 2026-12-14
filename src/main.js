@@ -181,7 +181,7 @@ $('#btnStart').addEventListener('click', async e => {
 function showScreen(name) {
   for (const s of ['title', 'toc', 'book']) $('#screen-' + s).style.display = s === name ? '' : 'none';
   if (name === 'toc') buildToc();
-}
+ if (name === 'book') requestAnimationFrame(resize); }
 function buildToc() {
   const el = $('#tocList'); el.innerHTML = '';
   for (const story of CATALOGUE) story.spreads.forEach((_, i) => {
@@ -200,7 +200,7 @@ function buildToc() {
   updateNavUi();
 }
 buildToc();
-function resize() { const w = canvas.clientWidth, h = canvas.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+function resize() { const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
 window.addEventListener('resize', resize); resize(); refreshContinue(); showScreen('title');
 let last = performance.now();
 (function loop(now) { requestAnimationFrame(loop); const dt = Math.min(0.05, (now - last) / 1000); last = now;
