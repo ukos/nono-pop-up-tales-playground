@@ -203,15 +203,21 @@ $('#btnTitle').addEventListener('click', () => {
 $('#btnToc').addEventListener('click', () => showScreen('toc'));
 $('#btnTocBack').addEventListener('click', () => showScreen(currentCartridge ? 'book' : 'title'));
 $('#btnContinue').addEventListener('click', async () => { const s = readSave(); showScreen('book'); if (s?.kind === 'scene') { await openScene(s.sceneId); if (typeof s.t === 'number') { intro.phase = 'done'; setSpreadT(s.t, true); } return; } await openSpread(s?.storyId || 'story_01', s?.spreadIndex || 0); if (s && typeof s.t === 'number') { intro.phase = 'done'; setSpreadT(s.t, true); } });
+// 3-step confirmation as a modal dialog (title-screen standard v1.1, user decision
+// 2026-12-15: dialog style unified; in-page text insertion is no longer used).
 let confirmStep = 0;
-$('#btnStart').addEventListener('click', async e => {
-  if (readSave()) {
-    confirmStep++;
-    if (confirmStep < 3) { $('#confirmNote').textContent = `セーブデータが消えます。よろしいですか？（確認 ${confirmStep} / 3）`; return; }
-    confirmStep = 0; $('#confirmNote').textContent = ''; try { localStorage.removeItem(SAVE_KEY); } catch {}
-  }
-  showScreen('book'); await openSpread('story_01', 0, { withIntro: true });
+function showConfirmDialog() {
+  $('#confirmText').textContent = `セーブデータが消えます。よろしいですか？（確認 ${confirmStep} / 3）`;
+  $('#confirmModal').hidden = false;
+}
+function hideConfirmDialog() { $('#confirmModal').hidden = true; confirmStep = 0; }
+async function startFromBeginning() { hideConfirmDialog(); try { localStorage.removeItem(SAVE_KEY); } catch {} showScreen('book'); await openSpread('story_01', 0, { withIntro: true }); }
+$('#btnStart').addEventListener('click', () => {
+  if (!readSave()) { showScreen('book'); openSpread('story_01', 0, { withIntro: true }); return; }
+  confirmStep = 1; showConfirmDialog();
 });
+$('#btnConfirmYes').addEventListener('click', () => { if (confirmStep >= 3) { startFromBeginning(); return; } confirmStep++; showConfirmDialog(); });
+$('#btnConfirmNo').addEventListener('click', hideConfirmDialog);
 function showScreen(name) {
   for (const s of ['title', 'toc', 'book']) $('#screen-' + s).style.display = s === name ? '' : 'none';
   if (name === 'toc') buildToc();

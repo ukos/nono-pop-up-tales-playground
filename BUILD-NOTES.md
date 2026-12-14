@@ -107,3 +107,6 @@ Delivered image assets audit (checked against actual files, per the new standing
 
 ## v0.8.1 — title screen bottom margin (user instruction 2026-12-15)
 Title screen bottom padding raised to safe-area-inset-bottom + 52px (other screens keep +20px); the version badge was lifted to bottom:34px so it sits inside the margin zone instead of at the very edge.
+
+## v0.8.2 — 3-step confirmation switched to modal dialog (standard v1.1)
+User decision relayed from the planning chat 2026-12-15: the title-screen standard's save-deletion confirmation is unified to DIALOG style; the in-page text insertion this app used is retired. Implemented as a custom modal overlay (panel + はい/やめる buttons, count shown in the dialog text), since native dialogs previously failed to appear in the in-app browser. Flow verified headlessly end-to-end: dialog opens at 1/3, advances per はい, やめる closes and resets, the 3rd はい deletes the save and starts. Note the modal carries the same [hidden]-vs-display CSS trap fixed earlier for the scene stage; an explicit `.modal-overlay[hidden] { display: none; }` rule is included.

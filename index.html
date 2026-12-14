@@ -20,7 +20,12 @@
   .menu { display: flex; flex-direction: column; gap: 12px; margin-top: 20px; width: 100%; max-width: 420px; align-self: center; }
   .menu-btn { height: 56px; width: 100%; border: 1px solid #8a6d3b; border-radius: 10px; background: #16203a; color: #f4ecde; font: inherit; font-size: 17px; text-align: center; cursor: pointer; }
   .menu-btn:active { background: #22304f; }
-  #confirmNote { min-height: 1.4em; text-align: center; color: #e09f5f; font-size: 14px; margin-top: 10px; }
+  .modal-overlay[hidden] { display: none; }
+  .modal-overlay { position: fixed; inset: 0; background: rgba(5, 8, 16, 0.62); display: grid; place-items: center; z-index: 200; padding: 20px; }
+  .modal-panel { width: min(420px, 92vw); background: #131f3a; border: 1px solid #8a6d3b; border-radius: 14px; padding: 22px 20px; text-align: center; }
+  .modal-panel p { font-size: 16px; line-height: 1.6; margin-bottom: 18px; }
+  .modal-btns { display: flex; gap: 12px; }
+  .modal-btns .menu-btn { flex: 1; }
   @media (orientation: landscape) {
     #screen-title { flex-direction: row; gap: 20px; }
     #screen-title .pane-left { flex: 0 0 46%; display: flex; align-items: flex-start; justify-content: center; overflow: hidden; }
@@ -67,7 +72,7 @@
 </head>
 <body>
 <section id="screen-title" class="screen">
-  <div style="position:absolute;right:14px;bottom:34px;font-size:12px;color:#9db8e8;letter-spacing:.08em">v0.8.1</div>
+  <div style="position:absolute;right:14px;bottom:34px;font-size:12px;color:#9db8e8;letter-spacing:.08em">v0.8.2</div>
   <div class="pane-left"><div class="logo-lockup">
     <img src="assets/raise-upon-a-time-logo.jpg" alt="Raise Upon a Time ― A Book of Paper Worlds" style="width:min(420px,86vw);border-radius:14px;margin-bottom:10px">
     <h1>Raise Upon a Time</h1>
@@ -79,7 +84,6 @@
       <button id="btnContinue" class="menu-btn" style="display:none">つづきから</button>
       <button id="btnToc" class="menu-btn">もくじ</button>
     </nav>
-    <p id="confirmNote"></p>
   </div>
 </section>
 <section id="screen-toc" class="screen" style="display:none">
@@ -114,5 +118,14 @@
   </div>
 </section>
 <script type="module" src="src/main.js"></script>
+<div id="confirmModal" class="modal-overlay" hidden>
+  <div class="modal-panel">
+    <p id="confirmText"></p>
+    <div class="modal-btns">
+      <button id="btnConfirmYes" class="menu-btn">はい</button>
+      <button id="btnConfirmNo" class="menu-btn">やめる</button>
+    </div>
+  </div>
+</div>
 </body>
 </html>
