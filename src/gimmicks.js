@@ -1,0 +1,104 @@
+// Gimmick registry: builders create Three.js objects; update() applies the pure
+// kinematics descriptor from kinematics.js. Adding a type = adding a builder here.
+import { gimmickTransform, deg } from './kinematics.js';
+
+function card(THREE, w, h, d, front, back, mats) {
+  // Box with front/back tones on the large faces; edges use a slightly darker tone via materials array.
+  const geo = new THREE.BoxGeometry(w, h, d);
+  const fm = mats.mat(front), bm = mats.mat(back), em = mats.mat(back);
+  const mesh = new THREE.Mesh(geo, [em, em, em, em, fm, bm]);
+  mesh.castShadow = true; mesh.receiveShadow = true;
+  return mesh;
+}
+function planeCard(THREE, w, h, front, back, mats) {
+  const geo = new THREE.BoxGeometry(w, h, 0.024);
+  const fm = mats.mat(front), bm = mats.mat(back), em = mats.mat(back);
+  const mesh = new THREE.Mesh(geo, [em, em, em, em, fm, bm]);
+  mesh.castShadow = true; mesh.receiveShadow = true;
+  return mesh;
+}
+
+export const GIMMICK_REGISTRY = {
+  v_fold(THREE, spec, mats) {
+    const p = spec.params, group = new THREE.Group();
+    group.position.set(...spec.anchor);
+    const pivot = new THREE.Group(); group.add(pivot);
+    const mkWing = (sign, color) => {
+      const holder = new THREE.Group();
+      const wing = planeCard(THREE, p.wingWidth, p.wingHeight, color, p.backColor, mats);
+      wing.position.set(sign * p.wingWidth / 2, p.wingHeight / 2, 0);
+      holder.add(wing); holder.rotation.y = sign * 0; pivot.add(holder);
+      return holder;
+    };
+    const leftWing = mkWing(-1, p.leftColor), rightWing = mkWing(1, p.rightColor);
+    const tiers = (spec.tiers || []).map(tier => {
+      const tg = new THREE.Group(); tg.position.set(...(tier.offset || [0,0,0]));
+      const tp = new THREE.Group(); tg.add(tp);
+      const mesh = planeCard(THREE, tier.params.width, tier.params.height, tier.params.frontColor, tier.params.backColor, mats);
+      mesh.position.set(0, tier.params.height / 2, 0); tp.add(mesh); group.add(tg);
+      return { spec: tier, pivot: tp };
+    });
+    return { id: spec.id, spec, group, focusPreset: spec.interactive?.focusPreset,
+      update(t, interaction) { const k = gimmickTransform(spec, t, interaction);
+        pivot.rotation.x = k.pitchRad;
+        leftWing.rotation.y = k.foldRad; rightWing.rotation.y = -k.foldRad;
+        for (const tr of tiers) { const tk = k.tiers.find(x => x.id === tr.spec.id); if (tk) tr.pivot.rotation.x = tk.pitchRad; } },
+      hitMeshes: [leftWing.children[0], rightWing.children[0]] };
+  },
+  parallelogram_link(THREE, spec, mats) {
+    const p = spec.params, group = new THREE.Group(); group.position.set(...spec.anchor);
+    const mkArm = (z, color) => {
+      const holder = new THREE.Group(); holder.position.set(0, 0, z);
+      const arm = planeCard(THREE, 0.09, p.armLength, color, color, mats);
+      arm.rotation.x = Math.PI / 2; // arm lies along Z when pitch=0 in local frame; length along Y of holder via mesh offset below
+      arm.position.set(0, p.armLength / 2, 0); arm.rotation.set(0, 0, 0);
+      holder.add(arm); group.add(holder); return holder;
+    };
+    const armA = mkArm(-p.armSpacingZ / 2, p.armAColor), armB = mkArm(p.armSpacingZ / 2, p.armBColor);
+    const propGroup = new THREE.Group(); group.add(propGroup);
+    for (const part of spec.prop?.parts || []) {
+      const [w, h, d] = part.size;
+      const mesh = card(THREE, w, Math.max(h, 0.024), d, part.frontColor, part.backColor, mats);
+      // parts stack upward from the prop base (pivotOffset.y is the centre height)
+      mesh.position.set(part.pivotOffset[0], part.pivotOffset[1], part.pivotOffset[2]);
+      propGroup.add(mesh);
+    }
+    return { id: spec.id, spec, group, focusPreset: spec.interactive?.focusPreset,
+      update(t, interaction) { const k = gimmickTransform(spec, t, interaction);
+        armA.rotation.x = k.pitchRad; armB.rotation.x = k.pitchRad;
+        // prop rides the arm tips: forward by armLength along the pitch direction, kept level
+        const r = p.armLength;
+        propGroup.position.set(0, Math.cos(k.pitchRad) * r, -Math.sin(k.pitchRad) * r + 0);
+        propGroup.rotation.x = k.propCounterPitchRad + k.pitchRad; // net 0 when keepPropLevel
+        if (!p.keepPropLevel) propGroup.rotation.x = 0;
+      },
+      hitMeshes: propGroup.children };
+  },
+  pull_tab(THREE, spec, mats) {
+    const p = spec.params, group = new THREE.Group(); group.position.set(...spec.anchor);
+    const tab = card(THREE, p.tabWidth, p.tabHeight, p.tabDepth, p.frontColor, p.backColor, mats);
+    tab.position.set(p.tabWidth / 2, p.tabHeight / 2, 0); group.add(tab);
+    // a small boat card riding the tab
+    const boat = planeCard(THREE, 0.34, 0.3, '#faf5ec', '#e4dac9', mats);
+    boat.position.set(0.1, 0.17, 0); group.add(boat);
+    return { id: spec.id, spec, group, focusPreset: spec.interactive?.focusPreset,
+      update(t, interaction) { const k = gimmickTransform(spec, t, interaction); group.position.set(spec.anchor[0] + k.offset[0], spec.anchor[1] + k.offset[1], spec.anchor[2] + k.offset[2]); },
+      hitMeshes: [tab, boat] };
+  },
+  flap(THREE, spec, mats) {
+    const p = spec.params, group = new THREE.Group(); group.position.set(...spec.anchor);
+    // hinge along the top edge (z = -depth/2 for hingeEdge "top" in spread space): pivot at that edge, panel extends +z
+    const pivot = new THREE.Group(); pivot.position.set(0, 0, -p.depth / 2); group.add(pivot);
+    const panel = card(THREE, p.width, p.height, p.depth, p.frontColor, p.backColor, mats);
+    panel.position.set(0, p.height / 2, p.depth / 2); pivot.add(panel);
+    if (p.hingeEdge !== 'top') { /* v0.1 sample uses "top"; other edges recorded as future work in BUILD-NOTES */ }
+    return { id: spec.id, spec, group, focusPreset: spec.interactive?.focusPreset,
+      update(t, interaction) { const k = gimmickTransform(spec, t, interaction); pivot.rotation.x = k.angleRad; },
+      hitMeshes: [panel] };
+  },
+};
+export function buildGimmick(THREE, spec, mats) {
+  const b = GIMMICK_REGISTRY[spec.type];
+  if (!b) throw new Error(`unregistered gimmick type: ${spec.type}`);
+  return b(THREE, spec, mats);
+}

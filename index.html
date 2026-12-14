@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Raise Upon a Time ― A Book of Paper Worlds</title>
+<meta name="theme-color" content="#1b1815">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #1b1815; color: #f4ecde; font-family: "Hiragino Mincho ProN", "Yu Mincho", serif; overflow: hidden; }
+  .screen { position: fixed; inset: 0; display: flex; flex-direction: column; padding: calc(env(safe-area-inset-top) + 20px) 20px calc(env(safe-area-inset-bottom) + 20px); }
+  /* Title screen follows title-screen-menu-standard-2026-12-14: safe-area+20 top, logo->buttons 20px, buttons 56px, gap 12px, side margins 20px, centred text */
+  .logo-lockup { text-align: center; }
+  .logo-lockup h1 { font-size: clamp(30px, 9vw, 54px); letter-spacing: .06em; color: #f7e8c8; text-shadow: 0 2px 0 #8a6d3b; }
+  .logo-lockup p { margin-top: 8px; font-size: clamp(13px, 3.6vw, 18px); color: #d9c3a3; letter-spacing: .12em; }
+  .logo-lockup .book-glyph { font-size: 44px; margin-bottom: 6px; }
+  .menu { display: flex; flex-direction: column; gap: 12px; margin-top: 20px; width: 100%; max-width: 420px; align-self: center; }
+  .menu-btn { height: 56px; width: 100%; border: 1px solid #8a6d3b; border-radius: 10px; background: #2c2620; color: #f4ecde; font: inherit; font-size: 17px; text-align: center; cursor: pointer; }
+  .menu-btn:active { background: #3d342a; }
+  #confirmNote { min-height: 1.4em; text-align: center; color: #e07a5f; font-size: 14px; margin-top: 10px; }
+  @media (orientation: landscape) {
+    #screen-title { flex-direction: row; gap: 20px; }
+    #screen-title .pane-left { flex: 0 0 46%; display: flex; align-items: flex-start; justify-content: center; overflow: hidden; }
+    #screen-title .pane-right { flex: 1; overflow-y: auto; }
+    #screen-title .menu { align-self: stretch; max-width: none; }
+  }
+  #screen-book { padding: 0; }
+  #scene { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; }
+  .book-ui { position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 20px calc(env(safe-area-inset-bottom) + 14px); background: linear-gradient(transparent, rgba(20,16,12,.88) 30%); display: flex; flex-direction: column; gap: 8px; }
+  .book-ui .row { display: flex; gap: 8px; align-items: center; }
+  .book-ui button { height: 44px; padding: 0 14px; border: 1px solid #8a6d3b; border-radius: 8px; background: #2c2620; color: #f4ecde; font: inherit; font-size: 14px; text-align: center; cursor: pointer; white-space: nowrap; }
+  #scrub { flex: 1; accent-color: #d9a441; height: 44px; }
+  #spreadTitle { position: absolute; top: calc(env(safe-area-inset-top) + 12px); left: 20px; font-size: 16px; color: #f7e8c8; text-shadow: 0 1px 3px #000; }
+  /* Implementation-side text mechanism (design doc has none): caption is a DOM overlay at the bottom, never rendered into the 3D scene. See BUILD-NOTES.md */
+  #caption { font-size: 15px; line-height: 1.6; color: #f4ecde; }
+  #tocList { display: flex; flex-direction: column; gap: 12px; margin-top: 20px; }
+  h2.screen-h { text-align: center; font-size: 22px; color: #f7e8c8; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }
+</script>
+</head>
+<body>
+<section id="screen-title" class="screen">
+  <div class="pane-left"><div class="logo-lockup">
+    <div class="book-glyph">📖</div>
+    <h1>Raise Upon a Time</h1>
+    <p>A Book of Paper Worlds</p>
+  </div></div>
+  <div class="pane-right">
+    <nav class="menu">
+      <button id="btnStart" class="menu-btn">はじめから</button>
+      <button id="btnContinue" class="menu-btn" style="display:none">つづきから</button>
+      <button id="btnToc" class="menu-btn">もくじ</button>
+    </nav>
+    <p id="confirmNote"></p>
+  </div>
+</section>
+<section id="screen-toc" class="screen" style="display:none">
+  <h2 class="screen-h">もくじ</h2>
+  <div id="tocList"></div>
+  <nav class="menu"><button id="btnTocBack" class="menu-btn">もどる</button></nav>
+</section>
+<section id="screen-book" class="screen" style="display:none">
+  <canvas id="scene"></canvas>
+  <div id="spreadTitle"></div>
+  <div class="book-ui">
+    <p id="caption"></p>
+    <div class="row">
+      <button id="btnClose">とじる</button>
+      <input id="scrub" type="range" min="0" max="1000" value="820" aria-label="見開きの開き具合">
+      <button id="btnOpen">ひらく</button>
+      <button id="btnOverview">全体</button>
+      <button id="btnToc2" onclick="document.querySelector('#btnToc').click()">もくじ</button>
+    </div>
+  </div>
+</section>
+<script>document.querySelector('#btnToc2')?.addEventListener('click',()=>{});</script>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
