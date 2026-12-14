@@ -1,0 +1,332 @@
+{
+  "schemaVersion": "1.2.0",
+  "cartridgeId": "story_06_spread_01",
+  "title": "赤い頭巾と寄り道の小道",
+  "meta": {
+    "storyId": "story_06",
+    "spreadIndex": 0,
+    "defaultSpreadT": 0.84,
+    "emotions": {
+      "赤ずきん": {
+        "wrath": 0.05,
+        "fear": 0.15,
+        "respect": 0.55,
+        "loyalty": 0.85,
+        "ambition": 0.25
+      },
+      "オオカミ": {
+        "wrath": 0.3,
+        "fear": 0.1,
+        "respect": 0.15,
+        "loyalty": 0.0,
+        "ambition": 0.8
+      }
+    }
+  },
+  "book": {
+    "pageWidth": 2.4,
+    "pageDepth": 3.2,
+    "pageThickness": 0.032,
+    "maxClosedAngleDeg": 88,
+    "leftPage": {
+      "range": [
+        0,
+        1
+      ],
+      "easing": "blendedSmooth",
+      "frontColor": "#f4eee0",
+      "backColor": "#2a3b2c"
+    },
+    "rightPage": {
+      "range": [
+        0,
+        1
+      ],
+      "easing": "blendedSmooth",
+      "frontColor": "#ede5d4",
+      "backColor": "#2a3b2c"
+    }
+  },
+  "environment": {
+    "backgroundColor": "#121b13",
+    "fog": {
+      "color": "#121b13",
+      "near": 11,
+      "far": 25
+    }
+  },
+  "camera": {
+    "basePosition": [
+      0.22,
+      3.25,
+      6.1
+    ],
+    "baseTarget": [
+      0.0,
+      0.84,
+      0.0
+    ],
+    "fov": 36,
+    "focusPresets": {
+      "overview": {
+        "position": [
+          0.22,
+          3.25,
+          6.1
+        ],
+        "target": [
+          0.0,
+          0.84,
+          0.0
+        ],
+        "fov": 36
+      },
+      "backdrop": {
+        "position": [
+          -1.25,
+          2.3,
+          2.9
+        ],
+        "target": [
+          0.0,
+          0.82,
+          -0.58
+        ],
+        "fov": 32
+      },
+      "centerpiece": {
+        "position": [
+          1.36,
+          2.1,
+          3.3
+        ],
+        "target": [
+          0.0,
+          0.84,
+          0.54
+        ],
+        "fov": 31
+      },
+      "pull_tab": {
+        "position": [
+          2.25,
+          1.85,
+          3.35
+        ],
+        "target": [
+          1.35,
+          0.15,
+          1.05
+        ],
+        "fov": 32
+      },
+      "flap": {
+        "position": [
+          -1.85,
+          2.05,
+          3.1
+        ],
+        "target": [
+          -1.05,
+          0.25,
+          0.45
+        ],
+        "fov": 32
+      }
+    }
+  },
+  "gimmicks": [
+    {
+      "id": "pine_fork_vfold_01",
+      "type": "v_fold",
+      "anchor": [
+        0.0,
+        0.034,
+        -0.58
+      ],
+      "range": [
+        0.13,
+        0.83
+      ],
+      "easing": "smoothstep",
+      "params": {
+        "wingWidth": 1.4,
+        "wingHeight": 1.44,
+        "foldAngleDeg": 36,
+        "closedPitchDeg": -88.2,
+        "leftColor": "#4c6e4f",
+        "rightColor": "#6d8f62",
+        "backColor": "#324a34"
+      },
+      "tiers": [
+        {
+          "id": "pine_fork_vfold_01_tier",
+          "offset": [
+            0.0,
+            0.0,
+            -0.34
+          ],
+          "range": [
+            0.25,
+            0.92
+          ],
+          "easing": "smoothstep",
+          "params": {
+            "width": 2.16,
+            "height": 1.78,
+            "closedPitchDeg": -86.4,
+            "frontColor": "#3a573d",
+            "backColor": "#263b28"
+          }
+        }
+      ],
+      "interactive": {
+        "focusPreset": "backdrop",
+        "tapPitchDeltaDeg": 5
+      }
+    },
+    {
+      "id": "hood_path_link_02",
+      "type": "parallelogram_link",
+      "anchor": [
+        0.0,
+        0.036,
+        0.54
+      ],
+      "range": [
+        0.23,
+        0.9
+      ],
+      "easing": "easeOutCubic",
+      "params": {
+        "armLength": 0.72,
+        "armSpacingZ": 0.34,
+        "closedPitchDeg": 86,
+        "openPitchDeg": 15,
+        "keepPropLevel": true,
+        "armAColor": "#8f6f50",
+        "armBColor": "#a68563"
+      },
+      "prop": {
+        "parts": [
+          {
+            "size": [
+              1.08,
+              0.024,
+              0.5
+            ],
+            "pivotOffset": [
+              0,
+              0.012,
+              0
+            ],
+            "frontColor": "#c9b38c",
+            "backColor": "#a38e6a"
+          },
+          {
+            "size": [
+              0.42,
+              0.54,
+              0.28
+            ],
+            "pivotOffset": [
+              -0.18,
+              0.294,
+              0.04
+            ],
+            "frontColor": "#cf3636",
+            "backColor": "#962222"
+          },
+          {
+            "size": [
+              0.44,
+              0.5,
+              0.28
+            ],
+            "pivotOffset": [
+              0.22,
+              0.274,
+              -0.06
+            ],
+            "frontColor": "#696e75",
+            "backColor": "#494d52"
+          }
+        ]
+      },
+      "interactive": {
+        "focusPreset": "centerpiece",
+        "tapPitchDeltaDeg": 9
+      }
+    },
+    {
+      "id": "flower_path_tab_03",
+      "type": "pull_tab",
+      "anchor": [
+        1.15,
+        0.034,
+        1.05
+      ],
+      "range": [
+        0.43,
+        1.0
+      ],
+      "easing": "easeOutCubic",
+      "params": {
+        "tabWidth": 0.48,
+        "tabHeight": 0.022,
+        "tabDepth": 0.72,
+        "closedOffset": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "openOffset": [
+          0.5,
+          0.0,
+          0.0
+        ],
+        "frontColor": "#e6b85c",
+        "backColor": "#bd913c"
+      },
+      "interactive": {
+        "focusPreset": "pull_tab",
+        "extraSlide": [
+          0.22,
+          0.0,
+          0.0
+        ]
+      }
+    },
+    {
+      "id": "basket_cloth_flap_04",
+      "type": "flap",
+      "anchor": [
+        -1.05,
+        0.034,
+        0.45
+      ],
+      "range": [
+        0.52,
+        1.0
+      ],
+      "easing": "smoothstep",
+      "params": {
+        "width": 0.72,
+        "height": 0.022,
+        "depth": 0.56,
+        "hingeEdge": "left",
+        "closedAngleDeg": 0,
+        "openAngleDeg": -115,
+        "frontColor": "#d94b4b",
+        "backColor": "#f5e3b8"
+      },
+      "interactive": {
+        "focusPreset": "flap",
+        "extraAngleDeg": -22
+      }
+    }
+  ],
+  "text": {
+    "caption": "赤い頭巾の少女は、おばあさんの家へ続く小道で寄り道をします。"
+  }
+}

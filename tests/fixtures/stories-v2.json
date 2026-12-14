@@ -1,0 +1,6459 @@
+{
+  "stories": [
+    {
+      "id": "story_01",
+      "title": "1: 三匹の子豚",
+      "spreadCount": 2,
+      "defaultSpreadIndex": 0
+    },
+    {
+      "id": "story_02",
+      "title": "2: 桃太郎",
+      "spreadCount": 2,
+      "defaultSpreadIndex": 0
+    },
+    {
+      "id": "story_03",
+      "title": "3: 金太郎",
+      "spreadCount": 2,
+      "defaultSpreadIndex": 0
+    },
+    {
+      "id": "story_04",
+      "title": "4: 山月記",
+      "spreadCount": 2,
+      "defaultSpreadIndex": 0
+    },
+    {
+      "id": "story_05",
+      "title": "5: 白雪姫",
+      "spreadCount": 2,
+      "defaultSpreadIndex": 0
+    },
+    {
+      "id": "story_06",
+      "title": "6: 赤ずきん",
+      "spreadCount": 2,
+      "defaultSpreadIndex": 0
+    },
+    {
+      "id": "story_07",
+      "title": "7: ロミオとジュリエット",
+      "spreadCount": 2,
+      "defaultSpreadIndex": 0
+    },
+    {
+      "id": "story_08",
+      "title": "8: 赤壁の戦い",
+      "spreadCount": 2,
+      "defaultSpreadIndex": 0
+    },
+    {
+      "id": "story_09",
+      "title": "9: 桃園の誓い",
+      "spreadCount": 2,
+      "defaultSpreadIndex": 0
+    },
+    {
+      "id": "story_10",
+      "title": "10: 美女と野獣",
+      "spreadCount": 2,
+      "defaultSpreadIndex": 0
+    }
+  ],
+  "spreads": {
+    "story_01:0": {
+      "schemaVersion": "1.2.0",
+      "cartridgeId": "story_01_spread_01",
+      "title": "わらの家と木の家",
+      "meta": {
+        "storyId": "story_01",
+        "spreadIndex": 0,
+        "defaultSpreadT": 0.84
+      },
+      "book": {
+        "pageWidth": 2.4,
+        "pageDepth": 3.2,
+        "pageThickness": 0.032,
+        "maxClosedAngleDeg": 88,
+        "leftPage": {
+          "range": [
+            0,
+            1
+          ],
+          "easing": "blendedSmooth",
+          "frontColor": "#f4ebd6",
+          "backColor": "#3b4c3a"
+        },
+        "rightPage": {
+          "range": [
+            0,
+            1
+          ],
+          "easing": "blendedSmooth",
+          "frontColor": "#efe3c8",
+          "backColor": "#3b4c3a"
+        }
+      },
+      "environment": {
+        "backgroundColor": "#141d18",
+        "fog": {
+          "color": "#141d18",
+          "near": 11,
+          "far": 25
+        }
+      },
+      "camera": {
+        "basePosition": [
+          0.2,
+          3.25,
+          6.1
+        ],
+        "baseTarget": [
+          0.0,
+          0.82,
+          0.0
+        ],
+        "fov": 36,
+        "focusPresets": {
+          "overview": {
+            "position": [
+              0.2,
+              3.25,
+              6.1
+            ],
+            "target": [
+              0.0,
+              0.82,
+              0.0
+            ],
+            "fov": 36
+          },
+          "meadow_hills": {
+            "position": [
+              -1.25,
+              2.3,
+              2.9
+            ],
+            "target": [
+              0.0,
+              0.82,
+              -0.58
+            ],
+            "fov": 32
+          },
+          "straw_house": {
+            "position": [
+              1.4,
+              2.05,
+              3.35
+            ],
+            "target": [
+              0.0,
+              0.78,
+              0.56
+            ],
+            "fov": 31
+          },
+          "pig_run_tab": {
+            "position": [
+              2.25,
+              1.85,
+              3.35
+            ],
+            "target": [
+              1.35,
+              0.15,
+              1.05
+            ],
+            "fov": 32
+          },
+          "wood_door_flap": {
+            "position": [
+              -1.85,
+              2.05,
+              3.1
+            ],
+            "target": [
+              -1.05,
+              0.25,
+              0.45
+            ],
+            "fov": 32
+          }
+        }
+      },
+      "gimmicks": [
+        {
+          "id": "meadow_vfold_01",
+          "type": "v_fold",
+          "anchor": [
+            0.0,
+            0.034,
+            -0.58
+          ],
+          "range": [
+            0.14,
+            0.84
+          ],
+          "easing": "smoothstep",
+          "params": {
+            "wingWidth": 1.38,
+            "wingHeight": 1.4,
+            "foldAngleDeg": 36,
+            "closedPitchDeg": -88.2,
+            "leftColor": "#9ab57d",
+            "rightColor": "#acc490",
+            "backColor": "#6f8a57"
+          },
+          "tiers": [
+            {
+              "id": "forest_back_tier",
+              "offset": [
+                0.0,
+                0.0,
+                -0.34
+              ],
+              "range": [
+                0.26,
+                0.92
+              ],
+              "easing": "smoothstep",
+              "params": {
+                "width": 2.15,
+                "height": 1.75,
+                "closedPitchDeg": -86.4,
+                "frontColor": "#547359",
+                "backColor": "#3e5942"
+              }
+            }
+          ],
+          "interactive": {
+            "focusPreset": "meadow_hills",
+            "tapPitchDeltaDeg": 5
+          }
+        },
+        {
+          "id": "straw_house_link_02",
+          "type": "parallelogram_link",
+          "anchor": [
+            0.0,
+            0.036,
+            0.56
+          ],
+          "range": [
+            0.24,
+            0.9
+          ],
+          "easing": "easeOutCubic",
+          "params": {
+            "armLength": 0.7,
+            "armSpacingZ": 0.34,
+            "closedPitchDeg": 86,
+            "openPitchDeg": 16,
+            "keepPropLevel": true,
+            "armAColor": "#c89b62",
+            "armBColor": "#d9ad73"
+          },
+          "prop": {
+            "parts": [
+              {
+                "size": [
+                  1.06,
+                  0.024,
+                  0.52
+                ],
+                "pivotOffset": [
+                  0,
+                  0.012,
+                  0
+                ],
+                "frontColor": "#c8b38a",
+                "backColor": "#a8936d"
+              },
+              {
+                "size": [
+                  0.68,
+                  0.56,
+                  0.4
+                ],
+                "pivotOffset": [
+                  0,
+                  0.304,
+                  0
+                ],
+                "frontColor": "#f0d38c",
+                "backColor": "#d1b36c"
+              },
+              {
+                "size": [
+                  0.84,
+                  0.22,
+                  0.48
+                ],
+                "pivotOffset": [
+                  0,
+                  0.694,
+                  0
+                ],
+                "frontColor": "#dfb14c",
+                "backColor": "#b88d32"
+              }
+            ]
+          },
+          "interactive": {
+            "focusPreset": "straw_house",
+            "tapPitchDeltaDeg": 11
+          }
+        },
+        {
+          "id": "pig_run_pull_tab_03",
+          "type": "pull_tab",
+          "anchor": [
+            1.15,
+            0.034,
+            1.05
+          ],
+          "range": [
+            0.44,
+            1.0
+          ],
+          "easing": "easeOutCubic",
+          "params": {
+            "tabWidth": 0.48,
+            "tabHeight": 0.022,
+            "tabDepth": 0.72,
+            "closedOffset": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "openOffset": [
+              0.48,
+              0.0,
+              0.0
+            ],
+            "frontColor": "#e8a5a8",
+            "backColor": "#c98386"
+          },
+          "interactive": {
+            "focusPreset": "pig_run_tab",
+            "extraSlide": [
+              0.24,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        {
+          "id": "wood_house_flap_04",
+          "type": "flap",
+          "anchor": [
+            -1.05,
+            0.034,
+            0.45
+          ],
+          "range": [
+            0.54,
+            1.0
+          ],
+          "easing": "smoothstep",
+          "params": {
+            "width": 0.72,
+            "height": 0.022,
+            "depth": 0.56,
+            "hingeEdge": "left",
+            "closedAngleDeg": 0,
+            "openAngleDeg": -115,
+            "frontColor": "#a47449",
+            "backColor": "#f2c6c2"
+          },
+          "interactive": {
+            "focusPreset": "wood_door_flap",
+            "extraAngleDeg": -22
+          }
+        }
+      ]
+    },
+    "story_01:1": {
+      "schemaVersion": "1.2.0",
+      "cartridgeId": "story_01_spread_02",
+      "title": "レンガの家と煙突のオオカミ",
+      "meta": {
+        "storyId": "story_01",
+        "spreadIndex": 1,
+        "defaultSpreadT": 0.86
+      },
+      "book": {
+        "pageWidth": 2.4,
+        "pageDepth": 3.2,
+        "pageThickness": 0.032,
+        "maxClosedAngleDeg": 88,
+        "leftPage": {
+          "range": [
+            0,
+            1
+          ],
+          "easing": "blendedSmooth",
+          "frontColor": "#f2e5d0",
+          "backColor": "#4a2c24"
+        },
+        "rightPage": {
+          "range": [
+            0,
+            1
+          ],
+          "easing": "blendedSmooth",
+          "frontColor": "#ecdcc3",
+          "backColor": "#4a2c24"
+        }
+      },
+      "environment": {
+        "backgroundColor": "#1d1412",
+        "fog": {
+          "color": "#1d1412",
+          "near": 11,
+          "far": 25
+        }
+      },
+      "camera": {
+        "basePosition": [
+          -0.22,
+          3.25,
+          6.05
+        ],
+        "baseTarget": [
+          0.0,
+          0.85,
+          0.0
+        ],
+        "fov": 36,
+        "focusPresets": {
+          "overview": {
+            "position": [
+              -0.22,
+              3.25,
+              6.05
+            ],
+            "target": [
+              0.0,
+              0.85,
+              0.0
+            ],
+            "fov": 36
+          },
+          "brick_house": {
+            "position": [
+              1.35,
+              2.15,
+              3.3
+            ],
+            "target": [
+              0.0,
+              0.9,
+              0.52
+            ],
+            "fov": 31
+          },
+          "steam_tab": {
+            "position": [
+              2.25,
+              1.85,
+              3.35
+            ],
+            "target": [
+              1.35,
+              0.15,
+              1.05
+            ],
+            "fov": 32
+          },
+          "hearth_flap": {
+            "position": [
+              -1.85,
+              2.05,
+              3.1
+            ],
+            "target": [
+              -1.05,
+              0.25,
+              0.45
+            ],
+            "fov": 32
+          }
+        }
+      },
+      "gimmicks": [
+        {
+          "id": "dusk_hill_vfold_01",
+          "type": "v_fold",
+          "anchor": [
+            0.0,
+            0.034,
+            -0.58
+          ],
+          "range": [
+            0.12,
+            0.82
+          ],
+          "easing": "smoothstep",
+          "params": {
+            "wingWidth": 1.4,
+            "wingHeight": 1.42,
+            "foldAngleDeg": 35,
+            "closedPitchDeg": -88.2,
+            "leftColor": "#8b9870",
+            "rightColor": "#9ca880",
+            "backColor": "#636e4d"
+          },
+          "interactive": {
+            "focusPreset": "brick_house",
+            "tapPitchDeltaDeg": 5
+          }
+        },
+        {
+          "id": "brick_house_link_02",
+          "type": "parallelogram_link",
+          "anchor": [
+            0.0,
+            0.036,
+            0.52
+          ],
+          "range": [
+            0.22,
+            0.9
+          ],
+          "easing": "easeOutCubic",
+          "params": {
+            "armLength": 0.74,
+            "armSpacingZ": 0.34,
+            "closedPitchDeg": 86,
+            "openPitchDeg": 14,
+            "keepPropLevel": true,
+            "armAColor": "#9c523b",
+            "armBColor": "#b06249"
+          },
+          "prop": {
+            "parts": [
+              {
+                "size": [
+                  1.12,
+                  0.026,
+                  0.54
+                ],
+                "pivotOffset": [
+                  0,
+                  0.013,
+                  0
+                ],
+                "frontColor": "#d9ccb8",
+                "backColor": "#b8ab97"
+              },
+              {
+                "size": [
+                  0.74,
+                  0.62,
+                  0.44
+                ],
+                "pivotOffset": [
+                  0,
+                  0.336,
+                  0
+                ],
+                "frontColor": "#b8553f",
+                "backColor": "#913f2d"
+              },
+              {
+                "size": [
+                  0.88,
+                  0.18,
+                  0.5
+                ],
+                "pivotOffset": [
+                  0,
+                  0.736,
+                  0
+                ],
+                "frontColor": "#5b6470",
+                "backColor": "#424954"
+              },
+              {
+                "size": [
+                  0.22,
+                  0.34,
+                  0.22
+                ],
+                "pivotOffset": [
+                  0.24,
+                  0.996,
+                  -0.06
+                ],
+                "frontColor": "#8f3d2b",
+                "backColor": "#6e2c1e"
+              }
+            ]
+          },
+          "interactive": {
+            "focusPreset": "brick_house",
+            "tapPitchDeltaDeg": 8
+          }
+        },
+        {
+          "id": "cauldron_pull_tab_03",
+          "type": "pull_tab",
+          "anchor": [
+            1.15,
+            0.034,
+            1.05
+          ],
+          "range": [
+            0.42,
+            1.0
+          ],
+          "easing": "easeOutCubic",
+          "params": {
+            "tabWidth": 0.48,
+            "tabHeight": 0.022,
+            "tabDepth": 0.72,
+            "closedOffset": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "openOffset": [
+              0.5,
+              0.0,
+              0.0
+            ],
+            "frontColor": "#d98245",
+            "backColor": "#b0632e"
+          },
+          "interactive": {
+            "focusPreset": "steam_tab",
+            "extraSlide": [
+              0.22,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        {
+          "id": "hearth_flap_04",
+          "type": "flap",
+          "anchor": [
+            -1.05,
+            0.034,
+            0.45
+          ],
+          "range": [
+            0.5,
+            1.0
+          ],
+          "easing": "smoothstep",
+          "params": {
+            "width": 0.72,
+            "height": 0.022,
+            "depth": 0.56,
+            "hingeEdge": "top",
+            "closedAngleDeg": 0,
+            "openAngleDeg": -115,
+            "frontColor": "#4b525c",
+            "backColor": "#f2a65a"
+          },
+          "interactive": {
+            "focusPreset": "hearth_flap",
+            "extraAngleDeg": -22
+          }
+        }
+      ]
+    },
+    "story_02:0": {
+      "schemaVersion": "1.2.0",
+      "cartridgeId": "story_02_spread_01",
+      "title": "どんぶらこ川と桃の誕生",
+      "meta": {
+        "storyId": "story_02",
+        "spreadIndex": 0,
+        "defaultSpreadT": 0.84
+      },
+      "book": {
+        "pageWidth": 2.4,
+        "pageDepth": 3.2,
+        "pageThickness": 0.032,
+        "maxClosedAngleDeg": 88,
+        "leftPage": {
+          "range": [
+            0,
+            1
+          ],
+          "easing": "blendedSmooth",
+          "frontColor": "#f4ede2",
+          "backColor": "#284152"
+        },
+        "rightPage": {
+          "range": [
+            0,
+            1
+          ],
+          "easing": "blendedSmooth",
+          "frontColor": "#efe6d8",
+          "backColor": "#284152"
+        }
+      },
+      "environment": {
+        "backgroundColor": "#111b24",
+        "fog": {
+          "color": "#111b24",
+          "near": 11,
+          "far": 25
+        }
+      },
+      "camera": {
+        "basePosition": [
+          0.22,
+          3.25,
+          6.1
+        ],
+        "baseTarget": [
+          0.0,
+          0.82,
+          0.0
+        ],
+        "fov": 36,
+        "focusPresets": {
+          "overview": {
+            "position": [
+              0.22,
+              3.25,
+              6.1
+            ],
+            "target": [
+              0.0,
+              0.82,
+              0.0
+            ],
+            "fov": 36
+          },
+          "river_bank": {
+            "position": [
+              -1.25,
+              2.3,
+              2.9
+            ],
+            "target": [
+              0.0,
+              0.82,
+              -0.58
+            ],
+            "fov": 32
+          },
+          "giant_peach": {
+            "position": [
+              1.35,
+              2.05,
+              3.3
+            ],
+            "target": [
+              0.0,
+              0.78,
+              0.56
+            ],
+            "fov": 31
+          },
+          "peach_stream_tab": {
+            "position": [
+              2.25,
+              1.85,
+              3.35
+            ],
+            "target": [
+              1.35,
+              0.15,
+              1.05
+            ],
+            "fov": 32
+          },
+          "cottage_gate_flap": {
+            "position": [
+              -1.85,
+              2.05,
+              3.1
+            ],
+            "target": [
+              -1.05,
+              0.25,
+              0.45
+            ],
+            "fov": 32
+          }
+        }
+      },
+      "gimmicks": [
+        {
+          "id": "river_vfold_01",
+          "type": "v_fold",
+          "anchor": [
+            0.0,
+            0.034,
+            -0.58
+          ],
+          "range": [
+            0.14,
+            0.84
+          ],
+          "easing": "smoothstep",
+          "params": {
+            "wingWidth": 1.38,
+            "wingHeight": 1.38,
+            "foldAngleDeg": 36,
+            "closedPitchDeg": -88.2,
+            "leftColor": "#7ea8be",
+            "rightColor": "#93bbd0",
+            "backColor": "#5a8296"
+          },
+          "tiers": [
+            {
+              "id": "bamboo_mountain_tier",
+              "offset": [
+                0.0,
+                0.0,
+                -0.34
+              ],
+              "range": [
+                0.26,
+                0.92
+              ],
+              "easing": "smoothstep",
+              "params": {
+                "width": 2.15,
+                "height": 1.74,
+                "closedPitchDeg": -86.4,
+                "frontColor": "#5e8569",
+                "backColor": "#46664f"
+              }
+            }
+          ],
+          "interactive": {
+            "focusPreset": "river_bank",
+            "tapPitchDeltaDeg": 5
+          }
+        },
+        {
+          "id": "giant_peach_link_02",
+          "type": "parallelogram_link",
+          "anchor": [
+            0.0,
+            0.036,
+            0.56
+          ],
+          "range": [
+            0.24,
+            0.9
+          ],
+          "easing": "easeOutCubic",
+          "params": {
+            "armLength": 0.72,
+            "armSpacingZ": 0.34,
+            "closedPitchDeg": 86,
+            "openPitchDeg": 15,
+            "keepPropLevel": true,
+            "armAColor": "#78a3b8",
+            "armBColor": "#8cb6ca"
+          },
+          "prop": {
+            "parts": [
+              {
+                "size": [
+                  1.04,
+                  0.024,
+                  0.5
+                ],
+                "pivotOffset": [
+                  0,
+                  0.012,
+                  0
+                ],
+                "frontColor": "#a8c7d6",
+                "backColor": "#86a6b5"
+              },
+              {
+                "size": [
+                  0.62,
+                  0.54,
+                  0.44
+                ],
+                "pivotOffset": [
+                  0,
+                  0.294,
+                  0
+                ],
+                "frontColor": "#f6b7be",
+                "backColor": "#d9939b"
+              },
+              {
+                "size": [
+                  0.46,
+                  0.22,
+                  0.36
+                ],
+                "pivotOffset": [
+                  0,
+                  0.674,
+                  0
+                ],
+                "frontColor": "#f296a2",
+                "backColor": "#cf7480"
+              }
+            ]
+          },
+          "interactive": {
+            "focusPreset": "giant_peach",
+            "tapPitchDeltaDeg": 10
+          }
+        },
+        {
+          "id": "stream_pull_tab_03",
+          "type": "pull_tab",
+          "anchor": [
+            1.15,
+            0.034,
+            1.05
+          ],
+          "range": [
+            0.44,
+            1.0
+          ],
+          "easing": "easeOutCubic",
+          "params": {
+            "tabWidth": 0.48,
+            "tabHeight": 0.022,
+            "tabDepth": 0.72,
+            "closedOffset": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "openOffset": [
+              0.5,
+              0.0,
+              0.0
+            ],
+            "frontColor": "#f2a0ab",
+            "backColor": "#cf7d88"
+          },
+          "interactive": {
+            "focusPreset": "peach_stream_tab",
+            "extraSlide": [
+              0.24,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        {
+          "id": "garden_flap_04",
+          "type": "flap",
+          "anchor": [
+            -1.05,
+            0.034,
+            0.45
+          ],
+          "range": [
+            0.54,
+            1.0
+          ],
+          "easing": "smoothstep",
+          "params": {
+            "width": 0.72,
+            "height": 0.022,
+            "depth": 0.56,
+            "hingeEdge": "left",
+            "closedAngleDeg": 0,
+            "openAngleDeg": -115,
+            "frontColor": "#b89668",
+            "backColor": "#f7d4d8"
+          },
+          "interactive": {
+            "focusPreset": "cottage_gate_flap",
+            "extraAngleDeg": -22
+          }
+        }
+      ]
+    },
+    "story_02:1": {
+      "schemaVersion": "1.2.0",
+      "cartridgeId": "story_02_spread_02",
+      "title": "鬼ヶ島の門と宝船",
+      "meta": {
+        "storyId": "story_02",
+        "spreadIndex": 1,
+        "defaultSpreadT": 0.86
+      },
+      "book": {
+        "pageWidth": 2.4,
+        "pageDepth": 3.2,
+        "pageThickness": 0.032,
+        "maxClosedAngleDeg": 88,
+        "leftPage": {
+          "range": [
+            0,
+            1
+          ],
+          "easing": "blendedSmooth",
+          "frontColor": "#efe4d2",
+          "backColor": "#3d2228"
+        },
+        "rightPage": {
+          "range": [
+            0,
+            1
+          ],
+          "easing": "blendedSmooth",
+          "frontColor": "#e8dac5",
+          "backColor": "#3d2228"
+        }
+      },
+      "environment": {
+        "backgroundColor": "#1b1116",
+        "fog": {
+          "color": "#1b1116",
+          "near": 11,
+          "far": 25
+        }
+      },
+      "camera": {
+        "basePosition": [
+          -0.24,
+          3.25,
+          6.08
+        ],
+        "baseTarget": [
+          0.0,
+          0.85,
+          0.0
+        ],
+        "fov": 36,
+        "focusPresets": {
+          "overview": {
+            "position": [
+              -0.24,
+              3.25,
+              6.08
+            ],
+            "target": [
+              0.0,
+              0.85,
+              0.0
+            ],
+            "fov": 36
+          },
+          "oni_gate": {
+            "position": [
+              1.35,
+              2.15,
+              3.3
+            ],
+            "target": [
+              0.0,
+              0.9,
+              0.52
+            ],
+            "fov": 31
+          },
+          "companions_tab": {
+            "position": [
+              2.25,
+              1.85,
+              3.35
+            ],
+            "target": [
+              1.35,
+              0.15,
+              1.05
+            ],
+            "fov": 32
+          },
+          "treasure_flap": {
+            "position": [
+              -1.85,
+              2.05,
+              3.1
+            ],
+            "target": [
+              -1.05,
+              0.25,
+              0.45
+            ],
+            "fov": 32
+          }
+        }
+      },
+      "gimmicks": [
+        {
+          "id": "onigashima_vfold_01",
+          "type": "v_fold",
+          "anchor": [
+            0.0,
+            0.034,
+            -0.58
+          ],
+          "range": [
+            0.12,
+            0.82
+          ],
+          "easing": "smoothstep",
+          "params": {
+            "wingWidth": 1.4,
+            "wingHeight": 1.44,
+            "foldAngleDeg": 35,
+            "closedPitchDeg": -88.2,
+            "leftColor": "#5e606e",
+            "rightColor": "#707282",
+            "backColor": "#444652"
+          },
+          "interactive": {
+            "focusPreset": "oni_gate",
+            "tapPitchDeltaDeg": 6
+          }
+        },
+        {
+          "id": "oni_gate_link_02",
+          "type": "parallelogram_link",
+          "anchor": [
+            0.0,
+            0.036,
+            0.52
+          ],
+          "range": [
+            0.22,
+            0.9
+          ],
+          "easing": "easeOutCubic",
+          "params": {
+            "armLength": 0.76,
+            "armSpacingZ": 0.34,
+            "closedPitchDeg": 86,
+            "openPitchDeg": 14,
+            "keepPropLevel": true,
+            "armAColor": "#a83832",
+            "armBColor": "#bf453e"
+          },
+          "prop": {
+            "parts": [
+              {
+                "size": [
+                  1.14,
+                  0.026,
+                  0.52
+                ],
+                "pivotOffset": [
+                  0,
+                  0.013,
+                  0
+                ],
+                "frontColor": "#8a857e",
+                "backColor": "#6b6660"
+              },
+              {
+                "size": [
+                  0.82,
+                  0.62,
+                  0.34
+                ],
+                "pivotOffset": [
+                  0,
+                  0.336,
+                  0
+                ],
+                "frontColor": "#b83b32",
+                "backColor": "#8f2a23"
+              },
+              {
+                "size": [
+                  1.06,
+                  0.18,
+                  0.44
+                ],
+                "pivotOffset": [
+                  0,
+                  0.736,
+                  0
+                ],
+                "frontColor": "#383b42",
+                "backColor": "#27292e"
+              }
+            ]
+          },
+          "interactive": {
+            "focusPreset": "oni_gate",
+            "tapPitchDeltaDeg": 8
+          }
+        },
+        {
+          "id": "companions_pull_tab_03",
+          "type": "pull_tab",
+          "anchor": [
+            1.15,
+            0.034,
+            1.05
+          ],
+          "range": [
+            0.42,
+            1.0
+          ],
+          "easing": "easeOutCubic",
+          "params": {
+            "tabWidth": 0.48,
+            "tabHeight": 0.022,
+            "tabDepth": 0.72,
+            "closedOffset": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "openOffset": [
+              0.5,
+              0.0,
+              0.0
+            ],
+            "frontColor": "#e6b85c",
+            "backColor": "#bf933e"
+          },
+          "interactive": {
+            "focusPreset": "companions_tab",
+            "extraSlide": [
+              0.22,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        {
+          "id": "treasure_flap_04",
+          "type": "flap",
+          "anchor": [
+            -1.05,
+            0.034,
+            0.45
+          ],
+          "range": [
+            0.5,
+            1.0
+          ],
+          "easing": "smoothstep",
+          "params": {
+            "width": 0.72,
+            "height": 0.022,
+            "depth": 0.56,
+            "hingeEdge": "top",
+            "closedAngleDeg": 0,
+            "openAngleDeg": -115,
+            "frontColor": "#8c4a32",
+            "backColor": "#f5cf6b"
+          },
+          "interactive": {
+            "focusPreset": "treasure_flap",
+            "extraAngleDeg": -22
+          }
+        }
+      ]
+    },
+    "story_03:0": {
+      "schemaVersion": "1.2.0",
+      "cartridgeId": "story_03_spread_01",
+      "title": "足柄山の相撲場",
+      "meta": {
+        "storyId": "story_03",
+        "spreadIndex": 0,
+        "defaultSpreadT": 0.84
+      },
+      "book": {
+        "pageWidth": 2.4,
+        "pageDepth": 3.2,
+        "pageThickness": 0.032,
+        "maxClosedAngleDeg": 88,
+        "leftPage": {
+          "range": [
+            0,
+            1
+          ],
+          "easing": "blendedSmooth",
+          "frontColor": "#f2ead8",
+          "backColor": "#2d402f"
+        },
+        "rightPage": {
+          "range": [
+            0,
+            1
+          ],
+          "easing": "blendedSmooth",
+          "frontColor": "#ebe1cc",
+          "backColor": "#2d402f"
+        }
+      },
+      "environment": {
+        "backgroundColor": "#111a14",
+        "fog": {
+          "color": "#111a14",
+          "near": 11,
+          "far": 25
+        }
+      },
+      "camera": {
+        "basePosition": [
+          0.24,
+          3.25,
+          6.1
+        ],
+        "baseTarget": [
+          0.0,
+          0.82,
+          0.0
+        ],
+        "fov": 36,
+        "focusPresets": {
+          "overview": {
+            "position": [
+              0.24,
+              3.25,
+              6.1
+            ],
+            "target": [
+              0.0,
+              0.82,
+              0.0
+            ],
+            "fov": 36
+          },
+          "ashigara_ridge": {
+            "position": [
+              -1.25,
+              2.3,
+              2.9
+            ],
+            "target": [
+              0.0,
+              0.82,
+              -0.58
+            ],
+            "fov": 32
+          },
+          "dohyo_ring": {
+            "position": [
+              1.38,
+              2.08,
+              3.32
+            ],
+            "target": [
+              0.0,
+              0.78,
+              0.56
+            ],
+            "fov": 31
+          },
+          "bear_sumo_tab": {
+            "position": [
+              2.25,
+              1.85,
+              3.35
+            ],
+            "target": [
+              1.35,
+              0.15,
+              1.05
+            ],
+            "fov": 32
+          },
+          "stump_flap": {
+            "position": [
+              -1.85,
+              2.05,
+              3.1
+            ],
+            "target": [
+              -1.05,
+              0.25,
+              0.45
+            ],
+            "fov": 32
+          }
+        }
+      },
+      "gimmicks": [
+        {
+          "id": "ashigara_vfold_01",
+          "type": "v_fold",
+          "anchor": [
+            0.0,
+            0.034,
+            -0.58
+          ],
+          "range": [
+            0.14,
+            0.84
+          ],
+          "easing": "smoothstep",
+          "params": {
+            "wingWidth": 1.4,
+            "wingHeight": 1.44,
+            "foldAngleDeg": 36,
+            "closedPitchDeg": -88.2,
+            "leftColor": "#6f9468",
+            "rightColor": "#82a67a",
+            "backColor": "#4e6e48"
+          },
+          "tiers": [
+            {
+              "id": "cedar_peak_tier",
+              "offset": [
+                0.0,
+                0.0,
+                -0.34
+              ],
+              "range": [
+                0.26,
+                0.92
+              ],
+              "easing": "smoothstep",
+              "params": {
+                "width": 2.18,
+                "height": 1.8,
+                "closedPitchDeg": -86.4,
+                "frontColor": "#3e6347",
+                "backColor": "#2d4a34"
+              }
+            }
+          ],
+          "interactive": {
+            "focusPreset": "ashigara_ridge",
+            "tapPitchDeltaDeg": 5
+          }
+        },
+        {
+          "id": "dohyo_link_02",
+          "type": "parallelogram_link",
+          "anchor": [
+            0.0,
+            0.036,
+            0.56
+          ],
+          "range": [
+            0.24,
+            0.9
+          ],
+          "easing": "easeOutCubic",
+          "params": {
+            "armLength": 0.7,
+            "armSpacingZ": 0.34,
+            "closedPitchDeg": 86,
+            "openPitchDeg": 15,
+            "keepPropLevel": true,
+            "armAColor": "#b88a58",
+            "armBColor": "#c99b68"
+          },
+          "prop": {
+            "parts": [
+              {
+                "size": [
+                  1.14,
+                  0.03,
+                  0.56
+                ],
+                "pivotOffset": [
+                  0,
+                  0.015,
+                  0
+                ],
+                "frontColor": "#d6b888",
+                "backColor": "#b59768"
+              },
+              {
+                "size": [
+                  0.46,
+                  0.54,
+                  0.34
+                ],
+                "pivotOffset": [
+                  0,
+                  0.3,
+                  0
+                ],
+                "frontColor": "#cf4638",
+                "backColor": "#a63327"
+              },
+              {
+                "size": [
+                  0.58,
+                  0.16,
+                  0.22
+                ],
+                "pivotOffset": [
+                  0.18,
+                  0.65,
+                  0
+                ],
+                "frontColor": "#7f8c96",
+                "backColor": "#5e6a73"
+              }
+            ]
+          },
+          "interactive": {
+            "focusPreset": "dohyo_ring",
+            "tapPitchDeltaDeg": 9
+          }
+        },
+        {
+          "id": "bear_pull_tab_03",
+          "type": "pull_tab",
+          "anchor": [
+            1.15,
+            0.034,
+            1.05
+          ],
+          "range": [
+            0.44,
+            1.0
+          ],
+          "easing": "easeOutCubic",
+          "params": {
+            "tabWidth": 0.48,
+            "tabHeight": 0.022,
+            "tabDepth": 0.72,
+            "closedOffset": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "openOffset": [
+              0.48,
+              0.0,
+              0.0
+            ],
+            "frontColor": "#6e4e3a",
+            "backColor": "#523828"
+          },
+          "interactive": {
+            "focusPreset": "bear_sumo_tab",
+            "extraSlide": [
+              0.24,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        {
+          "id": "stump_flap_04",
+          "type": "flap",
+          "anchor": [
+            -1.05,
+            0.034,
+            0.45
+          ],
+          "range": [
+            0.54,
+            1.0
+          ],
+          "easing": "smoothstep",
+          "params": {
+            "width": 0.72,
+            "height": 0.022,
+            "depth": 0.56,
+            "hingeEdge": "left",
+            "closedAngleDeg": 0,
+            "openAngleDeg": -115,
+            "frontColor": "#8c623d",
+            "backColor": "#e6c38c"
+          },
+          "interactive": {
+            "focusPreset": "stump_flap",
+            "extraAngleDeg": -22
+          }
+        }
+      ]
+    },
+    "story_03:1": {
+      "schemaVersion": "1.2.0",
+      "cartridgeId": "story_03_spread_02",
+      "title": "丸太橋と滝のぼり",
+      "meta": {
+        "storyId": "story_03",
+        "spreadIndex": 1,
+        "defaultSpreadT": 0.86
+      },
+      "book": {
+        "pageWidth": 2.4,
+        "pageDepth": 3.2,
+        "pageThickness": 0.032,
+        "maxClosedAngleDeg": 88,
+        "leftPage": {
+          "range": [
+            0,
+            1
+          ],
+          "easing": "blendedSmooth",
+          "frontColor": "#eee8da",
+          "backColor": "#243b45"
+        },
+        "rightPage": {
+          "range": [
+            0,
+            1
+          ],
+          "easing": "blendedSmooth",
+          "frontColor": "#e6dfd0",
+          "backColor": "#243b45"
+        }
+      },
+      "environment": {
+        "backgroundColor": "#0e181f",
+        "fog": {
+          "color": "#0e181f",
+          "near": 11,
+          "far": 25
+        }
+      },
+      "camera": {
+        "basePosition": [
+          -0.22,
+          3.25,
+          6.06
+        ],
+        "baseTarget": [
+          0.0,
+          0.85,
+          0.0
+        ],
+        "fov": 36,
+        "focusPresets": {
+          "overview": {
+            "position": [
+              -0.22,
+              3.25,
+              6.06
+            ],
+            "target": [
+              0.0,
+              0.85,
+              0.0
+            ],
+            "fov": 36
+          },
+          "log_bridge": {
+            "position": [
+              1.35,
+              2.15,
+              3.3
+            ],
+            "target": [
+              0.0,
+              0.88,
+              0.52
+            ],
+            "fov": 31
+          },
+          "march_tab": {
+            "position": [
+              2.25,
+              1.85,
+              3.35
+            ],
+            "target": [
+              1.35,
+              0.15,
+              1.05
+            ],
+            "fov": 32
+          },
+          "teahouse_flap": {
+            "position": [
+              -1.85,
+              2.05,
+              3.1
+            ],
+            "target": [
+              -1.05,
+              0.25,
+              0.45
+            ],
+            "fov": 32
+          }
+        }
+      },
+      "gimmicks": [
+        {
+          "id": "waterfall_vfold_01",
+          "type": "v_fold",
+          "anchor": [
+            0.0,
+            0.034,
+            -0.58
+          ],
+          "range": [
+            0.12,
+            0.82
+          ],
+          "easing": "smoothstep",
+          "params": {
+            "wingWidth": 1.4,
+            "wingHeight": 1.46,
+            "foldAngleDeg": 35,
+            "closedPitchDeg": -88.2,
+            "leftColor": "#639cb5",
+            "rightColor": "#7ab2ca",
+            "backColor": "#46778c"
+          },
+          "interactive": {
+            "focusPreset": "log_bridge",
+            "tapPitchDeltaDeg": 5
+          }
+        },
+        {
+          "id": "log_bridge_link_02",
+          "type": "parallelogram_link",
+          "anchor": [
+            0.0,
+            0.036,
+            0.52
+          ],
+          "range": [
+            0.22,
+            0.9
+          ],
+          "easing": "easeOutCubic",
+          "params": {
+            "armLength": 0.72,
+            "armSpacingZ": 0.34,
+            "closedPitchDeg": 86,
+            "openPitchDeg": 16,
+            "keepPropLevel": true,
+            "armAColor": "#7d5636",
+            "armBColor": "#916642"
+          },
+          "prop": {
+            "parts": [
+              {
+                "size": [
+                  1.46,
+                  0.05,
+                  0.42
+                ],
+                "pivotOffset": [
+                  0,
+                  0.025,
+                  0
+                ],
+                "frontColor": "#946841",
+                "backColor": "#734e2e"
+              },
+              {
+                "size": [
+                  0.42,
+                  0.44,
+                  0.32
+                ],
+                "pivotOffset": [
+                  0,
+                  0.27,
+                  0
+                ],
+                "frontColor": "#d6493a",
+                "backColor": "#ad3629"
+              }
+            ]
+          },
+          "interactive": {
+            "focusPreset": "log_bridge",
+            "tapPitchDeltaDeg": 8
+          }
+        },
+        {
+          "id": "animals_pull_tab_03",
+          "type": "pull_tab",
+          "anchor": [
+            1.15,
+            0.034,
+            1.05
+          ],
+          "range": [
+            0.42,
+            1.0
+          ],
+          "easing": "easeOutCubic",
+          "params": {
+            "tabWidth": 0.48,
+            "tabHeight": 0.022,
+            "tabDepth": 0.72,
+            "closedOffset": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "openOffset": [
+              0.5,
+              0.0,
+              0.0
+            ],
+            "frontColor": "#d9924c",
+            "backColor": "#b37334"
+          },
+          "interactive": {
+            "focusPreset": "march_tab",
+            "extraSlide": [
+              0.22,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        {
+          "id": "teahouse_flap_04",
+          "type": "flap",
+          "anchor": [
+            -1.05,
+            0.034,
+            0.45
+          ],
+          "range": [
+            0.5,
+            1.0
+          ],
+          "easing": "smoothstep",
+          "params": {
+            "width": 0.72,
+            "height": 0.022,
+            "depth": 0.56,
+            "hingeEdge": "top",
+            "closedAngleDeg": 0,
+            "openAngleDeg": -115,
+            "frontColor": "#b59d6d",
+            "backColor": "#f2d699"
+          },
+          "interactive": {
+            "focusPreset": "teahouse_flap",
+            "extraAngleDeg": -22
+          }
+        }
+      ]
+    },
+    "story_04:0": {
+      "schemaVersion": "1.2.0",
+      "cartridgeId": "story_04_spread_01",
+      "title": "月下の竹林と虎の声",
+      "meta": {
+        "storyId": "story_04",
+        "spreadIndex": 0,
+        "defaultSpreadT": 0.84,
+        "emotions": {
+          "李徴": {
+            "wrath": 0.45,
+            "fear": 0.85,
+            "respect": 0.7,
+            "loyalty": 0.4,
+            "ambition": 0.95
+          },
+          "袁傪": {
+            "wrath": 0.1,
+            "fear": 0.55,
+            "respect": 0.85,
+            "loyalty": 0.8,
+            "ambition": 0.3
+          }
+        }
+      },
+      "book": {
+        "pageWidth": 2.4,
+        "pageDepth": 3.2,
+        "pageThickness": 0.032,
+        "maxClosedAngleDeg": 88,
+        "leftPage": {
+          "range": [
+            0,
+            1
+          ],
+          "easing": "blendedSmooth",
+          "frontColor": "#e6e8df",
+          "backColor": "#1e2b24"
+        },
+        "rightPage": {
+          "range": [
+            0,
+            1
+          ],
+          "easing": "blendedSmooth",
+          "frontColor": "#dde0d5",
+          "backColor": "#1e2b24"
+        }
+      },
+      "environment": {
+        "backgroundColor": "#0d1412",
+        "fog": {
+          "color": "#0d1412",
+          "near": 11,
+          "far": 25
+        }
+      },
+      "camera": {
+        "basePosition": [
+          0.22,
+          3.25,
+          6.1
+        ],
+        "baseTarget": [
+          0.0,
+          0.84,
+          0.0
+        ],
+        "fov": 36,
+        "focusPresets": {
+          "overview": {
+            "position": [
+              0.22,
+              3.25,
+              6.1
+            ],
+            "target": [
+              0.0,
+              0.84,
+              0.0
+            ],
+            "fov": 36
+          },
+          "backdrop": {
+            "position": [
+              -1.25,
+              2.3,
+              2.9
+            ],
+            "target": [
+              0.0,
+              0.82,
+              -0.58
+            ],
+            "fov": 32
+          },
+          "centerpiece": {
+            "position": [
+              1.36,
+              2.1,
+              3.3
+            ],
+            "target": [
+              0.0,
+              0.84,
+              0.54
+            ],
+            "fov": 31
+          },
+          "pull_tab": {
+            "position": [
+              2.25,
+              1.85,
+              3.35
+            ],
+            "target": [
+              1.35,
+              0.15,
+              1.05
+            ],
+            "fov": 32
+          },
+          "flap": {
+            "position": [
+              -1.85,
+              2.05,
+              3.1
+            ],
+            "target": [
+              -1.05,
+              0.25,
+              0.45
+            ],
+            "fov": 32
+          }
+        }
+      },
+      "gimmicks": [
+        {
+          "id": "bamboo_moon_vfold_01",
+          "type": "v_fold",
+          "anchor": [
+            0.0,
+            0.034,
+            -0.58
+          ],
+          "range": [
+            0.13,
+            0.83
+          ],
+          "easing": "smoothstep",
+          "params": {
+            "wingWidth": 1.4,
+            "wingHeight": 1.44,
+            "foldAngleDeg": 36,
+            "closedPitchDeg": -88.2,
+            "leftColor": "#4a6653",
+            "rightColor": "#5b7a65",
+            "backColor": "#2f4537"
+          },
+          "tiers": [
+            {
+              "id": "bamboo_moon_vfold_01_tier",
+              "offset": [
+                0.0,
+                0.0,
+                -0.34
+              ],
+              "range": [
+                0.25,
+                0.92
+              ],
+              "easing": "smoothstep",
+              "params": {
+                "width": 2.16,
+                "height": 1.78,
+                "closedPitchDeg": -86.4,
+                "frontColor": "#23362c",
+                "backColor": "#17241d"
+              }
+            }
+          ],
+          "interactive": {
+            "focusPreset": "backdrop",
+            "tapPitchDeltaDeg": 5
+          }
+        },
+        {
+          "id": "tiger_shadow_link_02",
+          "type": "parallelogram_link",
+          "anchor": [
+            0.0,
+            0.036,
+            0.54
+          ],
+          "range": [
+            0.23,
+            0.9
+          ],
+          "easing": "easeOutCubic",
+          "params": {
+            "armLength": 0.72,
+            "armSpacingZ": 0.34,
+            "closedPitchDeg": 86,
+            "openPitchDeg": 15,
+            "keepPropLevel": true,
+            "armAColor": "#6e6556",
+            "armBColor": "#827868"
+          },
+          "prop": {
+            "parts": [
+              {
+                "size": [
+                  1.08,
+                  0.024,
+                  0.5
+                ],
+                "pivotOffset": [
+                  0,
+                  0.012,
+                  0
+                ],
+                "frontColor": "#4c594f",
+                "backColor": "#364038"
+              },
+              {
+                "size": [
+                  0.66,
+                  0.52,
+                  0.36
+                ],
+                "pivotOffset": [
+                  0,
+                  0.284,
+                  0
+                ],
+                "frontColor": "#c9964c",
+                "backColor": "#403121"
+              },
+              {
+                "size": [
+                  0.42,
+                  0.22,
+                  0.26
+                ],
+                "pivotOffset": [
+                  0,
+                  0.654,
+                  0
+                ],
+                "frontColor": "#e8e3c5",
+                "backColor": "#bfb99c"
+              }
+            ]
+          },
+          "interactive": {
+            "focusPreset": "centerpiece",
+            "tapPitchDeltaDeg": 9
+          }
+        },
+        {
+          "id": "ensan_lantern_tab_03",
+          "type": "pull_tab",
+          "anchor": [
+            1.15,
+            0.034,
+            1.05
+          ],
+          "range": [
+            0.43,
+            1.0
+          ],
+          "easing": "easeOutCubic",
+          "params": {
+            "tabWidth": 0.48,
+            "tabHeight": 0.022,
+            "tabDepth": 0.72,
+            "closedOffset": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "openOffset": [
+              0.5,
+              0.0,
+              0.0
+            ],
+            "frontColor": "#e8c476",
+            "backColor": "#b5924a"
+          },
+          "interactive": {
+            "focusPreset": "pull_tab",
+            "extraSlide": [
+              0.22,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        {
+          "id": "poem_cloth_flap_04",
+          "type": "flap",
+          "anchor": [
+            -1.05,
+            0.034,
+            0.45
+          ],
+          "range": [
+            0.52,
+            1.0
+          ],
+          "easing": "smoothstep",
+          "params": {
+            "width": 0.72,
+            "height": 0.022,
+            "depth": 0.56,
+            "hingeEdge": "left",
+            "closedAngleDeg": 0,
+            "openAngleDeg": -115,
+            "frontColor": "#5e6b73",
+            "backColor": "#f0ead6"
+          },
+          "interactive": {
+            "focusPreset": "flap",
+            "extraAngleDeg": -22
+          }
+        }
+      ]
+    },
+    "story_04:1": {
+      "schemaVersion": "1.2.0",
+      "cartridgeId": "story_04_spread_02",
+      "title": "残詩三十篇と暁の跳躍",
+      "meta": {
+        "storyId": "story_04",
+        "spreadIndex": 1,
+        "defaultSpreadT": 0.86,
+        "emotions": {
+          "李徴": {
+            "wrath": 0.25,
+            "fear": 0.6,
+            "respect": 0.9,
+            "loyalty": 0.65,
+            "ambition": 0.55
+          },
+          "袁傪": {
+            "wrath": 0.1,
+            "fear": 0.2,
+            "respect": 0.95,
+            "loyalty": 0.95,
+            "ambition": 0.3
+          }
+        }
+      },
+      "book": {
+        "pageWidth": 2.4,
+        "pageDepth": 3.2,
+        "pageThickness": 0.032,
+        "maxClosedAngleDeg": 88,
+        "leftPage": {
+          "range": [
+            0,
+            1
+          ],
+          "easing": "blendedSmooth",
+          "frontColor": "#f0e8d8",
+          "backColor": "#2d3542"
+        },
+        "rightPage": {
+          "range": [
+            0,
+            1
+          ],
+          "easing": "blendedSmooth",
+          "frontColor": "#e8decb",
+          "backColor": "#2d3542"
+        }
+      },
+      "environment": {
+        "backgroundColor": "#161c24",
+        "fog": {
+          "color": "#161c24",
+          "near": 11,
+          "far": 25
+        }
+      },
+      "camera": {
+        "basePosition": [
+          -0.22,
+          3.25,
+          6.08
+        ],
+        "baseTarget": [
+          0.0,
+          0.84,
+          0.0
+        ],
+        "fov": 36,
+        "focusPresets": {
+          "overview": {
+            "position": [
+              -0.22,
+              3.25,
+              6.08
+            ],
+            "target": [
+              0.0,
+              0.84,
+              0.0
+            ],
+            "fov": 36
+          },
+          "backdrop": {
+            "position": [
+              -1.25,
+              2.3,
+              2.9
+            ],
+            "target": [
+              0.0,
+              0.82,
+              -0.58
+            ],
+            "fov": 32
+          },
+          "centerpiece": {
+            "position": [
+              1.36,
+              2.1,
+              3.3
+            ],
+            "target": [
+              0.0,
+              0.84,
+              0.54
+            ],
+            "fov": 31
+          },
+          "pull_tab": {
+            "position": [
+              2.25,
+              1.85,
+              3.35
+            ],
+            "target": [
+              1.35,
+              0.15,
+              1.05
+            ],
+            "fov": 32
+          },
+          "flap": {
+            "position": [
+              -1.85,
+              2.05,
+              3.1
+            ],
+            "target": [
+              -1.05,
+              0.25,
+              0.45
+            ],
+            "fov": 32
+          }
+        }
+      },
+      "gimmicks": [
+        {
+          "id": "dawn_ridge_vfold_01",
+          "type": "v_fold",
+          "anchor": [
+            0.0,
+            0.034,
+            -0.58
+          ],
+          "range": [
+            0.13,
+            0.83
+          ],
+          "easing": "smoothstep",
+          "params": {
+            "wingWidth": 1.4,
+            "wingHeight": 1.44,
+            "foldAngleDeg": 36,
+            "closedPitchDeg": -88.2,
+            "leftColor": "#7c8ca1",
+            "rightColor": "#98a6b8",
+            "backColor": "#566375"
+          },
+          "tiers": [
+            {
+              "id": "dawn_ridge_vfold_01_tier",
+              "offset": [
+                0.0,
+                0.0,
+                -0.34
+              ],
+              "range": [
+                0.25,
+                0.92
+              ],
+              "easing": "smoothstep",
+              "params": {
+                "width": 2.16,
+                "height": 1.78,
+                "closedPitchDeg": -86.4,
+                "frontColor": "#d9b89c",
+                "backColor": "#a88b73"
+              }
+            }
+          ],
+          "interactive": {
+            "focusPreset": "backdrop",
+            "tapPitchDeltaDeg": 5
+          }
+        },
+        {
+          "id": "recital_rock_link_02",
+          "type": "parallelogram_link",
+          "anchor": [
+            0.0,
+            0.036,
+            0.54
+          ],
+          "range": [
+            0.23,
+            0.9
+          ],
+          "easing": "easeOutCubic",
+          "params": {
+            "armLength": 0.72,
+            "armSpacingZ": 0.34,
+            "closedPitchDeg": 86,
+            "openPitchDeg": 15,
+            "keepPropLevel": true,
+            "armAColor": "#7d776d",
+            "armBColor": "#918b80"
+          },
+          "prop": {
+            "parts": [
+              {
+                "size": [
+                  1.12,
+                  0.03,
+                  0.52
+                ],
+                "pivotOffset": [
+                  0,
+                  0.015,
+                  0
+                ],
+                "frontColor": "#8c857b",
+                "backColor": "#69635b"
+              },
+              {
+                "size": [
+                  0.58,
+                  0.58,
+                  0.34
+                ],
+                "pivotOffset": [
+                  -0.12,
+                  0.32,
+                  0
+                ],
+                "frontColor": "#d19c52",
+                "backColor": "#9e7133"
+              },
+              {
+                "size": [
+                  0.46,
+                  0.24,
+                  0.3
+                ],
+                "pivotOffset": [
+                  0.28,
+                  0.15,
+                  0.06
+                ],
+                "frontColor": "#6e553e",
+                "backColor": "#523e2c"
+              }
+            ]
+          },
+          "interactive": {
+            "focusPreset": "centerpiece",
+            "tapPitchDeltaDeg": 9
+          }
+        },
+        {
+          "id": "scroll_pull_tab_03",
+          "type": "pull_tab",
+          "anchor": [
+            1.15,
+            0.034,
+            1.05
+          ],
+          "range": [
+            0.43,
+            1.0
+          ],
+          "easing": "easeOutCubic",
+          "params": {
+            "tabWidth": 0.48,
+            "tabHeight": 0.022,
+            "tabDepth": 0.72,
+            "closedOffset": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "openOffset": [
+              0.5,
+              0.0,
+              0.0
+            ],
+            "frontColor": "#f2e6c9",
+            "backColor": "#c7b897"
+          },
+          "interactive": {
+            "focusPreset": "pull_tab",
+            "extraSlide": [
+              0.22,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        {
+          "id": "thicket_curtain_flap_04",
+          "type": "flap",
+          "anchor": [
+            -1.05,
+            0.034,
+            0.45
+          ],
+          "range": [
+            0.52,
+            1.0
+          ],
+          "easing": "smoothstep",
+          "params": {
+            "width": 0.72,
+            "height": 0.022,
+            "depth": 0.56,
+            "hingeEdge": "top",
+            "closedAngleDeg": 0,
+            "openAngleDeg": -115,
+            "frontColor": "#4f6b56",
+            "backColor": "#f5dfb8"
+          },
+          "interactive": {
+            "focusPreset": "flap",
+            "extraAngleDeg": -22
+          }
+        }
+      ]
+    },
+    "story_05:0": {
+      "schemaVersion": "1.2.0",
+      "cartridgeId": "story_05_spread_01",
+      "title": "魔法の鏡と七人の森",
+      "meta": {
+        "storyId": "story_05",
+        "spreadIndex": 0,
+        "defaultSpreadT": 0.84,
+        "emotions": {
+          "白雪姫": {
+            "wrath": 0.05,
+            "fear": 0.8,
+            "respect": 0.65,
+            "loyalty": 0.75,
+            "ambition": 0.15
+          },
+          "王妃": {
+            "wrath": 0.65,
+            "fear": 0.6,
+            "respect": 0.1,
+            "loyalty": 0.05,
+            "ambition": 0.95
+          }
+        }
+      },
+      "book": {
+        "pageWidth": 2.4,
+        "pageDepth": 3.2,
+        "pageThickness": 0.032,
+        "maxClosedAngleDeg": 88,
+        "leftPage": {
+          "range": [
+            0,
+            1
+          ],
+          "easing": "blendedSmooth",
+          "frontColor": "#edf0f5",
+          "backColor": "#262b3b"
+        },
+        "rightPage": {
+          "range": [
+            0,
+            1
+          ],
+          "easing": "blendedSmooth",
+          "frontColor": "#e4e8f0",
+          "backColor": "#262b3b"
+        }
+      },
+      "environment": {
+        "backgroundColor": "#11141f",
+        "fog": {
+          "color": "#11141f",
+          "near": 11,
+          "far": 25
+        }
+      },
+      "camera": {
+        "basePosition": [
+          0.22,
+          3.25,
+          6.1
+        ],
+        "baseTarget": [
+          0.0,
+          0.84,
+          0.0
+        ],
+        "fov": 36,
+        "focusPresets": {
+          "overview": {
+            "position": [
+              0.22,
+              3.25,
+              6.1
+            ],
+            "target": [
+              0.0,
+              0.84,
+              0.0
+            ],
+            "fov": 36
+          },
+          "backdrop": {
+            "position": [
+              -1.25,
+              2.3,
+              2.9
+            ],
+            "target": [
+              0.0,
+              0.82,
+              -0.58
+            ],
+            "fov": 32
+          },
+          "centerpiece": {
+            "position": [
+              1.36,
+              2.1,
+              3.3
+            ],
+            "target": [
+              0.0,
+              0.84,
+              0.54
+            ],
+            "fov": 31
+          },
+          "pull_tab": {
+            "position": [
+              2.25,
+              1.85,
+              3.35
+            ],
+            "target": [
+              1.35,
+              0.15,
+              1.05
+            ],
+            "fov": 32
+          },
+          "flap": {
+            "position": [
+              -1.85,
+              2.05,
+              3.1
+            ],
+            "target": [
+              -1.05,
+              0.25,
+              0.45
+            ],
+            "fov": 32
+          }
+        }
+      },
+      "gimmicks": [
+        {
+          "id": "dark_forest_vfold_01",
+          "type": "v_fold",
+          "anchor": [
+            0.0,
+            0.034,
+            -0.58
+          ],
+          "range": [
+            0.13,
+            0.83
+          ],
+          "easing": "smoothstep",
+          "params": {
+            "wingWidth": 1.4,
+            "wingHeight": 1.44,
+            "foldAngleDeg": 36,
+            "closedPitchDeg": -88.2,
+            "leftColor": "#3c4f49",
+            "rightColor": "#4b615a",
+            "backColor": "#26332f"
+          },
+          "tiers": [
+            {
+              "id": "dark_forest_vfold_01_tier",
+              "offset": [
+                0.0,
+                0.0,
+                -0.34
+              ],
+              "range": [
+                0.25,
+                0.92
+              ],
+              "easing": "smoothstep",
+              "params": {
+                "width": 2.16,
+                "height": 1.78,
+                "closedPitchDeg": -86.4,
+                "frontColor": "#33354a",
+                "backColor": "#212233"
+              }
+            }
+          ],
+          "interactive": {
+            "focusPreset": "backdrop",
+            "tapPitchDeltaDeg": 5
+          }
+        },
+        {
+          "id": "magic_mirror_link_02",
+          "type": "parallelogram_link",
+          "anchor": [
+            0.0,
+            0.036,
+            0.54
+          ],
+          "range": [
+            0.23,
+            0.9
+          ],
+          "easing": "easeOutCubic",
+          "params": {
+            "armLength": 0.72,
+            "armSpacingZ": 0.34,
+            "closedPitchDeg": 86,
+            "openPitchDeg": 15,
+            "keepPropLevel": true,
+            "armAColor": "#9c824c",
+            "armBColor": "#b89b5e"
+          },
+          "prop": {
+            "parts": [
+              {
+                "size": [
+                  1.02,
+                  0.024,
+                  0.48
+                ],
+                "pivotOffset": [
+                  0,
+                  0.012,
+                  0
+                ],
+                "frontColor": "#574a66",
+                "backColor": "#3e344a"
+              },
+              {
+                "size": [
+                  0.58,
+                  0.66,
+                  0.16
+                ],
+                "pivotOffset": [
+                  0,
+                  0.354,
+                  0
+                ],
+                "frontColor": "#c9a85d",
+                "backColor": "#8c7136"
+              },
+              {
+                "size": [
+                  0.42,
+                  0.5,
+                  0.18
+                ],
+                "pivotOffset": [
+                  0,
+                  0.354,
+                  0.01
+                ],
+                "frontColor": "#b8d0e8",
+                "backColor": "#7f99b3"
+              }
+            ]
+          },
+          "interactive": {
+            "focusPreset": "centerpiece",
+            "tapPitchDeltaDeg": 9
+          }
+        },
+        {
+          "id": "snow_escape_tab_03",
+          "type": "pull_tab",
+          "anchor": [
+            1.15,
+            0.034,
+            1.05
+          ],
+          "range": [
+            0.43,
+            1.0
+          ],
+          "easing": "easeOutCubic",
+          "params": {
+            "tabWidth": 0.48,
+            "tabHeight": 0.022,
+            "tabDepth": 0.72,
+            "closedOffset": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "openOffset": [
+              0.5,
+              0.0,
+              0.0
+            ],
+            "frontColor": "#e6edf5",
+            "backColor": "#b5c2d1"
+          },
+          "interactive": {
+            "focusPreset": "pull_tab",
+            "extraSlide": [
+              0.22,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        {
+          "id": "dwarf_door_flap_04",
+          "type": "flap",
+          "anchor": [
+            -1.05,
+            0.034,
+            0.45
+          ],
+          "range": [
+            0.52,
+            1.0
+          ],
+          "easing": "smoothstep",
+          "params": {
+            "width": 0.72,
+            "height": 0.022,
+            "depth": 0.56,
+            "hingeEdge": "left",
+            "closedAngleDeg": 0,
+            "openAngleDeg": -115,
+            "frontColor": "#8c6244",
+            "backColor": "#f5deb3"
+          },
+          "interactive": {
+            "focusPreset": "flap",
+            "extraAngleDeg": -22
+          }
+        }
+      ]
+    },
+    "story_05:1": {
+      "schemaVersion": "1.2.0",
+      "cartridgeId": "story_05_spread_02",
+      "title": "毒林檎と硝子の棺",
+      "meta": {
+        "storyId": "story_05",
+        "spreadIndex": 1,
+        "defaultSpreadT": 0.86,
+        "emotions": {
+          "白雪姫": {
+            "wrath": 0.1,
+            "fear": 0.15,
+            "respect": 0.85,
+            "loyalty": 0.9,
+            "ambition": 0.35
+          },
+          "王妃": {
+            "wrath": 0.95,
+            "fear": 0.85,
+            "respect": 0.05,
+            "loyalty": 0.0,
+            "ambition": 1.0
+          }
+        }
+      },
+      "book": {
+        "pageWidth": 2.4,
+        "pageDepth": 3.2,
+        "pageThickness": 0.032,
+        "maxClosedAngleDeg": 88,
+        "leftPage": {
+          "range": [
+            0,
+            1
+          ],
+          "easing": "blendedSmooth",
+          "frontColor": "#f5efe6",
+          "backColor": "#2f3d47"
+        },
+        "rightPage": {
+          "range": [
+            0,
+            1
+          ],
+          "easing": "blendedSmooth",
+          "frontColor": "#eee6da",
+          "backColor": "#2f3d47"
+        }
+      },
+      "environment": {
+        "backgroundColor": "#141c21",
+        "fog": {
+          "color": "#141c21",
+          "near": 11,
+          "far": 25
+        }
+      },
+      "camera": {
+        "basePosition": [
+          -0.22,
+          3.25,
+          6.08
+        ],
+        "baseTarget": [
+          0.0,
+          0.84,
+          0.0
+        ],
+        "fov": 36,
+        "focusPresets": {
+          "overview": {
+            "position": [
+              -0.22,
+              3.25,
+              6.08
+            ],
+            "target": [
+              0.0,
+              0.84,
+              0.0
+            ],
+            "fov": 36
+          },
+          "backdrop": {
+            "position": [
+              -1.25,
+              2.3,
+              2.9
+            ],
+            "target": [
+              0.0,
+              0.82,
+              -0.58
+            ],
+            "fov": 32
+          },
+          "centerpiece": {
+            "position": [
+              1.36,
+              2.1,
+              3.3
+            ],
+            "target": [
+              0.0,
+              0.84,
+              0.54
+            ],
+            "fov": 31
+          },
+          "pull_tab": {
+            "position": [
+              2.25,
+              1.85,
+              3.35
+            ],
+            "target": [
+              1.35,
+              0.15,
+              1.05
+            ],
+            "fov": 32
+          },
+          "flap": {
+            "position": [
+              -1.85,
+              2.05,
+              3.1
+            ],
+            "target": [
+              -1.05,
+              0.25,
+              0.45
+            ],
+            "fov": 32
+          }
+        }
+      },
+      "gimmicks": [
+        {
+          "id": "mist_valley_vfold_01",
+          "type": "v_fold",
+          "anchor": [
+            0.0,
+            0.034,
+            -0.58
+          ],
+          "range": [
+            0.13,
+            0.83
+          ],
+          "easing": "smoothstep",
+          "params": {
+            "wingWidth": 1.4,
+            "wingHeight": 1.44,
+            "foldAngleDeg": 36,
+            "closedPitchDeg": -88.2,
+            "leftColor": "#8aa3b0",
+            "rightColor": "#a3bac7",
+            "backColor": "#627885"
+          },
+          "tiers": [
+            {
+              "id": "mist_valley_vfold_01_tier",
+              "offset": [
+                0.0,
+                0.0,
+                -0.34
+              ],
+              "range": [
+                0.25,
+                0.92
+              ],
+              "easing": "smoothstep",
+              "params": {
+                "width": 2.16,
+                "height": 1.78,
+                "closedPitchDeg": -86.4,
+                "frontColor": "#e8cfa2",
+                "backColor": "#bda479"
+              }
+            }
+          ],
+          "interactive": {
+            "focusPreset": "backdrop",
+            "tapPitchDeltaDeg": 5
+          }
+        },
+        {
+          "id": "glass_coffin_link_02",
+          "type": "parallelogram_link",
+          "anchor": [
+            0.0,
+            0.036,
+            0.54
+          ],
+          "range": [
+            0.23,
+            0.9
+          ],
+          "easing": "easeOutCubic",
+          "params": {
+            "armLength": 0.72,
+            "armSpacingZ": 0.34,
+            "closedPitchDeg": 86,
+            "openPitchDeg": 15,
+            "keepPropLevel": true,
+            "armAColor": "#b59d6e",
+            "armBColor": "#ccb585"
+          },
+          "prop": {
+            "parts": [
+              {
+                "size": [
+                  1.18,
+                  0.03,
+                  0.54
+                ],
+                "pivotOffset": [
+                  0,
+                  0.015,
+                  0
+                ],
+                "frontColor": "#d9ceb8",
+                "backColor": "#b0a48e"
+              },
+              {
+                "size": [
+                  0.92,
+                  0.34,
+                  0.42
+                ],
+                "pivotOffset": [
+                  0,
+                  0.2,
+                  0
+                ],
+                "frontColor": "#d6eaf5",
+                "backColor": "#a2bfd1"
+              },
+              {
+                "size": [
+                  0.68,
+                  0.16,
+                  0.32
+                ],
+                "pivotOffset": [
+                  0,
+                  0.45,
+                  0
+                ],
+                "frontColor": "#f7e7eb",
+                "backColor": "#d9bfc6"
+              }
+            ]
+          },
+          "interactive": {
+            "focusPreset": "centerpiece",
+            "tapPitchDeltaDeg": 9
+          }
+        },
+        {
+          "id": "poison_apple_tab_03",
+          "type": "pull_tab",
+          "anchor": [
+            1.15,
+            0.034,
+            1.05
+          ],
+          "range": [
+            0.43,
+            1.0
+          ],
+          "easing": "easeOutCubic",
+          "params": {
+            "tabWidth": 0.48,
+            "tabHeight": 0.022,
+            "tabDepth": 0.72,
+            "closedOffset": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "openOffset": [
+              0.5,
+              0.0,
+              0.0
+            ],
+            "frontColor": "#c93838",
+            "backColor": "#8f2222"
+          },
+          "interactive": {
+            "focusPreset": "pull_tab",
+            "extraSlide": [
+              0.22,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        {
+          "id": "coffin_lid_flap_04",
+          "type": "flap",
+          "anchor": [
+            -1.05,
+            0.034,
+            0.45
+          ],
+          "range": [
+            0.52,
+            1.0
+          ],
+          "easing": "smoothstep",
+          "params": {
+            "width": 0.72,
+            "height": 0.022,
+            "depth": 0.56,
+            "hingeEdge": "top",
+            "closedAngleDeg": 0,
+            "openAngleDeg": -115,
+            "frontColor": "#cce2f0",
+            "backColor": "#fff2cc"
+          },
+          "interactive": {
+            "focusPreset": "flap",
+            "extraAngleDeg": -22
+          }
+        }
+      ]
+    },
+    "story_06:0": {
+      "schemaVersion": "1.2.0",
+      "cartridgeId": "story_06_spread_01",
+      "title": "赤い頭巾と寄り道の小道",
+      "meta": {
+        "storyId": "story_06",
+        "spreadIndex": 0,
+        "defaultSpreadT": 0.84,
+        "emotions": {
+          "赤ずきん": {
+            "wrath": 0.05,
+            "fear": 0.15,
+            "respect": 0.55,
+            "loyalty": 0.85,
+            "ambition": 0.25
+          },
+          "オオカミ": {
+            "wrath": 0.3,
+            "fear": 0.1,
+            "respect": 0.15,
+            "loyalty": 0.0,
+            "ambition": 0.8
+          }
+        }
+      },
+      "book": {
+        "pageWidth": 2.4,
+        "pageDepth": 3.2,
+        "pageThickness": 0.032,
+        "maxClosedAngleDeg": 88,
+        "leftPage": {
+          "range": [
+            0,
+            1
+          ],
+          "easing": "blendedSmooth",
+          "frontColor": "#f4eee0",
+          "backColor": "#2a3b2c"
+        },
+        "rightPage": {
+          "range": [
+            0,
+            1
+          ],
+          "easing": "blendedSmooth",
+          "frontColor": "#ede5d4",
+          "backColor": "#2a3b2c"
+        }
+      },
+      "environment": {
+        "backgroundColor": "#121b13",
+        "fog": {
+          "color": "#121b13",
+          "near": 11,
+          "far": 25
+        }
+      },
+      "camera": {
+        "basePosition": [
+          0.22,
+          3.25,
+          6.1
+        ],
+        "baseTarget": [
+          0.0,
+          0.84,
+          0.0
+        ],
+        "fov": 36,
+        "focusPresets": {
+          "overview": {
+            "position": [
+              0.22,
+              3.25,
+              6.1
+            ],
+            "target": [
+              0.0,
+              0.84,
+              0.0
+            ],
+            "fov": 36
+          },
+          "backdrop": {
+            "position": [
+              -1.25,
+              2.3,
+              2.9
+            ],
+            "target": [
+              0.0,
+              0.82,
+              -0.58
+            ],
+            "fov": 32
+          },
+          "centerpiece": {
+            "position": [
+              1.36,
+              2.1,
+              3.3
+            ],
+            "target": [
+              0.0,
+              0.84,
+              0.54
+            ],
+            "fov": 31
+          },
+          "pull_tab": {
+            "position": [
+              2.25,
+              1.85,
+              3.35
+            ],
+            "target": [
+              1.35,
+              0.15,
+              1.05
+            ],
+            "fov": 32
+          },
+          "flap": {
+            "position": [
+              -1.85,
+              2.05,
+              3.1
+            ],
+            "target": [
+              -1.05,
+              0.25,
+              0.45
+            ],
+            "fov": 32
+          }
+        }
+      },
+      "gimmicks": [
+        {
+          "id": "pine_fork_vfold_01",
+          "type": "v_fold",
+          "anchor": [
+            0.0,
+            0.034,
+            -0.58
+          ],
+          "range": [
+            0.13,
+            0.83
+          ],
+          "easing": "smoothstep",
+          "params": {
+            "wingWidth": 1.4,
+            "wingHeight": 1.44,
+            "foldAngleDeg": 36,
+            "closedPitchDeg": -88.2,
+            "leftColor": "#4c6e4f",
+            "rightColor": "#6d8f62",
+            "backColor": "#324a34"
+          },
+          "tiers": [
+            {
+              "id": "pine_fork_vfold_01_tier",
+              "offset": [
+                0.0,
+                0.0,
+                -0.34
+              ],
+              "range": [
+                0.25,
+                0.92
+              ],
+              "easing": "smoothstep",
+              "params": {
+                "width": 2.16,
+                "height": 1.78,
+                "closedPitchDeg": -86.4,
+                "frontColor": "#3a573d",
+                "backColor": "#263b28"
+              }
+            }
+          ],
+          "interactive": {
+            "focusPreset": "backdrop",
+            "tapPitchDeltaDeg": 5
+          }
+        },
+        {
+          "id": "hood_path_link_02",
+          "type": "parallelogram_link",
+          "anchor": [
+            0.0,
+            0.036,
+            0.54
+          ],
+          "range": [
+            0.23,
+            0.9
+          ],
+          "easing": "easeOutCubic",
+          "params": {
+            "armLength": 0.72,
+            "armSpacingZ": 0.34,
+            "closedPitchDeg": 86,
+            "openPitchDeg": 15,
+            "keepPropLevel": true,
+            "armAColor": "#8f6f50",
+            "armBColor": "#a68563"
+          },
+          "prop": {
+            "parts": [
+              {
+                "size": [
+                  1.08,
+                  0.024,
+                  0.5
+                ],
+                "pivotOffset": [
+                  0,
+                  0.012,
+                  0
+                ],
+                "frontColor": "#c9b38c",
+                "backColor": "#a38e6a"
+              },
+              {
+                "size": [
+                  0.42,
+                  0.54,
+                  0.28
+                ],
+                "pivotOffset": [
+                  -0.18,
+                  0.294,
+                  0.04
+                ],
+                "frontColor": "#cf3636",
+                "backColor": "#962222"
+              },
+              {
+                "size": [
+                  0.44,
+                  0.5,
+                  0.28
+                ],
+                "pivotOffset": [
+                  0.22,
+                  0.274,
+                  -0.06
+                ],
+                "frontColor": "#696e75",
+                "backColor": "#494d52"
+              }
+            ]
+          },
+          "interactive": {
+            "focusPreset": "centerpiece",
+            "tapPitchDeltaDeg": 9
+          }
+        },
+        {
+          "id": "flower_path_tab_03",
+          "type": "pull_tab",
+          "anchor": [
+            1.15,
+            0.034,
+            1.05
+          ],
+          "range": [
+            0.43,
+            1.0
+          ],
+          "easing": "easeOutCubic",
+          "params": {
+            "tabWidth": 0.48,
+            "tabHeight": 0.022,
+            "tabDepth": 0.72,
+            "closedOffset": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "openOffset": [
+              0.5,
+              0.0,
+              0.0
+            ],
+            "frontColor": "#e6b85c",
+            "backColor": "#bd913c"
+          },
+          "interactive": {
+            "focusPreset": "pull_tab",
+            "extraSlide": [
+              0.22,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        {
+          "id": "basket_cloth_flap_04",
+          "type": "flap",
+          "anchor": [
+            -1.05,
+            0.034,
+            0.45
+          ],
+          "range": [
+            0.52,
+            1.0
+          ],
+          "easing": "smoothstep",
+          "params": {
+            "width": 0.72,
+            "height": 0.022,
+            "depth": 0.56,
+            "hingeEdge": "left",
+            "closedAngleDeg": 0,
+            "openAngleDeg": -115,
+            "frontColor": "#d94b4b",
+            "backColor": "#f5e3b8"
+          },
+          "interactive": {
+            "focusPreset": "flap",
+            "extraAngleDeg": -22
+          }
+        }
+      ]
+    },
+    "story_06:1": {
+      "schemaVersion": "1.2.0",
+      "cartridgeId": "story_06_spread_02",
+      "title": "大きな耳と猟師の鋏",
+      "meta": {
+        "storyId": "story_06",
+        "spreadIndex": 1,
+        "defaultSpreadT": 0.86,
+        "emotions": {
+          "赤ずきん": {
+            "wrath": 0.35,
+            "fear": 0.7,
+            "respect": 0.75,
+            "loyalty": 0.95,
+            "ambition": 0.25
+          },
+          "オオカミ": {
+            "wrath": 0.75,
+            "fear": 0.85,
+            "respect": 0.05,
+            "loyalty": 0.0,
+            "ambition": 0.9
+          }
+        }
+      },
+      "book": {
+        "pageWidth": 2.4,
+        "pageDepth": 3.2,
+        "pageThickness": 0.032,
+        "maxClosedAngleDeg": 88,
+        "leftPage": {
+          "range": [
+            0,
+            1
+          ],
+          "easing": "blendedSmooth",
+          "frontColor": "#f0e4d2",
+          "backColor": "#3b2824"
+        },
+        "rightPage": {
+          "range": [
+            0,
+            1
+          ],
+          "easing": "blendedSmooth",
+          "frontColor": "#e8dac5",
+          "backColor": "#3b2824"
+        }
+      },
+      "environment": {
+        "backgroundColor": "#1a1210",
+        "fog": {
+          "color": "#1a1210",
+          "near": 11,
+          "far": 25
+        }
+      },
+      "camera": {
+        "basePosition": [
+          -0.22,
+          3.25,
+          6.08
+        ],
+        "baseTarget": [
+          0.0,
+          0.84,
+          0.0
+        ],
+        "fov": 36,
+        "focusPresets": {
+          "overview": {
+            "position": [
+              -0.22,
+              3.25,
+              6.08
+            ],
+            "target": [
+              0.0,
+              0.84,
+              0.0
+            ],
+            "fov": 36
+          },
+          "backdrop": {
+            "position": [
+              -1.25,
+              2.3,
+              2.9
+            ],
+            "target": [
+              0.0,
+              0.82,
+              -0.58
+            ],
+            "fov": 32
+          },
+          "centerpiece": {
+            "position": [
+              1.36,
+              2.1,
+              3.3
+            ],
+            "target": [
+              0.0,
+              0.84,
+              0.54
+            ],
+            "fov": 31
+          },
+          "pull_tab": {
+            "position": [
+              2.25,
+              1.85,
+              3.35
+            ],
+            "target": [
+              1.35,
+              0.15,
+              1.05
+            ],
+            "fov": 32
+          },
+          "flap": {
+            "position": [
+              -1.85,
+              2.05,
+              3.1
+            ],
+            "target": [
+              -1.05,
+              0.25,
+              0.45
+            ],
+            "fov": 32
+          }
+        }
+      },
+      "gimmicks": [
+        {
+          "id": "cottage_window_vfold_01",
+          "type": "v_fold",
+          "anchor": [
+            0.0,
+            0.034,
+            -0.58
+          ],
+          "range": [
+            0.13,
+            0.83
+          ],
+          "easing": "smoothstep",
+          "params": {
+            "wingWidth": 1.4,
+            "wingHeight": 1.44,
+            "foldAngleDeg": 36,
+            "closedPitchDeg": -88.2,
+            "leftColor": "#8c6d56",
+            "rightColor": "#9e7e66",
+            "backColor": "#664d3b"
+          },
+          "tiers": [
+            {
+              "id": "cottage_window_vfold_01_tier",
+              "offset": [
+                0.0,
+                0.0,
+                -0.34
+              ],
+              "range": [
+                0.25,
+                0.92
+              ],
+              "easing": "smoothstep",
+              "params": {
+                "width": 2.16,
+                "height": 1.78,
+                "closedPitchDeg": -86.4,
+                "frontColor": "#c49d74",
+                "backColor": "#967553"
+              }
+            }
+          ],
+          "interactive": {
+            "focusPreset": "backdrop",
+            "tapPitchDeltaDeg": 5
+          }
+        },
+        {
+          "id": "canopy_bed_link_02",
+          "type": "parallelogram_link",
+          "anchor": [
+            0.0,
+            0.036,
+            0.54
+          ],
+          "range": [
+            0.23,
+            0.9
+          ],
+          "easing": "easeOutCubic",
+          "params": {
+            "armLength": 0.72,
+            "armSpacingZ": 0.34,
+            "closedPitchDeg": 86,
+            "openPitchDeg": 15,
+            "keepPropLevel": true,
+            "armAColor": "#82543d",
+            "armBColor": "#96644b"
+          },
+          "prop": {
+            "parts": [
+              {
+                "size": [
+                  1.14,
+                  0.03,
+                  0.54
+                ],
+                "pivotOffset": [
+                  0,
+                  0.015,
+                  0
+                ],
+                "frontColor": "#9e7252",
+                "backColor": "#755238"
+              },
+              {
+                "size": [
+                  0.88,
+                  0.44,
+                  0.46
+                ],
+                "pivotOffset": [
+                  0,
+                  0.25,
+                  0
+                ],
+                "frontColor": "#e8d5bd",
+                "backColor": "#bfa98f"
+              },
+              {
+                "size": [
+                  0.4,
+                  0.26,
+                  0.3
+                ],
+                "pivotOffset": [
+                  0.16,
+                  0.58,
+                  0
+                ],
+                "frontColor": "#636870",
+                "backColor": "#45494f"
+              }
+            ]
+          },
+          "interactive": {
+            "focusPreset": "centerpiece",
+            "tapPitchDeltaDeg": 9
+          }
+        },
+        {
+          "id": "hunter_tab_03",
+          "type": "pull_tab",
+          "anchor": [
+            1.15,
+            0.034,
+            1.05
+          ],
+          "range": [
+            0.43,
+            1.0
+          ],
+          "easing": "easeOutCubic",
+          "params": {
+            "tabWidth": 0.48,
+            "tabHeight": 0.022,
+            "tabDepth": 0.72,
+            "closedOffset": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "openOffset": [
+              0.5,
+              0.0,
+              0.0
+            ],
+            "frontColor": "#4f6e55",
+            "backColor": "#364d3a"
+          },
+          "interactive": {
+            "focusPreset": "pull_tab",
+            "extraSlide": [
+              0.22,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        {
+          "id": "quilt_flap_04",
+          "type": "flap",
+          "anchor": [
+            -1.05,
+            0.034,
+            0.45
+          ],
+          "range": [
+            0.52,
+            1.0
+          ],
+          "easing": "smoothstep",
+          "params": {
+            "width": 0.72,
+            "height": 0.022,
+            "depth": 0.56,
+            "hingeEdge": "top",
+            "closedAngleDeg": 0,
+            "openAngleDeg": -115,
+            "frontColor": "#c94949",
+            "backColor": "#f7ebd2"
+          },
+          "interactive": {
+            "focusPreset": "flap",
+            "extraAngleDeg": -22
+          }
+        }
+      ]
+    },
+    "story_07:0": {
+      "schemaVersion": "1.2.0",
+      "cartridgeId": "story_07_spread_01",
+      "title": "ヴェローナの月とバルコニー",
+      "meta": {
+        "storyId": "story_07",
+        "spreadIndex": 0,
+        "defaultSpreadT": 0.84,
+        "emotions": {
+          "ロミオ": {
+            "wrath": 0.25,
+            "fear": 0.2,
+            "respect": 0.8,
+            "loyalty": 0.85,
+            "ambition": 0.2
+          },
+          "ジュリエット": {
+            "wrath": 0.15,
+            "fear": 0.45,
+            "respect": 0.85,
+            "loyalty": 0.9,
+            "ambition": 0.25
+          }
+        }
+      },
+      "book": {
+        "pageWidth": 2.4,
+        "pageDepth": 3.2,
+        "pageThickness": 0.032,
+        "maxClosedAngleDeg": 88,
+        "leftPage": {
+          "range": [
+            0,
+            1
+          ],
+          "easing": "blendedSmooth",
+          "frontColor": "#eae6f0",
+          "backColor": "#22253d"
+        },
+        "rightPage": {
+          "range": [
+            0,
+            1
+          ],
+          "easing": "blendedSmooth",
+          "frontColor": "#e1dceb",
+          "backColor": "#22253d"
+        }
+      },
+      "environment": {
+        "backgroundColor": "#0e101c",
+        "fog": {
+          "color": "#0e101c",
+          "near": 11,
+          "far": 25
+        }
+      },
+      "camera": {
+        "basePosition": [
+          0.22,
+          3.25,
+          6.1
+        ],
+        "baseTarget": [
+          0.0,
+          0.84,
+          0.0
+        ],
+        "fov": 36,
+        "focusPresets": {
+          "overview": {
+            "position": [
+              0.22,
+              3.25,
+              6.1
+            ],
+            "target": [
+              0.0,
+              0.84,
+              0.0
+            ],
+            "fov": 36
+          },
+          "backdrop": {
+            "position": [
+              -1.25,
+              2.3,
+              2.9
+            ],
+            "target": [
+              0.0,
+              0.82,
+              -0.58
+            ],
+            "fov": 32
+          },
+          "centerpiece": {
+            "position": [
+              1.36,
+              2.1,
+              3.3
+            ],
+            "target": [
+              0.0,
+              0.84,
+              0.54
+            ],
+            "fov": 31
+          },
+          "pull_tab": {
+            "position": [
+              2.25,
+              1.85,
+              3.35
+            ],
+            "target": [
+              1.35,
+              0.15,
+              1.05
+            ],
+            "fov": 32
+          },
+          "flap": {
+            "position": [
+              -1.85,
+              2.05,
+              3.1
+            ],
+            "target": [
+              -1.05,
+              0.25,
+              0.45
+            ],
+            "fov": 32
+          }
+        }
+      },
+      "gimmicks": [
+        {
+          "id": "verona_arch_vfold_01",
+          "type": "v_fold",
+          "anchor": [
+            0.0,
+            0.034,
+            -0.58
+          ],
+          "range": [
+            0.13,
+            0.83
+          ],
+          "easing": "smoothstep",
+          "params": {
+            "wingWidth": 1.4,
+            "wingHeight": 1.44,
+            "foldAngleDeg": 36,
+            "closedPitchDeg": -88.2,
+            "leftColor": "#565d7d",
+            "rightColor": "#687094",
+            "backColor": "#383d54"
+          },
+          "tiers": [
+            {
+              "id": "verona_arch_vfold_01_tier",
+              "offset": [
+                0.0,
+                0.0,
+                -0.34
+              ],
+              "range": [
+                0.25,
+                0.92
+              ],
+              "easing": "smoothstep",
+              "params": {
+                "width": 2.16,
+                "height": 1.78,
+                "closedPitchDeg": -86.4,
+                "frontColor": "#2f3654",
+                "backColor": "#1e2338"
+              }
+            }
+          ],
+          "interactive": {
+            "focusPreset": "backdrop",
+            "tapPitchDeltaDeg": 5
+          }
+        },
+        {
+          "id": "balcony_link_02",
+          "type": "parallelogram_link",
+          "anchor": [
+            0.0,
+            0.036,
+            0.54
+          ],
+          "range": [
+            0.23,
+            0.9
+          ],
+          "easing": "easeOutCubic",
+          "params": {
+            "armLength": 0.72,
+            "armSpacingZ": 0.34,
+            "closedPitchDeg": 86,
+            "openPitchDeg": 15,
+            "keepPropLevel": true,
+            "armAColor": "#9e968e",
+            "armBColor": "#b5ada5"
+          },
+          "prop": {
+            "parts": [
+              {
+                "size": [
+                  1.12,
+                  0.026,
+                  0.5
+                ],
+                "pivotOffset": [
+                  0,
+                  0.013,
+                  0
+                ],
+                "frontColor": "#c9bfb4",
+                "backColor": "#9e958b"
+              },
+              {
+                "size": [
+                  0.84,
+                  0.48,
+                  0.34
+                ],
+                "pivotOffset": [
+                  0,
+                  0.266,
+                  0
+                ],
+                "frontColor": "#dfd6cb",
+                "backColor": "#b5aca0"
+              },
+              {
+                "size": [
+                  0.94,
+                  0.16,
+                  0.38
+                ],
+                "pivotOffset": [
+                  0,
+                  0.586,
+                  0
+                ],
+                "frontColor": "#f0e8de",
+                "backColor": "#c9c0b6"
+              }
+            ]
+          },
+          "interactive": {
+            "focusPreset": "centerpiece",
+            "tapPitchDeltaDeg": 9
+          }
+        },
+        {
+          "id": "romeo_climb_tab_03",
+          "type": "pull_tab",
+          "anchor": [
+            1.15,
+            0.034,
+            1.05
+          ],
+          "range": [
+            0.43,
+            1.0
+          ],
+          "easing": "easeOutCubic",
+          "params": {
+            "tabWidth": 0.48,
+            "tabHeight": 0.022,
+            "tabDepth": 0.72,
+            "closedOffset": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "openOffset": [
+              0.5,
+              0.0,
+              0.0
+            ],
+            "frontColor": "#6c82b5",
+            "backColor": "#4c5e87"
+          },
+          "interactive": {
+            "focusPreset": "pull_tab",
+            "extraSlide": [
+              0.22,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        {
+          "id": "crest_gate_flap_04",
+          "type": "flap",
+          "anchor": [
+            -1.05,
+            0.034,
+            0.45
+          ],
+          "range": [
+            0.52,
+            1.0
+          ],
+          "easing": "smoothstep",
+          "params": {
+            "width": 0.72,
+            "height": 0.022,
+            "depth": 0.56,
+            "hingeEdge": "left",
+            "closedAngleDeg": 0,
+            "openAngleDeg": -115,
+            "frontColor": "#3c404a",
+            "backColor": "#f0d49c"
+          },
+          "interactive": {
+            "focusPreset": "flap",
+            "extraAngleDeg": -22
+          }
+        }
+      ]
+    },
+    "story_07:1": {
+      "schemaVersion": "1.2.0",
+      "cartridgeId": "story_07_spread_02",
+      "title": "霊廟の灯りと遅れた手紙",
+      "meta": {
+        "storyId": "story_07",
+        "spreadIndex": 1,
+        "defaultSpreadT": 0.86,
+        "emotions": {
+          "ロミオ": {
+            "wrath": 0.5,
+            "fear": 0.45,
+            "respect": 0.95,
+            "loyalty": 1.0,
+            "ambition": 0.1
+          },
+          "ジュリエット": {
+            "wrath": 0.4,
+            "fear": 0.3,
+            "respect": 0.95,
+            "loyalty": 1.0,
+            "ambition": 0.2
+          }
+        }
+      },
+      "book": {
+        "pageWidth": 2.4,
+        "pageDepth": 3.2,
+        "pageThickness": 0.032,
+        "maxClosedAngleDeg": 88,
+        "leftPage": {
+          "range": [
+            0,
+            1
+          ],
+          "easing": "blendedSmooth",
+          "frontColor": "#ebe4dc",
+          "backColor": "#2b2429"
+        },
+        "rightPage": {
+          "range": [
+            0,
+            1
+          ],
+          "easing": "blendedSmooth",
+          "frontColor": "#e2dad1",
+          "backColor": "#2b2429"
+        }
+      },
+      "environment": {
+        "backgroundColor": "#141013",
+        "fog": {
+          "color": "#141013",
+          "near": 11,
+          "far": 25
+        }
+      },
+      "camera": {
+        "basePosition": [
+          -0.22,
+          3.25,
+          6.08
+        ],
+        "baseTarget": [
+          0.0,
+          0.84,
+          0.0
+        ],
+        "fov": 36,
+        "focusPresets": {
+          "overview": {
+            "position": [
+              -0.22,
+              3.25,
+              6.08
+            ],
+            "target": [
+              0.0,
+              0.84,
+              0.0
+            ],
+            "fov": 36
+          },
+          "backdrop": {
+            "position": [
+              -1.25,
+              2.3,
+              2.9
+            ],
+            "target": [
+              0.0,
+              0.82,
+              -0.58
+            ],
+            "fov": 32
+          },
+          "centerpiece": {
+            "position": [
+              1.36,
+              2.1,
+              3.3
+            ],
+            "target": [
+              0.0,
+              0.84,
+              0.54
+            ],
+            "fov": 31
+          },
+          "pull_tab": {
+            "position": [
+              2.25,
+              1.85,
+              3.35
+            ],
+            "target": [
+              1.35,
+              0.15,
+              1.05
+            ],
+            "fov": 32
+          },
+          "flap": {
+            "position": [
+              -1.85,
+              2.05,
+              3.1
+            ],
+            "target": [
+              -1.05,
+              0.25,
+              0.45
+            ],
+            "fov": 32
+          }
+        }
+      },
+      "gimmicks": [
+        {
+          "id": "crypt_candle_vfold_01",
+          "type": "v_fold",
+          "anchor": [
+            0.0,
+            0.034,
+            -0.58
+          ],
+          "range": [
+            0.13,
+            0.83
+          ],
+          "easing": "smoothstep",
+          "params": {
+            "wingWidth": 1.4,
+            "wingHeight": 1.44,
+            "foldAngleDeg": 36,
+            "closedPitchDeg": -88.2,
+            "leftColor": "#524c54",
+            "rightColor": "#635c66",
+            "backColor": "#38333a"
+          },
+          "tiers": [
+            {
+              "id": "crypt_candle_vfold_01_tier",
+              "offset": [
+                0.0,
+                0.0,
+                -0.34
+              ],
+              "range": [
+                0.25,
+                0.92
+              ],
+              "easing": "smoothstep",
+              "params": {
+                "width": 2.16,
+                "height": 1.78,
+                "closedPitchDeg": -86.4,
+                "frontColor": "#c9a875",
+                "backColor": "#967c53"
+              }
+            }
+          ],
+          "interactive": {
+            "focusPreset": "backdrop",
+            "tapPitchDeltaDeg": 5
+          }
+        },
+        {
+          "id": "crypt_bier_link_02",
+          "type": "parallelogram_link",
+          "anchor": [
+            0.0,
+            0.036,
+            0.54
+          ],
+          "range": [
+            0.23,
+            0.9
+          ],
+          "easing": "easeOutCubic",
+          "params": {
+            "armLength": 0.72,
+            "armSpacingZ": 0.34,
+            "closedPitchDeg": 86,
+            "openPitchDeg": 15,
+            "keepPropLevel": true,
+            "armAColor": "#7d777c",
+            "armBColor": "#918b90"
+          },
+          "prop": {
+            "parts": [
+              {
+                "size": [
+                  1.16,
+                  0.03,
+                  0.54
+                ],
+                "pivotOffset": [
+                  0,
+                  0.015,
+                  0
+                ],
+                "frontColor": "#9e989e",
+                "backColor": "#787378"
+              },
+              {
+                "size": [
+                  0.9,
+                  0.36,
+                  0.42
+                ],
+                "pivotOffset": [
+                  0,
+                  0.21,
+                  0
+                ],
+                "frontColor": "#c9c3c9",
+                "backColor": "#9e989e"
+              }
+            ]
+          },
+          "interactive": {
+            "focusPreset": "centerpiece",
+            "tapPitchDeltaDeg": 9
+          }
+        },
+        {
+          "id": "delayed_letter_tab_03",
+          "type": "pull_tab",
+          "anchor": [
+            1.15,
+            0.034,
+            1.05
+          ],
+          "range": [
+            0.43,
+            1.0
+          ],
+          "easing": "easeOutCubic",
+          "params": {
+            "tabWidth": 0.48,
+            "tabHeight": 0.022,
+            "tabDepth": 0.72,
+            "closedOffset": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "openOffset": [
+              0.28,
+              0.0,
+              0.0
+            ],
+            "frontColor": "#e8dcc4",
+            "backColor": "#b8ab93"
+          },
+          "interactive": {
+            "focusPreset": "pull_tab",
+            "extraSlide": [
+              0.08,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        {
+          "id": "crypt_door_flap_04",
+          "type": "flap",
+          "anchor": [
+            -1.05,
+            0.034,
+            0.45
+          ],
+          "range": [
+            0.52,
+            1.0
+          ],
+          "easing": "smoothstep",
+          "params": {
+            "width": 0.72,
+            "height": 0.022,
+            "depth": 0.56,
+            "hingeEdge": "top",
+            "closedAngleDeg": 0,
+            "openAngleDeg": -115,
+            "frontColor": "#4f4a52",
+            "backColor": "#f5dfb3"
+          },
+          "interactive": {
+            "focusPreset": "flap",
+            "extraAngleDeg": -22
+          }
+        }
+      ]
+    },
+    "story_08:0": {
+      "schemaVersion": "1.2.0",
+      "cartridgeId": "story_08_spread_01",
+      "title": "長江の霧と東南の風",
+      "meta": {
+        "storyId": "story_08",
+        "spreadIndex": 0,
+        "defaultSpreadT": 0.84,
+        "emotions": {
+          "諸葛亮": {
+            "wrath": 0.05,
+            "fear": 0.1,
+            "respect": 0.8,
+            "loyalty": 0.9,
+            "ambition": 0.7
+          },
+          "周瑜": {
+            "wrath": 0.55,
+            "fear": 0.2,
+            "respect": 0.6,
+            "loyalty": 0.9,
+            "ambition": 0.85
+          }
+        }
+      },
+      "book": {
+        "pageWidth": 2.4,
+        "pageDepth": 3.2,
+        "pageThickness": 0.032,
+        "maxClosedAngleDeg": 88,
+        "leftPage": {
+          "range": [
+            0,
+            1
+          ],
+          "easing": "blendedSmooth",
+          "frontColor": "#e8ecef",
+          "backColor": "#1e2e38"
+        },
+        "rightPage": {
+          "range": [
+            0,
+            1
+          ],
+          "easing": "blendedSmooth",
+          "frontColor": "#dfe5e8",
+          "backColor": "#1e2e38"
+        }
+      },
+      "environment": {
+        "backgroundColor": "#0e171c",
+        "fog": {
+          "color": "#0e171c",
+          "near": 11,
+          "far": 25
+        }
+      },
+      "camera": {
+        "basePosition": [
+          0.22,
+          3.25,
+          6.1
+        ],
+        "baseTarget": [
+          0.0,
+          0.84,
+          0.0
+        ],
+        "fov": 36,
+        "focusPresets": {
+          "overview": {
+            "position": [
+              0.22,
+              3.25,
+              6.1
+            ],
+            "target": [
+              0.0,
+              0.84,
+              0.0
+            ],
+            "fov": 36
+          },
+          "backdrop": {
+            "position": [
+              -1.25,
+              2.3,
+              2.9
+            ],
+            "target": [
+              0.0,
+              0.82,
+              -0.58
+            ],
+            "fov": 32
+          },
+          "centerpiece": {
+            "position": [
+              1.36,
+              2.1,
+              3.3
+            ],
+            "target": [
+              0.0,
+              0.84,
+              0.54
+            ],
+            "fov": 31
+          },
+          "pull_tab": {
+            "position": [
+              2.25,
+              1.85,
+              3.35
+            ],
+            "target": [
+              1.35,
+              0.15,
+              1.05
+            ],
+            "fov": 32
+          },
+          "flap": {
+            "position": [
+              -1.85,
+              2.05,
+              3.1
+            ],
+            "target": [
+              -1.05,
+              0.25,
+              0.45
+            ],
+            "fov": 32
+          }
+        }
+      },
+      "gimmicks": [
+        {
+          "id": "yangtze_mist_vfold_01",
+          "type": "v_fold",
+          "anchor": [
+            0.0,
+            0.034,
+            -0.58
+          ],
+          "range": [
+            0.13,
+            0.83
+          ],
+          "easing": "smoothstep",
+          "params": {
+            "wingWidth": 1.4,
+            "wingHeight": 1.44,
+            "foldAngleDeg": 36,
+            "closedPitchDeg": -88.2,
+            "leftColor": "#5c7a8a",
+            "rightColor": "#7191a1",
+            "backColor": "#3f5663"
+          },
+          "tiers": [
+            {
+              "id": "yangtze_mist_vfold_01_tier",
+              "offset": [
+                0.0,
+                0.0,
+                -0.34
+              ],
+              "range": [
+                0.25,
+                0.92
+              ],
+              "easing": "smoothstep",
+              "params": {
+                "width": 2.16,
+                "height": 1.78,
+                "closedPitchDeg": -86.4,
+                "frontColor": "#8da3ad",
+                "backColor": "#687c85"
+              }
+            }
+          ],
+          "interactive": {
+            "focusPreset": "backdrop",
+            "tapPitchDeltaDeg": 5
+          }
+        },
+        {
+          "id": "altar_wind_link_02",
+          "type": "parallelogram_link",
+          "anchor": [
+            0.0,
+            0.036,
+            0.54
+          ],
+          "range": [
+            0.23,
+            0.9
+          ],
+          "easing": "easeOutCubic",
+          "params": {
+            "armLength": 0.72,
+            "armSpacingZ": 0.34,
+            "closedPitchDeg": 86,
+            "openPitchDeg": 15,
+            "keepPropLevel": true,
+            "armAColor": "#736958",
+            "armBColor": "#877c69"
+          },
+          "prop": {
+            "parts": [
+              {
+                "size": [
+                  1.1,
+                  0.026,
+                  0.52
+                ],
+                "pivotOffset": [
+                  0,
+                  0.013,
+                  0
+                ],
+                "frontColor": "#8c8270",
+                "backColor": "#696052"
+              },
+              {
+                "size": [
+                  0.7,
+                  0.46,
+                  0.36
+                ],
+                "pivotOffset": [
+                  0,
+                  0.256,
+                  0
+                ],
+                "frontColor": "#d9d2c5",
+                "backColor": "#b0a99c"
+              },
+              {
+                "size": [
+                  0.56,
+                  0.26,
+                  0.14
+                ],
+                "pivotOffset": [
+                  0,
+                  0.616,
+                  0
+                ],
+                "frontColor": "#4b6b82",
+                "backColor": "#344d5e"
+              }
+            ]
+          },
+          "interactive": {
+            "focusPreset": "centerpiece",
+            "tapPitchDeltaDeg": 9
+          }
+        },
+        {
+          "id": "arrow_boat_tab_03",
+          "type": "pull_tab",
+          "anchor": [
+            1.15,
+            0.034,
+            1.05
+          ],
+          "range": [
+            0.43,
+            1.0
+          ],
+          "easing": "easeOutCubic",
+          "params": {
+            "tabWidth": 0.48,
+            "tabHeight": 0.022,
+            "tabDepth": 0.72,
+            "closedOffset": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "openOffset": [
+              0.5,
+              0.0,
+              0.0
+            ],
+            "frontColor": "#b89f6e",
+            "backColor": "#8f784d"
+          },
+          "interactive": {
+            "focusPreset": "pull_tab",
+            "extraSlide": [
+              0.22,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        {
+          "id": "strategy_map_flap_04",
+          "type": "flap",
+          "anchor": [
+            -1.05,
+            0.034,
+            0.45
+          ],
+          "range": [
+            0.52,
+            1.0
+          ],
+          "easing": "smoothstep",
+          "params": {
+            "width": 0.72,
+            "height": 0.022,
+            "depth": 0.56,
+            "hingeEdge": "left",
+            "closedAngleDeg": 0,
+            "openAngleDeg": -115,
+            "frontColor": "#c9b896",
+            "backColor": "#7ca6b8"
+          },
+          "interactive": {
+            "focusPreset": "flap",
+            "extraAngleDeg": -22
+          }
+        }
+      ]
+    },
+    "story_08:1": {
+      "schemaVersion": "1.2.0",
+      "cartridgeId": "story_08_spread_02",
+      "title": "連環の船団と紅蓮の赤壁",
+      "meta": {
+        "storyId": "story_08",
+        "spreadIndex": 1,
+        "defaultSpreadT": 0.86,
+        "emotions": {
+          "諸葛亮": {
+            "wrath": 0.05,
+            "fear": 0.05,
+            "respect": 0.9,
+            "loyalty": 0.95,
+            "ambition": 0.75
+          },
+          "周瑜": {
+            "wrath": 0.7,
+            "fear": 0.15,
+            "respect": 0.85,
+            "loyalty": 0.95,
+            "ambition": 0.9
+          }
+        }
+      },
+      "book": {
+        "pageWidth": 2.4,
+        "pageDepth": 3.2,
+        "pageThickness": 0.032,
+        "maxClosedAngleDeg": 88,
+        "leftPage": {
+          "range": [
+            0,
+            1
+          ],
+          "easing": "blendedSmooth",
+          "frontColor": "#f0dfd1",
+          "backColor": "#3d1b16"
+        },
+        "rightPage": {
+          "range": [
+            0,
+            1
+          ],
+          "easing": "blendedSmooth",
+          "frontColor": "#e8d3c3",
+          "backColor": "#3d1b16"
+        }
+      },
+      "environment": {
+        "backgroundColor": "#1c0d0b",
+        "fog": {
+          "color": "#1c0d0b",
+          "near": 11,
+          "far": 25
+        }
+      },
+      "camera": {
+        "basePosition": [
+          -0.22,
+          3.25,
+          6.08
+        ],
+        "baseTarget": [
+          0.0,
+          0.84,
+          0.0
+        ],
+        "fov": 36,
+        "focusPresets": {
+          "overview": {
+            "position": [
+              -0.22,
+              3.25,
+              6.08
+            ],
+            "target": [
+              0.0,
+              0.84,
+              0.0
+            ],
+            "fov": 36
+          },
+          "backdrop": {
+            "position": [
+              -1.25,
+              2.3,
+              2.9
+            ],
+            "target": [
+              0.0,
+              0.82,
+              -0.58
+            ],
+            "fov": 32
+          },
+          "centerpiece": {
+            "position": [
+              1.36,
+              2.1,
+              3.3
+            ],
+            "target": [
+              0.0,
+              0.84,
+              0.54
+            ],
+            "fov": 31
+          },
+          "pull_tab": {
+            "position": [
+              2.25,
+              1.85,
+              3.35
+            ],
+            "target": [
+              1.35,
+              0.15,
+              1.05
+            ],
+            "fov": 32
+          },
+          "flap": {
+            "position": [
+              -1.85,
+              2.05,
+              3.1
+            ],
+            "target": [
+              -1.05,
+              0.25,
+              0.45
+            ],
+            "fov": 32
+          }
+        }
+      },
+      "gimmicks": [
+        {
+          "id": "red_cliff_vfold_01",
+          "type": "v_fold",
+          "anchor": [
+            0.0,
+            0.034,
+            -0.58
+          ],
+          "range": [
+            0.13,
+            0.83
+          ],
+          "easing": "smoothstep",
+          "params": {
+            "wingWidth": 1.4,
+            "wingHeight": 1.44,
+            "foldAngleDeg": 36,
+            "closedPitchDeg": -88.2,
+            "leftColor": "#a83e2b",
+            "rightColor": "#c95632",
+            "backColor": "#75281a"
+          },
+          "tiers": [
+            {
+              "id": "red_cliff_vfold_01_tier",
+              "offset": [
+                0.0,
+                0.0,
+                -0.34
+              ],
+              "range": [
+                0.25,
+                0.92
+              ],
+              "easing": "smoothstep",
+              "params": {
+                "width": 2.16,
+                "height": 1.78,
+                "closedPitchDeg": -86.4,
+                "frontColor": "#e8943a",
+                "backColor": "#b56c22"
+              }
+            }
+          ],
+          "interactive": {
+            "focusPreset": "backdrop",
+            "tapPitchDeltaDeg": 5
+          }
+        },
+        {
+          "id": "chained_fleet_link_02",
+          "type": "parallelogram_link",
+          "anchor": [
+            0.0,
+            0.036,
+            0.54
+          ],
+          "range": [
+            0.23,
+            0.9
+          ],
+          "easing": "easeOutCubic",
+          "params": {
+            "armLength": 0.72,
+            "armSpacingZ": 0.34,
+            "closedPitchDeg": 86,
+            "openPitchDeg": 15,
+            "keepPropLevel": true,
+            "armAColor": "#634132",
+            "armBColor": "#78503e"
+          },
+          "prop": {
+            "parts": [
+              {
+                "size": [
+                  1.24,
+                  0.03,
+                  0.52
+                ],
+                "pivotOffset": [
+                  0,
+                  0.015,
+                  0
+                ],
+                "frontColor": "#593b2e",
+                "backColor": "#3d281f"
+              },
+              {
+                "size": [
+                  0.96,
+                  0.42,
+                  0.34
+                ],
+                "pivotOffset": [
+                  0,
+                  0.24,
+                  0
+                ],
+                "frontColor": "#8c4a32",
+                "backColor": "#633220"
+              },
+              {
+                "size": [
+                  0.76,
+                  0.28,
+                  0.22
+                ],
+                "pivotOffset": [
+                  0,
+                  0.59,
+                  0
+                ],
+                "frontColor": "#e67e33",
+                "backColor": "#b55c1d"
+              }
+            ]
+          },
+          "interactive": {
+            "focusPreset": "centerpiece",
+            "tapPitchDeltaDeg": 9
+          }
+        },
+        {
+          "id": "fire_ship_tab_03",
+          "type": "pull_tab",
+          "anchor": [
+            1.15,
+            0.034,
+            1.05
+          ],
+          "range": [
+            0.43,
+            1.0
+          ],
+          "easing": "easeOutCubic",
+          "params": {
+            "tabWidth": 0.48,
+            "tabHeight": 0.022,
+            "tabDepth": 0.72,
+            "closedOffset": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "openOffset": [
+              0.5,
+              0.0,
+              0.0
+            ],
+            "frontColor": "#e65c2e",
+            "backColor": "#ad3d18"
+          },
+          "interactive": {
+            "focusPreset": "pull_tab",
+            "extraSlide": [
+              0.22,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        {
+          "id": "smoke_screen_flap_04",
+          "type": "flap",
+          "anchor": [
+            -1.05,
+            0.034,
+            0.45
+          ],
+          "range": [
+            0.52,
+            1.0
+          ],
+          "easing": "smoothstep",
+          "params": {
+            "width": 0.72,
+            "height": 0.022,
+            "depth": 0.56,
+            "hingeEdge": "top",
+            "closedAngleDeg": 0,
+            "openAngleDeg": -115,
+            "frontColor": "#4f4745",
+            "backColor": "#f5b85b"
+          },
+          "interactive": {
+            "focusPreset": "flap",
+            "extraAngleDeg": -22
+          }
+        }
+      ]
+    },
+    "story_09:0": {
+      "schemaVersion": "1.2.0",
+      "cartridgeId": "story_09_spread_01",
+      "title": "乱世の掲榜と三人の出会い",
+      "meta": {
+        "storyId": "story_09",
+        "spreadIndex": 0,
+        "defaultSpreadT": 0.84,
+        "emotions": {
+          "劉備": {
+            "wrath": 0.2,
+            "fear": 0.25,
+            "respect": 0.85,
+            "loyalty": 0.85,
+            "ambition": 0.6
+          },
+          "関羽・張飛": {
+            "wrath": 0.45,
+            "fear": 0.05,
+            "respect": 0.8,
+            "loyalty": 0.8,
+            "ambition": 0.55
+          }
+        }
+      },
+      "book": {
+        "pageWidth": 2.4,
+        "pageDepth": 3.2,
+        "pageThickness": 0.032,
+        "maxClosedAngleDeg": 88,
+        "leftPage": {
+          "range": [
+            0,
+            1
+          ],
+          "easing": "blendedSmooth",
+          "frontColor": "#efe7d8",
+          "backColor": "#36322b"
+        },
+        "rightPage": {
+          "range": [
+            0,
+            1
+          ],
+          "easing": "blendedSmooth",
+          "frontColor": "#e6dccb",
+          "backColor": "#36322b"
+        }
+      },
+      "environment": {
+        "backgroundColor": "#171512",
+        "fog": {
+          "color": "#171512",
+          "near": 11,
+          "far": 25
+        }
+      },
+      "camera": {
+        "basePosition": [
+          0.22,
+          3.25,
+          6.1
+        ],
+        "baseTarget": [
+          0.0,
+          0.84,
+          0.0
+        ],
+        "fov": 36,
+        "focusPresets": {
+          "overview": {
+            "position": [
+              0.22,
+              3.25,
+              6.1
+            ],
+            "target": [
+              0.0,
+              0.84,
+              0.0
+            ],
+            "fov": 36
+          },
+          "backdrop": {
+            "position": [
+              -1.25,
+              2.3,
+              2.9
+            ],
+            "target": [
+              0.0,
+              0.82,
+              -0.58
+            ],
+            "fov": 32
+          },
+          "centerpiece": {
+            "position": [
+              1.36,
+              2.1,
+              3.3
+            ],
+            "target": [
+              0.0,
+              0.84,
+              0.54
+            ],
+            "fov": 31
+          },
+          "pull_tab": {
+            "position": [
+              2.25,
+              1.85,
+              3.35
+            ],
+            "target": [
+              1.35,
+              0.15,
+              1.05
+            ],
+            "fov": 32
+          },
+          "flap": {
+            "position": [
+              -1.85,
+              2.05,
+              3.1
+            ],
+            "target": [
+              -1.05,
+              0.25,
+              0.45
+            ],
+            "fov": 32
+          }
+        }
+      },
+      "gimmicks": [
+        {
+          "id": "zhuo_town_vfold_01",
+          "type": "v_fold",
+          "anchor": [
+            0.0,
+            0.034,
+            -0.58
+          ],
+          "range": [
+            0.13,
+            0.83
+          ],
+          "easing": "smoothstep",
+          "params": {
+            "wingWidth": 1.4,
+            "wingHeight": 1.44,
+            "foldAngleDeg": 36,
+            "closedPitchDeg": -88.2,
+            "leftColor": "#9e907a",
+            "rightColor": "#b0a28b",
+            "backColor": "#736857"
+          },
+          "tiers": [
+            {
+              "id": "zhuo_town_vfold_01_tier",
+              "offset": [
+                0.0,
+                0.0,
+                -0.34
+              ],
+              "range": [
+                0.25,
+                0.92
+              ],
+              "easing": "smoothstep",
+              "params": {
+                "width": 2.16,
+                "height": 1.78,
+                "closedPitchDeg": -86.4,
+                "frontColor": "#c9b396",
+                "backColor": "#9c8970"
+              }
+            }
+          ],
+          "interactive": {
+            "focusPreset": "backdrop",
+            "tapPitchDeltaDeg": 5
+          }
+        },
+        {
+          "id": "notice_board_link_02",
+          "type": "parallelogram_link",
+          "anchor": [
+            0.0,
+            0.036,
+            0.54
+          ],
+          "range": [
+            0.23,
+            0.9
+          ],
+          "easing": "easeOutCubic",
+          "params": {
+            "armLength": 0.72,
+            "armSpacingZ": 0.34,
+            "closedPitchDeg": 86,
+            "openPitchDeg": 15,
+            "keepPropLevel": true,
+            "armAColor": "#856242",
+            "armBColor": "#99724f"
+          },
+          "prop": {
+            "parts": [
+              {
+                "size": [
+                  1.06,
+                  0.024,
+                  0.5
+                ],
+                "pivotOffset": [
+                  0,
+                  0.012,
+                  0
+                ],
+                "frontColor": "#b8a78c",
+                "backColor": "#91826b"
+              },
+              {
+                "size": [
+                  0.74,
+                  0.52,
+                  0.18
+                ],
+                "pivotOffset": [
+                  0,
+                  0.284,
+                  0
+                ],
+                "frontColor": "#f2e8cf",
+                "backColor": "#c9be9f"
+              },
+              {
+                "size": [
+                  0.84,
+                  0.14,
+                  0.24
+                ],
+                "pivotOffset": [
+                  0,
+                  0.614,
+                  0
+                ],
+                "frontColor": "#755436",
+                "backColor": "#543b24"
+              }
+            ]
+          },
+          "interactive": {
+            "focusPreset": "centerpiece",
+            "tapPitchDeltaDeg": 9
+          }
+        },
+        {
+          "id": "brothers_meet_tab_03",
+          "type": "pull_tab",
+          "anchor": [
+            1.15,
+            0.034,
+            1.05
+          ],
+          "range": [
+            0.43,
+            1.0
+          ],
+          "easing": "easeOutCubic",
+          "params": {
+            "tabWidth": 0.48,
+            "tabHeight": 0.022,
+            "tabDepth": 0.72,
+            "closedOffset": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "openOffset": [
+              0.5,
+              0.0,
+              0.0
+            ],
+            "frontColor": "#5e8c68",
+            "backColor": "#42664a"
+          },
+          "interactive": {
+            "focusPreset": "pull_tab",
+            "extraSlide": [
+              0.22,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        {
+          "id": "realm_map_flap_04",
+          "type": "flap",
+          "anchor": [
+            -1.05,
+            0.034,
+            0.45
+          ],
+          "range": [
+            0.52,
+            1.0
+          ],
+          "easing": "smoothstep",
+          "params": {
+            "width": 0.72,
+            "height": 0.022,
+            "depth": 0.56,
+            "hingeEdge": "left",
+            "closedAngleDeg": 0,
+            "openAngleDeg": -115,
+            "frontColor": "#b89c72",
+            "backColor": "#f5dfb8"
+          },
+          "interactive": {
+            "focusPreset": "flap",
+            "extraAngleDeg": -22
+          }
+        }
+      ]
+    },
+    "story_09:1": {
+      "schemaVersion": "1.2.0",
+      "cartridgeId": "story_09_spread_02",
+      "title": "満開の桃園と義兄弟の盃",
+      "meta": {
+        "storyId": "story_09",
+        "spreadIndex": 1,
+        "defaultSpreadT": 0.86,
+        "emotions": {
+          "劉備": {
+            "wrath": 0.25,
+            "fear": 0.1,
+            "respect": 0.95,
+            "loyalty": 1.0,
+            "ambition": 0.75
+          },
+          "関羽・張飛": {
+            "wrath": 0.3,
+            "fear": 0.05,
+            "respect": 1.0,
+            "loyalty": 1.0,
+            "ambition": 0.65
+          }
+        }
+      },
+      "book": {
+        "pageWidth": 2.4,
+        "pageDepth": 3.2,
+        "pageThickness": 0.032,
+        "maxClosedAngleDeg": 88,
+        "leftPage": {
+          "range": [
+            0,
+            1
+          ],
+          "easing": "blendedSmooth",
+          "frontColor": "#f7ecee",
+          "backColor": "#42272f"
+        },
+        "rightPage": {
+          "range": [
+            0,
+            1
+          ],
+          "easing": "blendedSmooth",
+          "frontColor": "#f2e2e6",
+          "backColor": "#42272f"
+        }
+      },
+      "environment": {
+        "backgroundColor": "#1c1115",
+        "fog": {
+          "color": "#1c1115",
+          "near": 11,
+          "far": 25
+        }
+      },
+      "camera": {
+        "basePosition": [
+          -0.22,
+          3.25,
+          6.08
+        ],
+        "baseTarget": [
+          0.0,
+          0.84,
+          0.0
+        ],
+        "fov": 36,
+        "focusPresets": {
+          "overview": {
+            "position": [
+              -0.22,
+              3.25,
+              6.08
+            ],
+            "target": [
+              0.0,
+              0.84,
+              0.0
+            ],
+            "fov": 36
+          },
+          "backdrop": {
+            "position": [
+              -1.25,
+              2.3,
+              2.9
+            ],
+            "target": [
+              0.0,
+              0.82,
+              -0.58
+            ],
+            "fov": 32
+          },
+          "centerpiece": {
+            "position": [
+              1.36,
+              2.1,
+              3.3
+            ],
+            "target": [
+              0.0,
+              0.84,
+              0.54
+            ],
+            "fov": 31
+          },
+          "pull_tab": {
+            "position": [
+              2.25,
+              1.85,
+              3.35
+            ],
+            "target": [
+              1.35,
+              0.15,
+              1.05
+            ],
+            "fov": 32
+          },
+          "flap": {
+            "position": [
+              -1.85,
+              2.05,
+              3.1
+            ],
+            "target": [
+              -1.05,
+              0.25,
+              0.45
+            ],
+            "fov": 32
+          }
+        }
+      },
+      "gimmicks": [
+        {
+          "id": "peach_garden_vfold_01",
+          "type": "v_fold",
+          "anchor": [
+            0.0,
+            0.034,
+            -0.58
+          ],
+          "range": [
+            0.13,
+            0.83
+          ],
+          "easing": "smoothstep",
+          "params": {
+            "wingWidth": 1.4,
+            "wingHeight": 1.44,
+            "foldAngleDeg": 36,
+            "closedPitchDeg": -88.2,
+            "leftColor": "#f0b4c0",
+            "rightColor": "#f5c9d2",
+            "backColor": "#c98b98"
+          },
+          "tiers": [
+            {
+              "id": "peach_garden_vfold_01_tier",
+              "offset": [
+                0.0,
+                0.0,
+                -0.34
+              ],
+              "range": [
+                0.25,
+                0.92
+              ],
+              "easing": "smoothstep",
+              "params": {
+                "width": 2.16,
+                "height": 1.78,
+                "closedPitchDeg": -86.4,
+                "frontColor": "#e894a6",
+                "backColor": "#bd6f80"
+              }
+            }
+          ],
+          "interactive": {
+            "focusPreset": "backdrop",
+            "tapPitchDeltaDeg": 5
+          }
+        },
+        {
+          "id": "oath_altar_link_02",
+          "type": "parallelogram_link",
+          "anchor": [
+            0.0,
+            0.036,
+            0.54
+          ],
+          "range": [
+            0.23,
+            0.9
+          ],
+          "easing": "easeOutCubic",
+          "params": {
+            "armLength": 0.72,
+            "armSpacingZ": 0.34,
+            "closedPitchDeg": 86,
+            "openPitchDeg": 15,
+            "keepPropLevel": true,
+            "armAColor": "#a84438",
+            "armBColor": "#bf5447"
+          },
+          "prop": {
+            "parts": [
+              {
+                "size": [
+                  1.14,
+                  0.03,
+                  0.52
+                ],
+                "pivotOffset": [
+                  0,
+                  0.015,
+                  0
+                ],
+                "frontColor": "#d9b88c",
+                "backColor": "#b0926b"
+              },
+              {
+                "size": [
+                  0.82,
+                  0.42,
+                  0.36
+                ],
+                "pivotOffset": [
+                  0,
+                  0.24,
+                  0
+                ],
+                "frontColor": "#b83c2e",
+                "backColor": "#8c291e"
+              },
+              {
+                "size": [
+                  0.18,
+                  0.14,
+                  0.18
+                ],
+                "pivotOffset": [
+                  -0.24,
+                  0.52,
+                  0
+                ],
+                "frontColor": "#f2cf6b",
+                "backColor": "#c9a644"
+              },
+              {
+                "size": [
+                  0.18,
+                  0.14,
+                  0.18
+                ],
+                "pivotOffset": [
+                  0.0,
+                  0.52,
+                  0
+                ],
+                "frontColor": "#f2cf6b",
+                "backColor": "#c9a644"
+              },
+              {
+                "size": [
+                  0.18,
+                  0.14,
+                  0.18
+                ],
+                "pivotOffset": [
+                  0.24,
+                  0.52,
+                  0
+                ],
+                "frontColor": "#f2cf6b",
+                "backColor": "#c9a644"
+              }
+            ]
+          },
+          "interactive": {
+            "focusPreset": "centerpiece",
+            "tapPitchDeltaDeg": 9
+          }
+        },
+        {
+          "id": "petal_breeze_tab_03",
+          "type": "pull_tab",
+          "anchor": [
+            1.15,
+            0.034,
+            1.05
+          ],
+          "range": [
+            0.43,
+            1.0
+          ],
+          "easing": "easeOutCubic",
+          "params": {
+            "tabWidth": 0.48,
+            "tabHeight": 0.022,
+            "tabDepth": 0.72,
+            "closedOffset": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "openOffset": [
+              0.5,
+              0.0,
+              0.0
+            ],
+            "frontColor": "#f5b8c6",
+            "backColor": "#cf8e9d"
+          },
+          "interactive": {
+            "focusPreset": "pull_tab",
+            "extraSlide": [
+              0.22,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        {
+          "id": "oath_scroll_flap_04",
+          "type": "flap",
+          "anchor": [
+            -1.05,
+            0.034,
+            0.45
+          ],
+          "range": [
+            0.52,
+            1.0
+          ],
+          "easing": "smoothstep",
+          "params": {
+            "width": 0.72,
+            "height": 0.022,
+            "depth": 0.56,
+            "hingeEdge": "top",
+            "closedAngleDeg": 0,
+            "openAngleDeg": -115,
+            "frontColor": "#e6c373",
+            "backColor": "#fff5db"
+          },
+          "interactive": {
+            "focusPreset": "flap",
+            "extraAngleDeg": -22
+          }
+        }
+      ]
+    },
+    "story_10:0": {
+      "schemaVersion": "1.2.0",
+      "cartridgeId": "story_10_spread_01",
+      "title": "雪の城と硝子ドームの薔薇",
+      "meta": {
+        "storyId": "story_10",
+        "spreadIndex": 0,
+        "defaultSpreadT": 0.84,
+        "emotions": {
+          "ベル": {
+            "wrath": 0.3,
+            "fear": 0.75,
+            "respect": 0.4,
+            "loyalty": 0.7,
+            "ambition": 0.35
+          },
+          "野獣": {
+            "wrath": 0.8,
+            "fear": 0.7,
+            "respect": 0.5,
+            "loyalty": 0.55,
+            "ambition": 0.15
+          }
+        }
+      },
+      "book": {
+        "pageWidth": 2.4,
+        "pageDepth": 3.2,
+        "pageThickness": 0.032,
+        "maxClosedAngleDeg": 88,
+        "leftPage": {
+          "range": [
+            0,
+            1
+          ],
+          "easing": "blendedSmooth",
+          "frontColor": "#ebf0f7",
+          "backColor": "#222b42"
+        },
+        "rightPage": {
+          "range": [
+            0,
+            1
+          ],
+          "easing": "blendedSmooth",
+          "frontColor": "#e2e9f2",
+          "backColor": "#222b42"
+        }
+      },
+      "environment": {
+        "backgroundColor": "#0f1421",
+        "fog": {
+          "color": "#0f1421",
+          "near": 11,
+          "far": 25
+        }
+      },
+      "camera": {
+        "basePosition": [
+          0.22,
+          3.25,
+          6.1
+        ],
+        "baseTarget": [
+          0.0,
+          0.84,
+          0.0
+        ],
+        "fov": 36,
+        "focusPresets": {
+          "overview": {
+            "position": [
+              0.22,
+              3.25,
+              6.1
+            ],
+            "target": [
+              0.0,
+              0.84,
+              0.0
+            ],
+            "fov": 36
+          },
+          "backdrop": {
+            "position": [
+              -1.25,
+              2.3,
+              2.9
+            ],
+            "target": [
+              0.0,
+              0.82,
+              -0.58
+            ],
+            "fov": 32
+          },
+          "centerpiece": {
+            "position": [
+              1.36,
+              2.1,
+              3.3
+            ],
+            "target": [
+              0.0,
+              0.84,
+              0.54
+            ],
+            "fov": 31
+          },
+          "pull_tab": {
+            "position": [
+              2.25,
+              1.85,
+              3.35
+            ],
+            "target": [
+              1.35,
+              0.15,
+              1.05
+            ],
+            "fov": 32
+          },
+          "flap": {
+            "position": [
+              -1.85,
+              2.05,
+              3.1
+            ],
+            "target": [
+              -1.05,
+              0.25,
+              0.45
+            ],
+            "fov": 32
+          }
+        }
+      },
+      "gimmicks": [
+        {
+          "id": "snow_castle_vfold_01",
+          "type": "v_fold",
+          "anchor": [
+            0.0,
+            0.034,
+            -0.58
+          ],
+          "range": [
+            0.13,
+            0.83
+          ],
+          "easing": "smoothstep",
+          "params": {
+            "wingWidth": 1.4,
+            "wingHeight": 1.44,
+            "foldAngleDeg": 36,
+            "closedPitchDeg": -88.2,
+            "leftColor": "#6e82a6",
+            "rightColor": "#8296ba",
+            "backColor": "#4c5c7a"
+          },
+          "tiers": [
+            {
+              "id": "snow_castle_vfold_01_tier",
+              "offset": [
+                0.0,
+                0.0,
+                -0.34
+              ],
+              "range": [
+                0.25,
+                0.92
+              ],
+              "easing": "smoothstep",
+              "params": {
+                "width": 2.16,
+                "height": 1.78,
+                "closedPitchDeg": -86.4,
+                "frontColor": "#3c4b69",
+                "backColor": "#28334a"
+              }
+            }
+          ],
+          "interactive": {
+            "focusPreset": "backdrop",
+            "tapPitchDeltaDeg": 5
+          }
+        },
+        {
+          "id": "rose_dome_link_02",
+          "type": "parallelogram_link",
+          "anchor": [
+            0.0,
+            0.036,
+            0.54
+          ],
+          "range": [
+            0.23,
+            0.9
+          ],
+          "easing": "easeOutCubic",
+          "params": {
+            "armLength": 0.72,
+            "armSpacingZ": 0.34,
+            "closedPitchDeg": 86,
+            "openPitchDeg": 15,
+            "keepPropLevel": true,
+            "armAColor": "#a89159",
+            "armBColor": "#bfaa6e"
+          },
+          "prop": {
+            "parts": [
+              {
+                "size": [
+                  1.04,
+                  0.026,
+                  0.5
+                ],
+                "pivotOffset": [
+                  0,
+                  0.013,
+                  0
+                ],
+                "frontColor": "#c9bfb0",
+                "backColor": "#9e9587"
+              },
+              {
+                "size": [
+                  0.48,
+                  0.58,
+                  0.44
+                ],
+                "pivotOffset": [
+                  0,
+                  0.316,
+                  0
+                ],
+                "frontColor": "#d6e8f5",
+                "backColor": "#a2bfd4"
+              },
+              {
+                "size": [
+                  0.22,
+                  0.26,
+                  0.22
+                ],
+                "pivotOffset": [
+                  0,
+                  0.28,
+                  0.02
+                ],
+                "frontColor": "#c92a42",
+                "backColor": "#8f192b"
+              }
+            ]
+          },
+          "interactive": {
+            "focusPreset": "centerpiece",
+            "tapPitchDeltaDeg": 9
+          }
+        },
+        {
+          "id": "library_walk_tab_03",
+          "type": "pull_tab",
+          "anchor": [
+            1.15,
+            0.034,
+            1.05
+          ],
+          "range": [
+            0.43,
+            1.0
+          ],
+          "easing": "easeOutCubic",
+          "params": {
+            "tabWidth": 0.48,
+            "tabHeight": 0.022,
+            "tabDepth": 0.72,
+            "closedOffset": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "openOffset": [
+              0.5,
+              0.0,
+              0.0
+            ],
+            "frontColor": "#e6c66e",
+            "backColor": "#bd9e48"
+          },
+          "interactive": {
+            "focusPreset": "pull_tab",
+            "extraSlide": [
+              0.22,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        {
+          "id": "west_wing_flap_04",
+          "type": "flap",
+          "anchor": [
+            -1.05,
+            0.034,
+            0.45
+          ],
+          "range": [
+            0.52,
+            1.0
+          ],
+          "easing": "smoothstep",
+          "params": {
+            "width": 0.72,
+            "height": 0.022,
+            "depth": 0.56,
+            "hingeEdge": "left",
+            "closedAngleDeg": 0,
+            "openAngleDeg": -115,
+            "frontColor": "#3c354a",
+            "backColor": "#e8c47a"
+          },
+          "interactive": {
+            "focusPreset": "flap",
+            "extraAngleDeg": -22
+          }
+        }
+      ]
+    },
+    "story_10:1": {
+      "schemaVersion": "1.2.0",
+      "cartridgeId": "story_10_spread_02",
+      "title": "最後の花弁と光の変身",
+      "meta": {
+        "storyId": "story_10",
+        "spreadIndex": 1,
+        "defaultSpreadT": 0.86,
+        "emotions": {
+          "ベル": {
+            "wrath": 0.05,
+            "fear": 0.1,
+            "respect": 0.95,
+            "loyalty": 1.0,
+            "ambition": 0.35
+          },
+          "野獣": {
+            "wrath": 0.1,
+            "fear": 0.25,
+            "respect": 0.95,
+            "loyalty": 1.0,
+            "ambition": 0.25
+          }
+        }
+      },
+      "book": {
+        "pageWidth": 2.4,
+        "pageDepth": 3.2,
+        "pageThickness": 0.032,
+        "maxClosedAngleDeg": 88,
+        "leftPage": {
+          "range": [
+            0,
+            1
+          ],
+          "easing": "blendedSmooth",
+          "frontColor": "#f7f0e1",
+          "backColor": "#332c22"
+        },
+        "rightPage": {
+          "range": [
+            0,
+            1
+          ],
+          "easing": "blendedSmooth",
+          "frontColor": "#f2e8d5",
+          "backColor": "#332c22"
+        }
+      },
+      "environment": {
+        "backgroundColor": "#17140f",
+        "fog": {
+          "color": "#17140f",
+          "near": 11,
+          "far": 25
+        }
+      },
+      "camera": {
+        "basePosition": [
+          -0.22,
+          3.25,
+          6.08
+        ],
+        "baseTarget": [
+          0.0,
+          0.84,
+          0.0
+        ],
+        "fov": 36,
+        "focusPresets": {
+          "overview": {
+            "position": [
+              -0.22,
+              3.25,
+              6.08
+            ],
+            "target": [
+              0.0,
+              0.84,
+              0.0
+            ],
+            "fov": 36
+          },
+          "backdrop": {
+            "position": [
+              -1.25,
+              2.3,
+              2.9
+            ],
+            "target": [
+              0.0,
+              0.82,
+              -0.58
+            ],
+            "fov": 32
+          },
+          "centerpiece": {
+            "position": [
+              1.36,
+              2.1,
+              3.3
+            ],
+            "target": [
+              0.0,
+              0.84,
+              0.54
+            ],
+            "fov": 31
+          },
+          "pull_tab": {
+            "position": [
+              2.25,
+              1.85,
+              3.35
+            ],
+            "target": [
+              1.35,
+              0.15,
+              1.05
+            ],
+            "fov": 32
+          },
+          "flap": {
+            "position": [
+              -1.85,
+              2.05,
+              3.1
+            ],
+            "target": [
+              -1.05,
+              0.25,
+              0.45
+            ],
+            "fov": 32
+          }
+        }
+      },
+      "gimmicks": [
+        {
+          "id": "dawn_balcony_vfold_01",
+          "type": "v_fold",
+          "anchor": [
+            0.0,
+            0.034,
+            -0.58
+          ],
+          "range": [
+            0.13,
+            0.83
+          ],
+          "easing": "smoothstep",
+          "params": {
+            "wingWidth": 1.4,
+            "wingHeight": 1.44,
+            "foldAngleDeg": 36,
+            "closedPitchDeg": -88.2,
+            "leftColor": "#d9b97e",
+            "rightColor": "#edd098",
+            "backColor": "#a88d59"
+          },
+          "tiers": [
+            {
+              "id": "dawn_balcony_vfold_01_tier",
+              "offset": [
+                0.0,
+                0.0,
+                -0.34
+              ],
+              "range": [
+                0.25,
+                0.92
+              ],
+              "easing": "smoothstep",
+              "params": {
+                "width": 2.16,
+                "height": 1.78,
+                "closedPitchDeg": -86.4,
+                "frontColor": "#f7e3b5",
+                "backColor": "#cfb988"
+              }
+            }
+          ],
+          "interactive": {
+            "focusPreset": "backdrop",
+            "tapPitchDeltaDeg": 5
+          }
+        },
+        {
+          "id": "transformation_link_02",
+          "type": "parallelogram_link",
+          "anchor": [
+            0.0,
+            0.036,
+            0.54
+          ],
+          "range": [
+            0.23,
+            0.9
+          ],
+          "easing": "easeOutCubic",
+          "params": {
+            "armLength": 0.72,
+            "armSpacingZ": 0.34,
+            "closedPitchDeg": 86,
+            "openPitchDeg": 15,
+            "keepPropLevel": true,
+            "armAColor": "#c9a85d",
+            "armBColor": "#dec078"
+          },
+          "prop": {
+            "parts": [
+              {
+                "size": [
+                  1.14,
+                  0.03,
+                  0.52
+                ],
+                "pivotOffset": [
+                  0,
+                  0.015,
+                  0
+                ],
+                "frontColor": "#e8dcc4",
+                "backColor": "#bfb39b"
+              },
+              {
+                "size": [
+                  0.46,
+                  0.54,
+                  0.3
+                ],
+                "pivotOffset": [
+                  -0.18,
+                  0.3,
+                  0
+                ],
+                "frontColor": "#f2cf66",
+                "backColor": "#c9a640"
+              },
+              {
+                "size": [
+                  0.48,
+                  0.58,
+                  0.32
+                ],
+                "pivotOffset": [
+                  0.18,
+                  0.32,
+                  0
+                ],
+                "frontColor": "#506ba1",
+                "backColor": "#364a73"
+              }
+            ]
+          },
+          "interactive": {
+            "focusPreset": "centerpiece",
+            "tapPitchDeltaDeg": 9
+          }
+        },
+        {
+          "id": "last_petal_tab_03",
+          "type": "pull_tab",
+          "anchor": [
+            1.15,
+            0.034,
+            1.05
+          ],
+          "range": [
+            0.43,
+            1.0
+          ],
+          "easing": "easeOutCubic",
+          "params": {
+            "tabWidth": 0.48,
+            "tabHeight": 0.022,
+            "tabDepth": 0.72,
+            "closedOffset": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "openOffset": [
+              0.5,
+              0.0,
+              0.0
+            ],
+            "frontColor": "#d93b52",
+            "backColor": "#a32437"
+          },
+          "interactive": {
+            "focusPreset": "pull_tab",
+            "extraSlide": [
+              0.22,
+              0.0,
+              0.0
+            ]
+          }
+        },
+        {
+          "id": "light_veil_flap_04",
+          "type": "flap",
+          "anchor": [
+            -1.05,
+            0.034,
+            0.45
+          ],
+          "range": [
+            0.52,
+            1.0
+          ],
+          "easing": "smoothstep",
+          "params": {
+            "width": 0.72,
+            "height": 0.022,
+            "depth": 0.56,
+            "hingeEdge": "top",
+            "closedAngleDeg": 0,
+            "openAngleDeg": -115,
+            "frontColor": "#f2d68d",
+            "backColor": "#fff8e6"
+          },
+          "interactive": {
+            "focusPreset": "flap",
+            "extraAngleDeg": -22
+          }
+        }
+      ]
+    }
+  }
+}

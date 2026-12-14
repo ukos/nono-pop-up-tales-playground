@@ -50,6 +50,13 @@ Source: two chat definitions (story_01 三匹の子豚； story_02 桃太郎 / s
 - Logo: the ZIP's splash SVG (`assets/raise-upon-a-time-logo.svg`) is shown on the title screen. It is a prototype-grade SVG wordmark, not the adopted logo artwork from the logo prompt — recorded as provisional.
 - The ZIP's own index.html (single-file prototype) was NOT adopted; integration is into this repo's modular engine, per the standing routing (Gemini deliverables are integrated on nono's side; its stated behaviour was re-verified here via tests/verify-library.mjs + verify-three.mjs over all 6 spreads).
 
+## v0.4 — prototype v2 library: 10 stories × 2 spreads = 20 (delivered 2026-12-15 via user)
+Intake vs v1 prototype: stories 01–03 spreads are byte-equivalent in content (diff showed additions only); 7 stories added （山月記/白雪姫/赤ずきん/ロミオとジュリエット/赤壁の戦い/桃園の誓い/美女と野獣）, 14 new spreads, no new gimmick types, hinges only top/left, all focusPresets resolve, all ranges valid.
+- **meta.emotions** (new, stories 04–10 only): per-character 5 axes (wrath/fear/respect/loyalty/ambition), all values verified in [0,1] with exactly those keys. The delivering prototype itself carries it as data only (no engine behaviour), and the design doc defines no behaviour for it in this app — so the engine preserves it in the cartridge files and does not act on it. Flagged as an open point below. Note the v2 README says the whole JSON has emotions, but stories 01–03 have none — recorded discrepancy, data as delivered wins.
+- v2 ZIP dropped the logo SVG; the v1 SVG already integrated is kept.
+- Captions for the 14 new spreads were added implementation-side (same text.caption mechanism).
+- Open point: what should meta.emotions DO (display? narration tone? nothing)? Awaiting design/user decision — not invented here.
+
 ## Verification
 - `node tests/verify.mjs` — schema/gimmick-type coverage, apply(t) determinism (0.5 → 0.9 → 0.5 identical), page flattening monotonicity, range clamping, easing endpoints, tap isolation (only the tapped gimmick changes), every gimmick's focusPreset exists in the cartridge, StoryNavigator stale-load discard. All passed 2026-12-14.
 - `node tests/verify-three.mjs` — headless Three.js check: all 4 gimmick builders build from the real cartridge, move between t=0 and t=1, change under tap state, and are deterministic in the scene graph. Passed 2026-12-14.

@@ -6,8 +6,8 @@ import * as THREE from 'three';
 import { buildGimmick } from '../src/gimmicks.js';
 
 const cache = new Map();
-const mats = { mat(c) { if (!cache.has(c)) cache.set(c, new THREE.MeshStandardMaterial({ color: c })); return cache.get(c); } };
-const carts = ['story_01_spread_01','story_01_spread_02','story_02_spread_01','story_02_spread_02','story_03_spread_01','story_03_spread_02'].map(id => JSON.parse(readFileSync(new URL(`../cartridges/${id}.json`, import.meta.url))));
+const mats = { mat(c) { if (!cache.has(c)) cache.set(c, new THREE.MeshStandardMaterial({ color: c })); return cache.get(c); }, edge: new THREE.MeshStandardMaterial({ color: 0xe8dcc2 }) };
+const carts = ['story_01_spread_01','story_01_spread_02','story_02_spread_01','story_02_spread_02','story_03_spread_01','story_03_spread_02','story_04_spread_01','story_04_spread_02','story_05_spread_01','story_05_spread_02','story_06_spread_01','story_06_spread_02','story_07_spread_01','story_07_spread_02','story_08_spread_01','story_08_spread_02','story_09_spread_01','story_09_spread_02','story_10_spread_01','story_10_spread_02'].map(id => JSON.parse(readFileSync(new URL(`../cartridges/${id}.json`, import.meta.url))));
 for (const cart of carts) for (const spec of cart.gimmicks) {
   const c = buildGimmick(THREE, spec, mats);
   assert.ok(c.group && c.hitMeshes.length > 0, spec.id);
@@ -19,4 +19,4 @@ for (const cart of carts) for (const spec of cart.gimmicks) {
   // determinism in the scene graph too
   assert.equal(snap(0.37), snap(0.37));
 }
-console.log('verify-three.mjs: all 24 gimmicks (6 spreads) build, move, tap and are deterministic');
+console.log('verify-three.mjs: all 80 gimmicks (20 spreads) build, move, tap and are deterministic');
