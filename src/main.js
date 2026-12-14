@@ -8,6 +8,7 @@ import { CartridgeManager, StoryNavigator } from './manager.js';
 import { makePaperTextures, paperMaterialFactory } from './paper.js';
 import { GimmickInteractionController } from './interaction.js';
 import { IntroSequenceController } from './intro.js';
+import { ScenePlayer } from './scene.js';
 
 const CATALOGUE = [
   { id: 'story_01', title: '1: 三匹の子豚', spreads: ['cartridges/story_01_spread_01.json', 'cartridges/story_01_spread_02.json'] },
@@ -20,6 +21,9 @@ const CATALOGUE = [
   { id: 'story_08', title: '8: 赤壁の戦い', spreads: ['cartridges/story_08_spread_01.json', 'cartridges/story_08_spread_02.json'] },
   { id: 'story_09', title: '9: 桃園の誓い', spreads: ['cartridges/story_09_spread_01.json', 'cartridges/story_09_spread_02.json'] },
   { id: 'story_10', title: '10: 美女と野獣', spreads: ['cartridges/story_10_spread_01.json', 'cartridges/story_10_spread_02.json'] },
+];
+const SCENES = [
+  { id: 'scene_01_hillside_cottage', title: '丘の家', url: 'scenes/scene_01.json' },
 ];
 const SAVE_KEY = 'pop_up_tales_save_v1';
 const $ = s => document.querySelector(s);
@@ -52,6 +56,7 @@ manager.markShared(textures.roughnessMap); manager.markShared(textures.bumpMap);
 const mats = paperMaterialFactory(THREE, textures);
 manager.markShared(mats.edge);
 let controllers = [], pagePivots = null, currentCartridge = null, spreadT = 0, autoplay = false;
+let scenePlayer = null, currentSceneId = null;
 const interactionState = { tappedIds: new Set() };
 const interactionProxy = () => Object.fromEntries([...interactionState.tappedIds].map(id => [id, true]));
 
@@ -89,6 +94,7 @@ function setSpreadT(t, instant = false) {
   spreadT = Math.min(1, Math.max(0, t));
   $('#scrub').value = String(Math.round(spreadT * 1000));
   $('#tValue').textContent = spreadT.toFixed(2);
+  if (scenePlayer) { scenePlayer.apply(spreadT); if (instant) sound.resetSpreadTracker(spreadT); return; }
   if (!currentCartridge) return;
   const k = applyKinematics(currentCartridge, spreadT, interactionProxy());
   pagePivots.left.rotation.z = -k.pages.left; pagePivots.right.rotation.z = k.pages.right;
@@ -113,11 +119,28 @@ const intro = new IntroSequenceController({ durationSec: 1.65, onApplyT: t => se
 
 const nav = new StoryNavigator(CATALOGUE, async url => { const r = await fetch(url); if (!r.ok) throw new Error(url); return r.json(); });
 async function openSpread(storyId, idx, { withIntro = false } = {}) {
+  if (scenePlayer) { scenePlayer.dispose(); scenePlayer = null; currentSceneId = null; $('#sceneStage').hidden = true; canvas.style.display = ''; }
   const res = await nav.load(storyId, idx); if (!res) return;
   buildSpread(res.data); saveProgress(); updateCounters();
   if (withIntro) intro.startOpening(res.data.meta.defaultSpreadT ?? 0.82); else { intro.phase = 'done'; setSpreadT(res.data.meta.defaultSpreadT ?? 0.82, true); }
 }
+async function openScene(sceneId, { withIntro = false } = {}) {
+  const meta = SCENES.find(x => x.id === sceneId); if (!meta) return;
+  const res = await fetch(meta.url); if (!res.ok) return; const def = await res.json();
+  if (scenePlayer) { scenePlayer.dispose(); scenePlayer = null; }
+  canvas.style.display = 'none'; const stage = $('#sceneStage'); stage.hidden = false; stage.innerHTML = '';
+  scenePlayer = new ScenePlayer(stage, def, new URL(meta.url, location.href), { onToggle: () => sound.onGimmickTap('flap', true) });
+  currentSceneId = sceneId; currentCartridge = null;
+  $('#caption').textContent = def.text?.caption || '';
+  $('#spreadTitle').textContent = def.title || meta.title;
+  $('#pageCounter').textContent = 'シーン';
+  $('#btnPrev').disabled = true; $('#btnNext').disabled = true;
+  document.querySelectorAll('.story-btn').forEach(b => b.classList.remove('is-active'));
+  saveProgress(); updateCounters();
+  if (withIntro) intro.startOpening(1); else { intro.phase = 'done'; setSpreadT(1, true); }
+}
 function updateNavUi() {
+  if (currentSceneId) return;
   if (!nav.current) return;
   const story = CATALOGUE.find(s => s.id === nav.current.storyId);
   $('#pageCounter').textContent = `${nav.current.spreadIndex + 1} / ${story.spreads.length}`;
@@ -126,7 +149,7 @@ function updateNavUi() {
   document.querySelectorAll('.story-btn').forEach(b => b.classList.toggle('is-active', b.dataset.story === nav.current.storyId));
 }
 function updateCounters() { $('#statDisposed').textContent = `Disposed ${manager.disposedCount}`; $('#statCache').textContent = `Cache ${nav.cache.size}`; }
-function saveProgress() { try { localStorage.setItem(SAVE_KEY, JSON.stringify({ storyId: nav.current.storyId, spreadIndex: nav.current.spreadIndex, t: spreadT })); } catch {} refreshContinue(); }
+function saveProgress() { try { const data = currentSceneId ? { kind: 'scene', sceneId: currentSceneId, t: spreadT } : { storyId: nav.current.storyId, spreadIndex: nav.current.spreadIndex, t: spreadT }; localStorage.setItem(SAVE_KEY, JSON.stringify(data)); } catch {} refreshContinue(); }
 function readSave() { try { return JSON.parse(localStorage.getItem(SAVE_KEY)); } catch { return null; } }
 function refreshContinue() { $('#btnContinue').style.display = readSave() ? '' : 'none'; }
 
@@ -144,7 +167,7 @@ $('#btnTitle').addEventListener('click', () => {
 });
 $('#btnToc').addEventListener('click', () => showScreen('toc'));
 $('#btnTocBack').addEventListener('click', () => showScreen(currentCartridge ? 'book' : 'title'));
-$('#btnContinue').addEventListener('click', async () => { const s = readSave(); showScreen('book'); await openSpread(s?.storyId || 'story_01', s?.spreadIndex || 0); if (s && typeof s.t === 'number') { intro.phase = 'done'; setSpreadT(s.t, true); } });
+$('#btnContinue').addEventListener('click', async () => { const s = readSave(); showScreen('book'); if (s?.kind === 'scene') { await openScene(s.sceneId); if (typeof s.t === 'number') { intro.phase = 'done'; setSpreadT(s.t, true); } return; } await openSpread(s?.storyId || 'story_01', s?.spreadIndex || 0); if (s && typeof s.t === 'number') { intro.phase = 'done'; setSpreadT(s.t, true); } });
 let confirmStep = 0;
 $('#btnStart').addEventListener('click', async e => {
   if (readSave()) {
@@ -165,6 +188,11 @@ function buildToc() {
     b.addEventListener('click', async () => { showScreen('book'); await openSpread(story.id, i); });
     el.appendChild(b);
   });
+  for (const sc of SCENES) {
+    const b = document.createElement('button'); b.className = 'menu-btn'; b.textContent = `シーン: ${sc.title}（レイヤー方式）`;
+    b.addEventListener('click', async () => { showScreen('book'); await openScene(sc.id, { withIntro: true }); });
+    el.appendChild(b);
+  }
   // story select buttons in the topbar
   const bar = $('#storyBtns'); bar.innerHTML = '';
   for (const story of CATALOGUE) { const b = document.createElement('button'); b.className = 'story-btn'; b.dataset.story = story.id; b.textContent = story.title; b.addEventListener('click', () => openSpread(story.id, 0)); bar.appendChild(b); }
