@@ -87,3 +87,8 @@ Two formats coexist; the preparation differs completely.
 
 ## Logo adopted (corrected 2026-12-15)
 The adopted logo artwork (raise-upon-a-time-logo.jpg, 1024x1024) and its icon set (512/192/180/32) had in fact been delivered earlier and were stored in the app-concepts files folder; the app kept using the provisional prototype wordmark SVG because that delivery was missed on this side. Corrected: title screen now shows the delivered logo, manifest icons and favicon/apple-touch-icon point at the delivered icon set, and the portal card image was switched to the same artwork. The provisional SVG is no longer referenced by the app.
+
+## Asset ledger (delivered materials and adoption state)
+- raise-upon-a-time-logo.jpg + icons 512/192/180/32 — delivered earlier via the planning side (stored in app-concepts files folder); ADOPTED 2026-12-15 (title screen, manifest, favicon, portal card). Was missed on the dev side until the user pointed it out — see AGENTS.md lesson of 2026-12-15.
+- assets/raise-upon-a-time-logo.svg — provisional prototype wordmark from the v1 ZIP; no longer referenced.
+- scenes/assets/*.jpg (4 images) — delivered 2026-12-15 with scene_01; in use by popup_book.json scenes 01–02.
