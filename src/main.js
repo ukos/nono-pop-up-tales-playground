@@ -61,10 +61,16 @@ let backdropCard = null;
 // Delivered backdrop art (instruction doc 2026-12-15): one framed picture card per
 // spread, standing behind the book. Stories 1-5 delivered 2026-12-15 (30 of 60).
 const ART = {};
-// Piece art (v0.12): illustration pasted onto a gimmick's show face, keyed by
-// cartridge id then gimmick id. Filled as piece art is delivered (see the piece
-// art instruction doc). Loading is per-build; textures are manager-tracked.
-const PIECE_ART = {};
+// Piece art (v0.12): illustration pasted onto a gimmick's show face. Files follow
+// the naming convention art/pieces/<cartridgeId>_vfold.jpg (first v_fold),
+// <cartridgeId>_prop.jpg (first parallelogram_link) and <cartridgeId>_tab.jpg
+// (pull_tab). PIECE_ART lists the cartridges whose art has been delivered and
+// intake-checked; assignment to gimmick types is automatic.
+const PIECE_ART = {
+  vfold: new Set(["story_01_spread_01", "story_01_spread_02", "story_01_spread_03", "story_01_spread_04", "story_01_spread_05", "story_01_spread_06", "story_02_spread_01", "story_02_spread_02", "story_02_spread_03", "story_02_spread_04", "story_03_spread_02", "story_03_spread_03", "story_03_spread_04", "story_04_spread_01", "story_04_spread_02", "story_04_spread_03", "story_04_spread_04", "story_05_spread_01", "story_05_spread_02", "story_05_spread_04", "story_06_spread_01", "story_06_spread_02", "story_06_spread_03", "story_06_spread_04", "story_07_spread_01", "story_07_spread_02", "story_07_spread_03", "story_07_spread_04", "story_08_spread_01", "story_08_spread_02", "story_08_spread_03", "story_08_spread_04", "story_09_spread_01", "story_09_spread_02", "story_09_spread_03", "story_09_spread_04", "story_10_spread_01", "story_10_spread_02", "story_10_spread_03", "story_10_spread_04"]),
+  prop: new Set(["story_01_spread_01", "story_01_spread_02", "story_01_spread_03", "story_01_spread_04", "story_01_spread_05", "story_01_spread_06"]),
+  tab: new Set([]),
+};
 for (const sid of ['story_01', 'story_02', 'story_03', 'story_04', 'story_05']) for (let n = 1; n <= 6; n++) ART[`${sid}_spread_0${n}`] = `art/${sid}_spread_0${n}.jpg`;
 const interactionState = { tappedIds: new Set() };
 const interactionProxy = () => Object.fromEntries([...interactionState.tappedIds].map(id => [id, true]));
@@ -131,9 +137,17 @@ function buildSpread(cart) {
     g.position.set(0, 0.3, -1.78); g.rotation.x = -0.05;
     root.add(g); backdropCard = g; manager.track(tex);
   }
+  const pieceKind = { v_fold: 'vfold', parallelogram_link: 'prop', pull_tab: 'tab' };
+  const pieceUsed = new Set();
   controllers = (cart.gimmicks || []).map(spec0 => {
-    let spec = spec0; const artFile = PIECE_ART[cart.cartridgeId]?.[spec0.id];
-    if (artFile) { const tex = new THREE.TextureLoader().load(artFile); tex.colorSpace = THREE.SRGBColorSpace; manager.track(tex); spec = { ...spec0, artTex: tex }; }
+    let spec = spec0;
+    const kind = pieceKind[spec0.type];
+    if (kind && PIECE_ART[kind].has(cart.cartridgeId) && !pieceUsed.has(kind)) {
+      pieceUsed.add(kind);
+      const tex = new THREE.TextureLoader().load(`art/pieces/${cart.cartridgeId}_${kind}.jpg`);
+      tex.colorSpace = THREE.SRGBColorSpace; manager.track(tex);
+      spec = { ...spec0, artTex: tex };
+    }
     const c = buildGimmick(THREE, spec, mats); root.add(c.group); c.group.traverse(o => { o.userData.gimmickId = spec.id; }); return c;
   });
   // resource bookkeeping (design §5): geometries are owned; cached paper materials + edge + maps are shared
