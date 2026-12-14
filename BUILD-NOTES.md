@@ -95,3 +95,6 @@ The adopted logo artwork (raise-upon-a-time-logo.jpg, 1024x1024) and its icon se
 
 ## Bug fix 2026-12-15 — book invisible on device (user report + screenshot)
 Root cause: resize() ran only once at startup, while the book screen (and its canvas) was still display:none, so the renderer was sized 0x0 and camera.aspect became NaN; opening the book never re-ran resize, leaving the canvas black even though UI, caption and cartridge loading all worked (Cache counter advanced). This had been latent since v0.1 — the device visual check was still pending, so it surfaced only now. Fix: resize() ignores zero sizes, and showScreen('book') re-runs resize on the next frame. Verified by a live browser re-test after push.
+
+## v0.7.0 — visible version marker (user request 2026-12-15)
+The app showed no version anywhere, so the user could not tell whether an update had arrived (compounded by Pages/browser caching). A small "v0.7.0" badge is now fixed at the bottom-right of the title screen. Rule going forward: every published change bumps this visible version.
