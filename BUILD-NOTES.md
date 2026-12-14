@@ -57,6 +57,9 @@ Intake vs v1 prototype: stories 01–03 spreads are byte-equivalent in content (
 - Captions for the 14 new spreads were added implementation-side (same text.caption mechanism).
 - Open point: what should meta.emotions DO (display? narration tone? nothing)? Awaiting design/user decision — not invented here.
 
+## v0.6 — unified book format (popup_book.json) adopted (delivered 2026-12-15)
+The delivering side unified the scene format into one book JSON (bookId cardstock_popup_book, stage perspective 1200) with rect/transform-string layer specs, per-scene lines (initial/closedDoor/openDoor) and events (onDoorOpen/onDoorClose: moveLayer + lineKey). ScenePlayer was rewritten to this schema: poses interpolate between closedTransform/openTransform and rect/openRect under t; door toggles apply events and swap the caption line; scenes paginate with the app's prev/next buttons (counter シーン n / N). Includes scene_02_overlook_path, a preview spread reusing scene_01 assets with a hue-shifted backdrop (as delivered). The v0.5 single-scene JSON was superseded and removed locally (the orphaned copy on the playground is unreferenced).
+
 ## v0.5 — layer-scene format integrated (user decision 2026-12-15)
 scene_01_hillside_cottage （丘の家） integrated as a second scene format beside the Three.js cartridges. This supersedes the standing "coloured-paper 3D only, no illustrations" premise for scenes the user explicitly delivers in this format — recorded as a user decision, not an implementation drift.
 - `scenes/scene_01.json` (asset paths rewritten to scenes/assets/*.jpg) + `src/scene.js` ScenePlayer: DOM/CSS-3D layers built generically from the JSON (parentId nesting, zIndex, anchor/position/scale, colorGrade + groundShadow as CSS filters, magenta chroma keying on canvas with the delivered thresholds).

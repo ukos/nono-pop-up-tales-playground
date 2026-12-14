@@ -1,0 +1,171 @@
+{
+  "bookId": "cardstock_popup_book",
+  "style": "thick_cardstock",
+  "stage": {
+    "aspectRatio": "16:9",
+    "perspectivePx": 1200,
+    "chromaKey": "#FF00FF",
+    "foldCreaseX": 0.5
+  },
+  "scenes": [
+    {
+      "sceneId": "scene_01_hillside_cottage",
+      "title": "丘の上の厚紙の家",
+      "lines": {
+        "initial": "丘の向こうに小さな厚紙の家が見えてきた。扉をタップしてみよう。",
+        "closedDoor": "扉は閉まっている。もう一度タップすると開くようだ。",
+        "openDoor": "木の扉が開いた！旅人が家の中へと踏み出す。"
+      },
+      "layers": [
+        {
+          "id": "bg_hills",
+          "type": "backdrop",
+          "asset": "assets/bg_hills.jpg",
+          "zIndex": 0,
+          "transparent": false,
+          "cover": true,
+          "rect": {
+            "left": "0%",
+            "top": "0%",
+            "width": "100%",
+            "height": "100%"
+          }
+        },
+        {
+          "id": "prop_cottage",
+          "type": "popup_structure",
+          "asset": "assets/prop_cottage.jpg",
+          "zIndex": 10,
+          "transparent": true,
+          "rect": {
+            "left": "62%",
+            "top": "72%",
+            "width": "56%"
+          },
+          "origin": "50% 86%",
+          "closedTransform": "translate(-50%, -86%) rotateX(-88deg)",
+          "openTransform": "translate(-50%, -86%) rotateX(0deg)",
+          "delayMs": 180,
+          "durationMs": 620,
+          "filter": "brightness(0.94) saturate(0.88) drop-shadow(0 6px 14px rgba(0, 0, 0, 0.24))"
+        },
+        {
+          "id": "gimmick_door",
+          "type": "hinge_door_group",
+          "parentId": "prop_cottage",
+          "asset": "assets/gimmick_door.jpg",
+          "zIndex": 20,
+          "transparent": true,
+          "rect": {
+            "left": "37%",
+            "top": "69%",
+            "width": "24%"
+          },
+          "transform": "translate(-50%, -86%)",
+          "leafRect": {
+            "left": "14%",
+            "top": "12%",
+            "width": "72%",
+            "height": "82%"
+          },
+          "leafCanvasStyle": {
+            "left": "-19.44%",
+            "top": "-14.63%",
+            "width": "138.89%"
+          },
+          "openAngleDeg": -108,
+          "toggleFlag": "doorOpen"
+        },
+        {
+          "id": "actor_traveler",
+          "type": "standee",
+          "asset": "assets/actor_traveler.jpg",
+          "zIndex": 30,
+          "transparent": true,
+          "rect": {
+            "left": "14%",
+            "top": "84%",
+            "width": "42%"
+          },
+          "openRect": {
+            "left": "30%",
+            "top": "84%"
+          },
+          "origin": "50% 90%",
+          "closedTransform": "translate(-50%, -90%) rotateX(-82deg)",
+          "openTransform": "translate(-50%, -90%) rotateX(0deg)",
+          "delayMs": 320,
+          "durationMs": 600,
+          "filter": "drop-shadow(0 5px 10px rgba(0, 0, 0, 0.26))"
+        }
+      ],
+      "events": {
+        "onDoorOpen": {
+          "moveLayer": {
+            "id": "actor_traveler",
+            "left": "44%",
+            "top": "81%"
+          },
+          "lineKey": "openDoor"
+        },
+        "onDoorClose": {
+          "moveLayer": {
+            "id": "actor_traveler",
+            "left": "30%",
+            "top": "84%"
+          },
+          "lineKey": "closedDoor"
+        }
+      }
+    },
+    {
+      "sceneId": "scene_02_overlook_path",
+      "title": "峠道と次の見開き（差し替え用プレビュー）",
+      "lines": {
+        "initial": "2ページ目（テスト見開き）。JSONの scenes[1] を差し替えると本編シーンになります。",
+        "closedDoor": "この見開きには扉ギミックがありません。",
+        "openDoor": "この見開きには扉ギミックがありません。"
+      },
+      "layers": [
+        {
+          "id": "bg_hills_2",
+          "type": "backdrop",
+          "asset": "assets/bg_hills.jpg",
+          "zIndex": 0,
+          "transparent": false,
+          "cover": true,
+          "rect": {
+            "left": "0%",
+            "top": "0%",
+            "width": "100%",
+            "height": "100%"
+          },
+          "filter": "hue-rotate(-12deg) saturate(0.9)"
+        },
+        {
+          "id": "actor_traveler_2",
+          "type": "standee",
+          "asset": "assets/actor_traveler.jpg",
+          "zIndex": 30,
+          "transparent": true,
+          "rect": {
+            "left": "22%",
+            "top": "82%",
+            "width": "40%"
+          },
+          "openRect": {
+            "left": "54%",
+            "top": "79%"
+          },
+          "origin": "50% 90%",
+          "closedTransform": "translate(-50%, -90%) rotateX(-82deg)",
+          "openTransform": "translate(-50%, -90%) rotateX(0deg)",
+          "delayMs": 220,
+          "durationMs": 600,
+          "filter": "drop-shadow(0 5px 10px rgba(0, 0, 0, 0.26))"
+        }
+      ],
+      "events": {}
+    }
+  ]
+}

@@ -22,9 +22,9 @@ const CATALOGUE = [
   { id: 'story_09', title: '9: 桃園の誓い', spreads: ['cartridges/story_09_spread_01.json', 'cartridges/story_09_spread_02.json'] },
   { id: 'story_10', title: '10: 美女と野獣', spreads: ['cartridges/story_10_spread_01.json', 'cartridges/story_10_spread_02.json'] },
 ];
-const SCENES = [
-  { id: 'scene_01_hillside_cottage', title: '丘の家', url: 'scenes/scene_01.json' },
-];
+const BOOK_URL = 'scenes/popup_book.json';
+let bookCache = null;
+async function loadBook() { if (!bookCache) { const r = await fetch(BOOK_URL); if (!r.ok) return null; bookCache = await r.json(); } return bookCache; }
 const SAVE_KEY = 'pop_up_tales_save_v1';
 const $ = s => document.querySelector(s);
 
@@ -125,20 +125,21 @@ async function openSpread(storyId, idx, { withIntro = false } = {}) {
   if (withIntro) intro.startOpening(res.data.meta.defaultSpreadT ?? 0.82); else { intro.phase = 'done'; setSpreadT(res.data.meta.defaultSpreadT ?? 0.82, true); }
 }
 async function openScene(sceneId, { withIntro = false } = {}) {
-  const meta = SCENES.find(x => x.id === sceneId); if (!meta) return;
-  const res = await fetch(meta.url); if (!res.ok) return; const def = await res.json();
+  const book = await loadBook(); if (!book) return;
+  const idx = book.scenes.findIndex(x => x.sceneId === sceneId); if (idx < 0) return;
+  const def = book.scenes[idx];
   if (scenePlayer) { scenePlayer.dispose(); scenePlayer = null; }
   canvas.style.display = 'none'; const stage = $('#sceneStage'); stage.hidden = false; stage.innerHTML = '';
-  scenePlayer = new ScenePlayer(stage, def, new URL(meta.url, location.href), { onToggle: () => sound.onGimmickTap('flap', true) });
+  scenePlayer = new ScenePlayer(stage, book, def, new URL(BOOK_URL, location.href), { onToggle: () => sound.onGimmickTap('flap', true), onLine: line => { $('#caption').textContent = line; } });
   currentSceneId = sceneId; currentCartridge = null;
-  $('#caption').textContent = def.text?.caption || '';
-  $('#spreadTitle').textContent = def.title || meta.title;
-  $('#pageCounter').textContent = 'シーン';
-  $('#btnPrev').disabled = true; $('#btnNext').disabled = true;
+  $('#spreadTitle').textContent = def.title || sceneId;
+  $('#pageCounter').textContent = `シーン ${idx + 1} / ${book.scenes.length}`;
+  $('#btnPrev').disabled = idx <= 0; $('#btnNext').disabled = idx >= book.scenes.length - 1;
   document.querySelectorAll('.story-btn').forEach(b => b.classList.remove('is-active'));
   saveProgress(); updateCounters();
   if (withIntro) intro.startOpening(1); else { intro.phase = 'done'; setSpreadT(1, true); }
 }
+async function stepScene(dir) { const book = await loadBook(); if (!book || !currentSceneId) return; const idx = book.scenes.findIndex(x => x.sceneId === currentSceneId); const next = book.scenes[idx + dir]; if (next) openScene(next.sceneId, { withIntro: true }); }
 function updateNavUi() {
   if (currentSceneId) return;
   if (!nav.current) return;
@@ -156,8 +157,8 @@ function refreshContinue() { $('#btnContinue').style.display = readSave() ? '' :
 $('#scrub').addEventListener('input', e => { intro.cancelToInteractive(spreadT); autoplay = false; $('#btnPlay').textContent = 'Play'; setSpreadT(Number(e.target.value) / 1000); sound.onSpreadProgress(spreadT, 0.016); });
 $('#btnPlay').addEventListener('click', () => { intro.cancelToInteractive(spreadT); if (!autoplay && spreadT >= 0.999) setSpreadT(0, true); autoplay = !autoplay; $('#btnPlay').textContent = autoplay ? 'Pause' : 'Play'; });
 $('#btnOverview').addEventListener('click', () => rig.toggleFocusPreset('overview'));
-$('#btnPrev').addEventListener('click', () => { if (nav.current && nav.current.spreadIndex > 0) openSpread(nav.current.storyId, nav.current.spreadIndex - 1); });
-$('#btnNext').addEventListener('click', () => { const s = CATALOGUE.find(x => x.id === nav.current?.storyId); if (s && nav.current.spreadIndex < s.spreads.length - 1) openSpread(nav.current.storyId, nav.current.spreadIndex + 1); });
+$('#btnPrev').addEventListener('click', () => { if (currentSceneId) { stepScene(-1); return; } if (nav.current && nav.current.spreadIndex > 0) openSpread(nav.current.storyId, nav.current.spreadIndex - 1); });
+$('#btnNext').addEventListener('click', () => { if (currentSceneId) { stepScene(1); return; } const s = CATALOGUE.find(x => x.id === nav.current?.storyId); if (s && nav.current.spreadIndex < s.spreads.length - 1) openSpread(nav.current.storyId, nav.current.spreadIndex + 1); });
 $('#btnSound').addEventListener('click', e => { const muted = sound.muted !== true; sound.setMuted(muted); e.currentTarget.setAttribute('aria-pressed', String(muted)); e.currentTarget.textContent = muted ? '♪ off' : '♪ on'; });
 // Title return = openSplash() (design §10): clear taps, reset interaction, snap overview, apply(0), reset tracker, show splash
 $('#btnTitle').addEventListener('click', () => {
@@ -188,11 +189,11 @@ function buildToc() {
     b.addEventListener('click', async () => { showScreen('book'); await openSpread(story.id, i); });
     el.appendChild(b);
   });
-  for (const sc of SCENES) {
+  loadBook().then(book => { if (!book) return; for (const sc of book.scenes) {
     const b = document.createElement('button'); b.className = 'menu-btn'; b.textContent = `シーン: ${sc.title}（レイヤー方式）`;
-    b.addEventListener('click', async () => { showScreen('book'); await openScene(sc.id, { withIntro: true }); });
+    b.addEventListener('click', async () => { showScreen('book'); await openScene(sc.sceneId, { withIntro: true }); });
     el.appendChild(b);
-  }
+  } });
   // story select buttons in the topbar
   const bar = $('#storyBtns'); bar.innerHTML = '';
   for (const story of CATALOGUE) { const b = document.createElement('button'); b.className = 'story-btn'; b.dataset.story = story.id; b.textContent = story.title; b.addEventListener('click', () => openSpread(story.id, 0)); bar.appendChild(b); }
