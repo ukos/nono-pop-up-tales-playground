@@ -46,16 +46,17 @@
   .scene-door-leaf { overflow: hidden; transform-origin: left center; transition: transform 450ms cubic-bezier(0.25,0.8,0.25,1); pointer-events: auto; cursor: pointer; }
   .scene-leaf-canvas { position: absolute; }
   /* Minimal glass UI (design §11): overlay itself is click-through; only bars/controls receive events */
-  .book-ui { position: absolute; inset: 0; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; }
+  .book-ui { position: absolute; inset: 0; pointer-events: none; display: flex; flex-direction: column; justify-content: flex-start; }
+  .book-corner-row { align-self: flex-end; margin: 8px 12px 0; }
+  .book-corner { display: flex; gap: 8px; padding: 6px 8px; }
   .glass { background: rgba(13, 19, 33, 0.74); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); border: 1px solid rgba(230, 179, 112, 0.35); border-radius: 12px; pointer-events: auto; }
   .book-topbar { margin: calc(env(safe-area-inset-top) + 10px) 12px 0; padding: 8px 12px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
   .book-topbar .work-title { color: #e6b370; font-size: clamp(13px, 3vw, 16px); letter-spacing: .04em; }
   #spreadTitle { font-size: clamp(13px, 3vw, 16px); color: #f7e8c8; }
-  .book-topbar button, .book-dock button { height: 38px; padding: 0 12px; border: 1px solid rgba(230,179,112,.5); border-radius: 8px; background: rgba(22,32,58,.85); color: #f4ecde; font: inherit; font-size: 13px; text-align: center; cursor: pointer; white-space: nowrap; }
+  .book-topbar button, .book-dock button, .book-corner button { height: 38px; padding: 0 12px; border: 1px solid rgba(230,179,112,.5); border-radius: 8px; background: rgba(22,32,58,.85); color: #f4ecde; font: inherit; font-size: 13px; text-align: center; cursor: pointer; white-space: nowrap; }
   .book-topbar button:disabled { opacity: .35; cursor: default; }
   .story-btn.is-active { background: #e6b370; color: #131a2c; }
-  #pageCounter { font-variant-numeric: tabular-nums; font-size: 13px; color: #d9c3a3; }
-  .book-dock { margin: 0 12px calc(env(safe-area-inset-bottom) + 10px); padding: 8px 12px; display: flex; flex-direction: column; gap: 8px; }
+  .book-dock { margin: auto 12px calc(env(safe-area-inset-bottom) + 10px); padding: 8px 12px; display: flex; flex-direction: column; gap: 8px; }
   .book-dock .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   #scrub { flex: 1; min-width: 120px; accent-color: #e6b370; height: 38px; }
   #tValue { font-variant-numeric: tabular-nums; font-size: 13px; color: #e6b370; min-width: 2.6em; text-align: right; }
@@ -76,7 +77,7 @@
 </head>
 <body>
 <section id="screen-title" class="screen">
-  <div style="position:absolute;right:14px;bottom:34px;font-size:12px;color:#9db8e8;letter-spacing:.08em">v0.27.0</div>
+  <div style="position:absolute;right:14px;bottom:34px;font-size:12px;color:#9db8e8;letter-spacing:.08em">v0.28.0</div>
   <div class="pane-left"><div class="logo-lockup">
     <img src="assets/raise-upon-a-time-logo.jpg" alt="Raise Upon a Time ― A Book of Paper Worlds" style="width:min(420px,86vw);border-radius:14px;margin-bottom:10px">
     <h1>Raise Upon a Time</h1>
@@ -103,11 +104,13 @@
       <span class="work-title">Raise Upon a Time</span>
       <span id="spreadTitle"></span>
       <span id="storyBtns"></span>
-      <button id="btnPrev" aria-label="前の見開き">←</button>
-      <span id="pageCounter">1 / 1</span>
-      <button id="btnNext" aria-label="次の見開き">→</button>
-      <button id="btnTitle">Title</button>
-      <button id="btnSound" aria-pressed="false">♪ on</button>
+    </div>
+    <div class="book-corner-row">
+      <div class="book-corner glass">
+        <button id="btnOverview">Overview</button>
+        <button id="btnTitle">Title</button>
+        <button id="btnSound" aria-pressed="false">♪ on</button>
+      </div>
     </div>
     <div class="book-dock glass">
       <p id="caption"></p>
@@ -115,7 +118,7 @@
         <button id="btnPlay">Play</button>
         <input id="scrub" type="range" min="0" max="1000" value="0" aria-label="見開きの開き具合">
         <span id="tValue">0.00</span>
-        <button id="btnOverview">Overview</button>
+        <button id="btnTurn">めくる</button>
         <span class="stats"><span id="statDisposed">Disposed 0</span><span id="statCache">Cache 0</span></span>
       </div>
     </div>

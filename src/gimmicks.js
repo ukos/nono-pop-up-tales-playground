@@ -3,10 +3,13 @@
 import { gimmickTransform, deg } from './kinematics.js';
 
 function card(THREE, w, h, d, front, back, mats) {
-  // Box with front/back tones on the large faces; edges use a slightly darker tone via materials array.
+  // Box with the front/back prints on the large faces AND on the top/bottom
+  // faces (v0.28.0, 案A): the plain edge material on +/-Y read as a blank
+  // slab wherever a flat card lay face-up on the stage (the pull-tab's tab
+  // was the worst case). Only the thin +/-X sides keep the cut-edge tone.
   const geo = new THREE.BoxGeometry(w, h, d);
   const fm = mats.mat(front), bm = mats.mat(back), em = mats.edge || mats.mat(back);
-  const mesh = new THREE.Mesh(geo, [em, em, em, em, fm, bm]);
+  const mesh = new THREE.Mesh(geo, [em, em, fm, bm, fm, bm]);
   mesh.castShadow = true; mesh.receiveShadow = true;
   return mesh;
 }
@@ -61,7 +64,12 @@ export const GIMMICK_REGISTRY = {
       const holder = new THREE.Group();
       const wing = planeCard(THREE, p.wingWidth, p.wingHeight, color, p.backColor, mats);
       wing.position.set(sign * p.wingWidth / 2, p.wingHeight / 2, 0);
-      if (spec.artTex) { const aw = p.wingWidth * 0.96, ah = p.wingHeight * 0.94; const ap = artPlane(THREE, aw, ah, halfTex(THREE, spec.artTex, sign < 0 ? 'left' : 'right', aw / ah)); ap.position.z = 0.016; wing.add(ap); }
+      if (spec.artTex) { const aw = p.wingWidth * 0.96, ah = p.wingHeight * 0.94; const ap = artPlane(THREE, aw, ah, halfTex(THREE, spec.artTex, sign < 0 ? 'left' : 'right', aw / ah)); ap.position.z = 0.016; wing.add(ap);
+        // Back print (v0.28.0, 案A): the fold turns a wing's back toward the
+        // reader on the outer sides, and the pale back print read as a blank
+        // board — the largest blank in the scene. The same half-picture is
+        // printed on the back, the way a real pop-up sheet is printed stock.
+        const bp = artPlane(THREE, aw, ah, halfTex(THREE, spec.artTex, sign < 0 ? 'left' : 'right', aw / ah)); bp.rotation.y = Math.PI; bp.position.z = -0.016; wing.add(bp); }
       holder.add(wing); holder.rotation.y = sign * 0; pivot.add(holder);
       return holder;
     };
@@ -71,6 +79,12 @@ export const GIMMICK_REGISTRY = {
       const tp = new THREE.Group(); tg.add(tp);
       const mesh = planeCard(THREE, tier.params.width, tier.params.height, tier.params.frontColor, tier.params.backColor, mats);
       mesh.position.set(0, tier.params.height / 2, 0); tp.add(mesh); group.add(tg);
+      // Tier art (v0.28.0, 案A): tiers carried no picture at all, only the
+      // pale colour prints, so they stood as blank boards inside the fold.
+      // They now carry the fold's picture (centre crop) on both faces.
+      if (spec.artTex) { const aw = tier.params.width * 0.96, ah = tier.params.height * 0.94;
+        const ap = artPlane(THREE, aw, ah, coverTex(THREE, spec.artTex, aw / ah, 2)); ap.position.z = 0.016; mesh.add(ap);
+        const bp = artPlane(THREE, aw, ah, coverTex(THREE, spec.artTex, aw / ah, 2)); bp.rotation.y = Math.PI; bp.position.z = -0.016; mesh.add(bp); }
       return { spec: tier, pivot: tp };
     });
     return { id: spec.id, spec, group, focusPreset: spec.interactive?.focusPreset,
@@ -176,7 +190,10 @@ export const GIMMICK_REGISTRY = {
     else if (p.hingeEdge === 'left') { axis = 'z'; offset = [p.width / 2, p.height / 2, 0]; }
     else if (p.hingeEdge === 'right') { axis = 'z'; offset = [-p.width / 2, p.height / 2, 0]; }
     const geo = new THREE.BoxGeometry(p.width, p.height, p.depth);
-    const panel = new THREE.Mesh(geo, [mats.edge, mats.edge, mats.mat(p.frontColor), mats.mat(p.backColor), mats.edge, mats.edge]);
+    // +/-Z faces carry the prints too (v0.28.0, 案A): they are the faces a
+    // reader actually sees once the flap stands open, and they were plain
+    // edge material — a blank board in every spread.
+    const panel = new THREE.Mesh(geo, [mats.edge, mats.edge, mats.mat(p.frontColor), mats.mat(p.backColor), mats.mat(p.frontColor), mats.mat(p.backColor)]);
     panel.castShadow = panel.receiveShadow = true;
     if (spec.artTex) { const ap = artPlane(THREE, p.width * 0.92, p.depth * 0.92, coverTex(THREE, spec.artTex, p.width / p.depth)); ap.rotation.x = -Math.PI / 2; ap.position.y = p.height / 2 + 0.003; panel.add(ap); }
     panel.position.set(...offset); pivot.add(panel);
@@ -245,7 +262,7 @@ Object.assign(GIMMICK_REGISTRY, {
     const upperH = H * 0.68, upperW = upperH * (sig.upperAspect || 1);
     // A plain paper strut carries the head (the standard pop-up support,
     // hidden behind the head itself).
-    const strut = planeCard(THREE, 0.17, H - upperH + 0.14, '#e8dcc2', '#d9c9a8', mats);
+    const strut = planeCard(THREE, 0.17, H - upperH + 0.14, '#b08954', '#8a6d3b', mats); // wood-tone print (v0.28.0, 案A; was pale blank cream)
     strut.position.set(upperW * 0.18, (H - upperH + 0.14) / 2, -0.06); group.add(strut);
     const upper = sigPiece(THREE, upperH, sig.upperAspect || 1, sig.upper, mats);
     upper.position.set(0, H - upperH / 2, 0); group.add(upper); hits.push(upper);

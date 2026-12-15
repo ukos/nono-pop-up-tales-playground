@@ -80,9 +80,13 @@ export function makePrintTexture(THREE, baseHex, pattern) {
     for (let i = 0; i < 7; i++) { const kx = rnd() * S, ky = rnd() * S; x.strokeStyle = 'rgba(60,35,15,0.35)'; for (let rr = 3; rr < 13; rr += 3.4) { x.beginPath(); x.arc(kx, ky, rr, 0, 7); x.stroke(); } }
     x.fillStyle = 'rgba(40,22,8,0.55)'; for (let px = 0; px <= S; px += pw) x.fillRect(px - 1.5, 0, 3, S);
   } else if (pattern === 'water') {
+    // Ink follows the base (v0.28.0, 案A): white motifs on a pale base were
+    // invisible, so pale card backs read as blank grey boards. Light bases
+    // get deep blue-grey ink instead.
+    const [bh, bs, bl] = hexToHsl(baseHex); const ink = bl > 0.6 ? '38,48,84' : '255,255,255';
     x.lineWidth = 3;
-    for (let r = 0; r < 11; r++) for (let cx = 0; cx < 6; cx++) { x.strokeStyle = `rgba(255,255,255,${(0.13 + rnd() * 0.13).toFixed(3)})`; x.beginPath(); x.arc(cx * 96 + (r % 2) * 48, r * 48 + 22, 24, Math.PI * 0.12, Math.PI * 0.88); x.stroke(); }
-    x.fillStyle = 'rgba(255,255,255,0.20)'; for (let i = 0; i < 130; i++) { x.beginPath(); x.arc(rnd() * S, rnd() * S, 1 + rnd() * 1.8, 0, 7); x.fill(); }
+    for (let r = 0; r < 11; r++) for (let cx = 0; cx < 6; cx++) { x.strokeStyle = `rgba(${ink},${(0.16 + rnd() * 0.16).toFixed(3)})`; x.beginPath(); x.arc(cx * 96 + (r % 2) * 48, r * 48 + 22, 24, Math.PI * 0.12, Math.PI * 0.88); x.stroke(); }
+    x.fillStyle = `rgba(${ink},0.22)`; for (let i = 0; i < 130; i++) { x.beginPath(); x.arc(rnd() * S, rnd() * S, 1 + rnd() * 1.8, 0, 7); x.fill(); }
   } else if (pattern === 'meadow') {
     x.lineWidth = 2;
     for (let i = 0; i < 1500; i++) { const px = rnd() * S, py = rnd() * S, l = 6 + rnd() * 9; x.strokeStyle = rnd() > 0.45 ? 'rgba(255,255,230,0.13)' : 'rgba(10,50,16,0.16)'; x.beginPath(); x.moveTo(px, py); x.lineTo(px + jit(2.4), py - l); x.stroke(); }
@@ -93,6 +97,10 @@ export function makePrintTexture(THREE, baseHex, pattern) {
     x.globalAlpha = 1;
   } else {
     x.globalAlpha = 0.10; x.fillStyle = '#ffffff'; for (let i = 0; i < 2600; i++) x.fillRect(rnd() * S, rnd() * S, 1.5, 1.5); x.globalAlpha = 1;
+    // Light bases also get dark fibre speckle (v0.28.0, 案A) so a pale face
+    // still reads as printed paper stock, never as a blank board.
+    const [, , bl2] = hexToHsl(baseHex);
+    if (bl2 > 0.6) { x.fillStyle = 'rgba(52,44,28,0.13)'; for (let i = 0; i < 2000; i++) x.fillRect(rnd() * S, rnd() * S, 1.6, 1.6); }
   }
   x.globalAlpha = 0.05; x.fillStyle = '#000000'; for (let i = 0; i < 2400; i++) x.fillRect(rnd() * S, rnd() * S, 1.4, 1.4); x.globalAlpha = 1;
   const t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; return t;

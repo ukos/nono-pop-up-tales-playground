@@ -127,6 +127,11 @@ manager.markShared(textures.roughnessMap); manager.markShared(textures.bumpMap);
 const mats = paperMaterialFactory(THREE, textures);
 manager.markShared(mats.edge);
 let controllers = [], pagePivots = null, currentCartridge = null, spreadT = 0, autoplay = false, ornaments = [], characters = [], risers = [];
+// Read-through Play (v0.28.0, user instruction): Play closes the current
+// spread, opens it, holds, then turns to the next spread in order until
+// the story's last spread. playThrough is the intent; autoTurning marks
+// the loop's own page turns so openSpread does not cancel the intent.
+let playThrough = false, playHold = 0, autoTurning = false;
 let scenePlayer = null, currentSceneId = null;
 let backdropCard = null;
 // Delivered backdrop art (instruction doc 2026-12-15): one framed picture card per
@@ -370,6 +375,7 @@ const intro = new IntroSequenceController({ durationSec: 1.65, onApplyT: t => se
 
 const nav = new StoryNavigator(CATALOGUE, async url => { const r = await fetch(url); if (!r.ok) throw new Error(url); return r.json(); });
 async function openSpread(storyId, idx, { withIntro = false } = {}) {
+  if (!autoTurning) { playThrough = false; autoplay = false; playHold = 0; $('#btnPlay').textContent = 'Play'; } // manual navigation cancels read-through Play
   if (scenePlayer) { scenePlayer.dispose(); scenePlayer = null; currentSceneId = null; $('#sceneStage').hidden = true; canvas.style.display = ''; }
   const res = await nav.load(storyId, idx); if (!res) return;
   buildSpread(res.data); saveProgress(); updateCounters();
@@ -385,8 +391,6 @@ async function openScene(sceneId, { withIntro = false } = {}) {
   currentSceneId = sceneId; currentCartridge = null;
   sound.setMoodFromEmotions(null);
   $('#spreadTitle').textContent = def.title || sceneId;
-  $('#pageCounter').textContent = `シーン ${idx + 1} / ${book.scenes.length}`;
-  $('#btnPrev').disabled = idx <= 0; $('#btnNext').disabled = idx >= book.scenes.length - 1;
   document.querySelectorAll('.story-btn').forEach(b => b.classList.remove('is-active'));
   saveProgress(); updateCounters();
   if (withIntro) intro.startOpening(0); else { intro.phase = 'done'; setSpreadT(0, true); }
@@ -395,10 +399,6 @@ async function stepScene(dir) { const book = await loadBook(); if (!book || !cur
 function updateNavUi() {
   if (currentSceneId) return;
   if (!nav.current) return;
-  const story = CATALOGUE.find(s => s.id === nav.current.storyId);
-  $('#pageCounter').textContent = `${nav.current.spreadIndex + 1} / ${story.spreads.length}`;
-  $('#btnPrev').disabled = nav.current.spreadIndex <= 0;
-  $('#btnNext').disabled = nav.current.spreadIndex >= story.spreads.length - 1;
   document.querySelectorAll('.story-btn').forEach(b => b.classList.toggle('is-active', b.dataset.story === nav.current.storyId));
 }
 function updateCounters() { $('#statDisposed').textContent = `Disposed ${manager.disposedCount}`; $('#statCache').textContent = `Cache ${nav.cache.size}`; }
@@ -406,16 +406,27 @@ function saveProgress() { try { const data = currentSceneId ? { kind: 'scene', s
 function readSave() { try { return JSON.parse(localStorage.getItem(SAVE_KEY)); } catch { return null; } }
 function refreshContinue() { $('#btnContinue').style.display = readSave() ? '' : 'none'; }
 
-$('#scrub').addEventListener('input', e => { intro.cancelToInteractive(spreadT); autoplay = false; $('#btnPlay').textContent = 'Play'; setSpreadT(Number(e.target.value) / 1000); sound.onSpreadProgress(spreadT, 0.016); });
-$('#btnPlay').addEventListener('click', () => { intro.cancelToInteractive(spreadT); if (!autoplay && spreadT >= 0.999) setSpreadT(0, true); autoplay = !autoplay; $('#btnPlay').textContent = autoplay ? 'Pause' : 'Play'; });
+$('#scrub').addEventListener('input', e => { intro.cancelToInteractive(spreadT); autoplay = false; playThrough = false; playHold = 0; $('#btnPlay').textContent = 'Play'; setSpreadT(Number(e.target.value) / 1000); sound.onSpreadProgress(spreadT, 0.016); });
+$('#btnPlay').addEventListener('click', () => { intro.cancelToInteractive(spreadT);
+  if (!playThrough) { // start the read-through: this spread from CLOSED, then page by page to the story's end (v0.28.0)
+    playThrough = true; autoplay = true; playHold = 0; setSpreadT(0, true); sound.resetSpreadTracker(0); $('#btnPlay').textContent = 'Pause';
+  } else { playThrough = false; autoplay = false; playHold = 0; $('#btnPlay').textContent = 'Play'; } });
 $('#btnOverview').addEventListener('click', () => rig.snapTo('overview')); // Overview = a decisive reset to the full-book view (v0.26.0; the old toggle-focus could read as 'no reaction')
-$('#btnPrev').addEventListener('click', () => { if (currentSceneId) { stepScene(-1); return; } if (nav.current && nav.current.spreadIndex > 0) openSpread(nav.current.storyId, nav.current.spreadIndex - 1); });
-$('#btnNext').addEventListener('click', () => { if (currentSceneId) { stepScene(1); return; } const s = CATALOGUE.find(x => x.id === nav.current?.storyId); if (s && nav.current.spreadIndex < s.spreads.length - 1) openSpread(nav.current.storyId, nav.current.spreadIndex + 1); });
+// めくる (v0.28.0, user layout instruction; sits where Overview was in the
+// dock): turn one page forward. Crosses into the next story at a story's
+// end, and at the very last page of the book returns to the first page,
+// so the button never reads as dead.
+$('#btnTurn').addEventListener('click', () => { if (currentSceneId) { stepScene(1); return; }
+  const cur = nav.current; if (!cur) return;
+  const si = CATALOGUE.findIndex(x => x.id === cur.storyId); const story = CATALOGUE[si]; if (!story) return;
+  if (cur.spreadIndex + 1 < story.spreads.length) openSpread(cur.storyId, cur.spreadIndex + 1);
+  else if (si + 1 < CATALOGUE.length) openSpread(CATALOGUE[si + 1].id, 0);
+  else openSpread(CATALOGUE[0].id, 0); });
 $('#btnSound').addEventListener('click', e => { const muted = sound.muted !== true; sound.setMuted(muted); e.currentTarget.setAttribute('aria-pressed', String(muted)); e.currentTarget.textContent = muted ? '♪ off' : '♪ on'; });
 // Title return = openSplash() (design §10): clear taps, reset interaction, snap overview, apply(0), reset tracker, show splash
 $('#btnTitle').addEventListener('click', () => {
   interactionState.tappedIds.clear(); interaction.resetOnCartridgeChange(); rig.snapTo('overview');
-  setSpreadT(0, true); sound.resetSpreadTracker(0); intro.reset(); autoplay = false; $('#btnPlay').textContent = 'Play';
+  setSpreadT(0, true); sound.resetSpreadTracker(0); intro.reset(); autoplay = false; playThrough = false; playHold = 0; $('#btnPlay').textContent = 'Play';
   showScreen('title');
 });
 $('#btnToc').addEventListener('click', () => showScreen('toc'));
@@ -478,6 +489,14 @@ window.addEventListener('resize', resize); resize(); refreshContinue(); showScre
 let last = performance.now();
 (function loop(now) { requestAnimationFrame(loop); const dt = Math.min(0.05, (now - last) / 1000); last = now;
   intro.update(dt);
-  if (autoplay && intro.phase !== 'opening') { const nt = spreadT + dt / 6; if (nt >= 1) { setSpreadT(1); autoplay = false; $('#btnPlay').textContent = 'Play'; } else { setSpreadT(nt); sound.onSpreadProgress(spreadT, dt); } }
+  if (autoplay && intro.phase !== 'opening') {
+    if (spreadT < 1) { playHold = 0; const nt = spreadT + dt / 6; if (nt >= 1) setSpreadT(1); else { setSpreadT(nt); sound.onSpreadProgress(spreadT, dt); } }
+    else if (playThrough && !currentSceneId) { // fully open: hold, then turn the page in order (v0.28.0)
+      playHold += dt;
+      if (playHold >= 1.6) { playHold = 0; const cur = nav.current, story = CATALOGUE.find(s => s.id === cur?.storyId);
+        if (cur && story && cur.spreadIndex + 1 < story.spreads.length) { autoTurning = true; openSpread(cur.storyId, cur.spreadIndex + 1).then(() => { autoTurning = false; }); }
+        else { playThrough = false; autoplay = false; $('#btnPlay').textContent = 'Play'; } }
+    } else { autoplay = false; $('#btnPlay').textContent = 'Play'; }
+  }
   interaction.update(); rig.update(dt); controls.update(); renderer.render(scene, camera); })(last);
 window.__popup = { applyKinematics, setSpreadT, get spreadT() { return spreadT; }, nav, manager, controllers: () => controllers, openSpread, intro, interaction, THREE, scene, camera };
