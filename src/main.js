@@ -96,7 +96,7 @@ const SAVE_KEY = 'pop_up_tales_save_v1';
 const $ = s => document.querySelector(s);
 
 const sound = new PaperSoundEngine();
-// Audio unlock inside click/touchend/input user gestures (house iOS rule: pointerdown alone is not used as the unlock gesture). No BGM anywhere in this app (undecided -> no BGM code).
+// Audio unlock inside click/touchend/input user gestures (house iOS rule: pointerdown alone is not used as the unlock gesture). BGM (v0.23.0, user decision 2026-12-15) starts with the first unlock and loops under everything; the ♪ toggle mutes BGM and SFX together via the master gain.
 for (const ev of ['click', 'touchend', 'input']) window.addEventListener(ev, () => sound.unlock(), { passive: true });
 
 const canvas = $('#scene');
