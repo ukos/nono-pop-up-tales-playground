@@ -98,6 +98,9 @@ const $ = s => document.querySelector(s);
 const sound = new PaperSoundEngine();
 // Audio unlock inside click/touchend/input user gestures (house iOS rule: pointerdown alone is not used as the unlock gesture). BGM (v0.23.0, user decision 2026-12-15) starts with the first unlock and loops under everything; the ♪ toggle mutes BGM and SFX together via the master gain.
 for (const ev of ['click', 'touchend', 'input']) window.addEventListener(ev, () => sound.unlock(), { passive: true });
+// Page-zoom guards (v0.26.0, user report: double-tap zoomed the whole page): iOS pinch gesture + double-tap defaults are suppressed app-wide.
+document.addEventListener('gesturestart', e => e.preventDefault());
+document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
 
 const canvas = $('#scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
@@ -107,7 +110,8 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(36, 1, 0.1, 100);
 camera.position.set(0.2, 3.3, 6.2);
-const controls = new OrbitControls(camera, canvas); controls.enableDamping = true; controls.maxPolarAngle = Math.PI * 0.55; controls.minDistance = 2.2; controls.maxDistance = 18;
+const controls = new OrbitControls(camera, canvas); controls.enableDamping = true; controls.enablePan = false; controls.maxPolarAngle = Math.PI * 0.55; controls.minDistance = 2.2; controls.maxDistance = 18;
+// pan off (v0.26.0): two-finger/right-drag panning let readers shove the book off-screen and lose it
 const rig = new CameraRig(camera, controls);
 const manager = new CartridgeManager(scene);
 
@@ -404,7 +408,7 @@ function refreshContinue() { $('#btnContinue').style.display = readSave() ? '' :
 
 $('#scrub').addEventListener('input', e => { intro.cancelToInteractive(spreadT); autoplay = false; $('#btnPlay').textContent = 'Play'; setSpreadT(Number(e.target.value) / 1000); sound.onSpreadProgress(spreadT, 0.016); });
 $('#btnPlay').addEventListener('click', () => { intro.cancelToInteractive(spreadT); if (!autoplay && spreadT >= 0.999) setSpreadT(0, true); autoplay = !autoplay; $('#btnPlay').textContent = autoplay ? 'Pause' : 'Play'; });
-$('#btnOverview').addEventListener('click', () => rig.toggleFocusPreset('overview'));
+$('#btnOverview').addEventListener('click', () => rig.snapTo('overview')); // Overview = a decisive reset to the full-book view (v0.26.0; the old toggle-focus could read as 'no reaction')
 $('#btnPrev').addEventListener('click', () => { if (currentSceneId) { stepScene(-1); return; } if (nav.current && nav.current.spreadIndex > 0) openSpread(nav.current.storyId, nav.current.spreadIndex - 1); });
 $('#btnNext').addEventListener('click', () => { if (currentSceneId) { stepScene(1); return; } const s = CATALOGUE.find(x => x.id === nav.current?.storyId); if (s && nav.current.spreadIndex < s.spreads.length - 1) openSpread(nav.current.storyId, nav.current.spreadIndex + 1); });
 $('#btnSound').addEventListener('click', e => { const muted = sound.muted !== true; sound.setMuted(muted); e.currentTarget.setAttribute('aria-pressed', String(muted)); e.currentTarget.textContent = muted ? '♪ off' : '♪ on'; });
@@ -416,7 +420,8 @@ $('#btnTitle').addEventListener('click', () => {
 });
 $('#btnToc').addEventListener('click', () => showScreen('toc'));
 $('#btnTocBack').addEventListener('click', () => showScreen(currentCartridge ? 'book' : 'title'));
-$('#btnContinue').addEventListener('click', async () => { const s = readSave(); showScreen('book'); if (s?.kind === 'scene') { await openScene(s.sceneId); if (typeof s.t === 'number') { intro.phase = 'done'; setSpreadT(s.t, true); } return; } await openSpread(s?.storyId || 'story_01', s?.spreadIndex || 0); if (s && typeof s.t === 'number') { intro.phase = 'done'; setSpreadT(s.t, true); } });
+// Continue restores the PLACE only: every spread starts closed (v0.26.0, user report — the saved t made spreads open mid-way)
+$('#btnContinue').addEventListener('click', async () => { const s = readSave(); showScreen('book'); if (s?.kind === 'scene') { await openScene(s.sceneId); return; } await openSpread(s?.storyId || 'story_01', s?.spreadIndex || 0); });
 // 3-step confirmation as a modal dialog (title-screen standard v1.1, user decision
 // 2026-12-15: dialog style unified; in-page text insertion is no longer used).
 let confirmStep = 0;
