@@ -12,6 +12,7 @@ import { ScenePlayer } from './scene.js';
 import { DIE_DIMS } from './dieTrim.js';
 import { SIG_DIMS } from './sigTrim.js';
 import { DRESS_DIMS } from './dressTrim.js';
+import { CHAR_DIMS } from './charTrim.js';
 
 // Signature gimmicks (2026-12-15, several spreads per story): which art
 // each signature cartridge uses. Pieces are die-cut PNGs; ship/whole
@@ -40,6 +41,19 @@ const DRESSING = {
   story_08: ['dress_waves', 'dress_rock', 0.42],
   story_09: ['dress_tree', 'dress_grass', 0.44],
   story_10: ['dress_bush', 'dress_books', 0.42],
+};
+// Second dressing pair per story (mid-side positions), same set of 12.
+const DRESSING_EXTRA = {
+  story_01: ['dress_wheat', 'dress_rock'],
+  story_02: ['dress_flowers', 'dress_bush'],
+  story_03: ['dress_bush', 'dress_wheat'],
+  story_04: ['dress_snow', 'dress_pine'],
+  story_05: ['dress_snow', 'dress_bush'],
+  story_06: ['dress_bush', 'dress_rock'],
+  story_07: ['dress_lantern', 'dress_flowers'],
+  story_08: ['dress_rock', 'dress_waves'],
+  story_09: ['dress_pine', 'dress_books'],
+  story_10: ['dress_books', 'dress_lantern'],
 };
 
 const CATALOGUE = [
@@ -87,7 +101,7 @@ const textures = makePaperTextures(THREE);
 manager.markShared(textures.roughnessMap); manager.markShared(textures.bumpMap);
 const mats = paperMaterialFactory(THREE, textures);
 manager.markShared(mats.edge);
-let controllers = [], pagePivots = null, currentCartridge = null, spreadT = 0, autoplay = false, ornaments = [], dressing = [];
+let controllers = [], pagePivots = null, currentCartridge = null, spreadT = 0, autoplay = false, ornaments = [], characters = [], risers = [];
 let scenePlayer = null, currentSceneId = null;
 let backdropCard = null;
 // Delivered backdrop art (instruction doc 2026-12-15): one framed picture card per
@@ -216,23 +230,66 @@ function buildSpread(cart) {
     }
     const c = buildGimmick(THREE, spec, mats); root.add(c.group); c.group.traverse(o => { o.userData.gimmickId = spec.id; }); return c;
   });
-  // foreground dressing: two die-cut pieces on tent folds at the front
-  // corners; they lie flat toward the reader at t=0 and stand at t=1.
-  dressing = [];
-  const dressCfg = DRESSING[cart.cartridgeId.split('_spread_')[0]];
+  // ---- staging (density pass, user feedback 2026-12-15: too much empty
+  // page, too few objects). The spread is a stage set of die-cut pieces
+  // on tent folds ("risers"), each rising over its own t-range so the
+  // set assembles in a cascade: ground patches -> back set pieces ->
+  // side dressing -> front dressing -> characters.
+  risers = []; characters = [];
+  const dieMesh = (tex, w, h) => {
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95, alphaTest: 0.45, side: THREE.DoubleSide }));
+    m.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.45 });
+    m.castShadow = true; m.receiveShadow = true; m.position.y = h / 2;
+    return m;
+  };
+  const addRiser = (name, dims, h, x, z, range, fromDeg, toDeg) => {
+    const tex = loadTex(`art/pieces/${name}.png`);
+    const g = new THREE.Group(); g.position.set(x, 0.03, z);
+    const pivot = new THREE.Group(); g.add(pivot);
+    pivot.add(dieMesh(tex, h * (dims[name] || 1), h));
+    root.add(g); risers.push({ pivot, range, from: fromDeg, to: toDeg });
+    return { group: g, pivot };
+  };
+  const storyId = cart.meta.storyId, idx = cart.meta.spreadIndex, num = storyId.slice(-2);
+  const dressCfg = DRESSING[storyId];
   if (dressCfg) {
-    [['left', dressCfg[0]], ['right', dressCfg[1]]].forEach(([side, name]) => {
-      const tex = loadTex(`art/pieces/${name}.png`);
-      const h = dressCfg[2], w = h * (DRESS_DIMS[name] || 1.4);
-      const g = new THREE.Group(); g.position.set(side === 'left' ? -1.38 : 1.38, 0.03, 1.30);
-      const pivot = new THREE.Group(); g.add(pivot);
-      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95, alphaTest: 0.45, side: THREE.DoubleSide }));
-      m.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.45 });
-      m.castShadow = true; m.receiveShadow = true; m.position.y = h / 2; pivot.add(m);
-      root.add(g); dressing.push({ pivot });
-    });
+    // ground patches: the story's pair laid nearly flat in the mid-ground
+    addRiser(dressCfg[0], DRESS_DIMS, 0.55, -0.95, 0.42, [0.15, 0.60], -88, -76);
+    addRiser(dressCfg[1], DRESS_DIMS, 0.55, 0.95, 0.42, [0.20, 0.65], -88, -76);
+    // side dressing (second pair), slightly smaller, mid-page
+    const extra = DRESSING_EXTRA[storyId] || [];
+    if (extra[0]) addRiser(extra[0], DRESS_DIMS, dressCfg[2] * 0.8, -1.66, 0.55, [0.40, 0.92], -84, 0);
+    if (extra[1]) addRiser(extra[1], DRESS_DIMS, dressCfg[2] * 0.8, 1.66, 0.55, [0.44, 0.95], -84, 0);
+    // front dressing (first pair), front corners
+    addRiser(dressCfg[0], DRESS_DIMS, dressCfg[2], -1.38, 1.30, [0.35, 0.95], -84, 0);
+    addRiser(dressCfg[1], DRESS_DIMS, dressCfg[2], 1.38, 1.30, [0.38, 0.95], -84, 0);
   }
-  // resource bookkeeping (design §5): geometries are owned; cached paper materials + edge + maps are shared
+  // back set pieces: two of the story's own props (sibling spreads),
+  // smaller, standing at the back corners — the story's world, reused.
+  {
+    const sib = n => `${storyId}_spread_${String(n + 1).padStart(2, '0')}`;
+    const dims = {}; for (const id of [sib((idx + 1) % 6), sib((idx + 3) % 6)]) { const d = DIE_DIMS[id]; dims[`${id}_prop`] = d ? d[0] / d[1] : 1.2; }
+    addRiser(`${sib((idx + 1) % 6)}_prop`, dims, 0.54, -1.55, -0.28, [0.28, 0.80], -84, -6);
+    addRiser(`${sib((idx + 3) % 6)}_prop`, dims, 0.54, 1.55, -0.28, [0.36, 0.88], -84, -6);
+  }
+  // characters (drawn by nono 2026-12-15 after external AIs declined):
+  // the hero stands beside the hero prop on every spread; the partner
+  // joins from the third spread on. Both bob and tilt gently as a pure
+  // function of t (the cast is alive, the mechanism stays deterministic).
+  {
+    const anchorG = (cart.gimmicks || []).find(g => ['drift_split', 'jaw_open', 'wind_ignite'].includes(g.type))
+      || (cart.gimmicks || []).find(g => g.type === 'parallelogram_link');
+    const ax = anchorG ? anchorG.anchor[0] : 0;
+    const heroX = ax <= 0 ? ax + 1.04 : ax - 1.04;
+    const mkChar = (name, x, h, phase, z) => {
+      const r = addRiser(name, CHAR_DIMS, h, x, z, [0.45, 0.97], -84, 0);
+      characters.push({ group: r.group, pivot: r.pivot, phase });
+    };
+    // The cast stands in the front-most layer (z 1.22+): the pull-tab's
+    // standing card otherwise hides the partner behind a dark sliver.
+    mkChar(`char_${num}_hero`, heroX, 0.60, 0, 1.22);
+    if (idx >= 2) { const px = -heroX * 0.98; mkChar(`char_${num}_partner`, px + Math.sign(px) * 0.12, num === '04' ? 0.50 : 0.62, 2.1, 1.24); }
+  }
   root.traverse(o => { if (o.geometry) manager.track(o.geometry); });
   for (const m of mats.cache.values()) manager.markShared(m);
   scene.background = new THREE.Color(cart.environment.backgroundColor);
@@ -253,7 +310,12 @@ function setSpreadT(t, instant = false) {
   const k = applyKinematics(currentCartridge, spreadT, interactionProxy());
   pagePivots.left.rotation.z = -k.pages.left; pagePivots.right.rotation.z = k.pages.right;
   for (const c of controllers) c.update(spreadT, interactionProxy());
-  for (const d of dressing) d.pivot.rotation.x = deg(-84) * (1 - EASINGS.smoothstep(rangeProgress(spreadT, [0.35, 0.95])));
+  for (const r of risers) r.pivot.rotation.x = deg(r.from + (r.to - r.from) * EASINGS.smoothstep(rangeProgress(spreadT, r.range)));
+  for (const c of characters) {
+    const sway = EASINGS.smoothstep(rangeProgress(spreadT, [0.5, 1]));
+    c.group.position.y = 0.03 + Math.abs(Math.sin(spreadT * Math.PI * 2 + c.phase)) * 0.03 * sway;
+    c.pivot.rotation.z = Math.sin(spreadT * Math.PI * 3 + c.phase) * 0.04 * sway;
+  }
   for (const o of ornaments) o.rotation.z = Math.sin(spreadT * Math.PI + o.userData.phase) * 0.07;
   if (backdropCard) backdropCard.position.y = 0.3 + spreadT * 1.25;
   if (instant) sound.resetSpreadTracker(spreadT);

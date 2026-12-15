@@ -1,0 +1,23 @@
+// Generated at character intake — char piece aspects (width/height).
+export const CHAR_DIMS = {
+  "char_01_hero": 0.9384,
+  "char_01_partner": 0.5553,
+  "char_02_hero": 0.6362,
+  "char_02_partner": 0.8735,
+  "char_03_hero": 0.7557,
+  "char_03_partner": 0.9521,
+  "char_04_hero": 0.5260,
+  "char_04_partner": 1.0639,
+  "char_05_hero": 0.6211,
+  "char_05_partner": 0.5616,
+  "char_06_hero": 0.7427,
+  "char_06_partner": 0.5835,
+  "char_07_hero": 0.5869,
+  "char_07_partner": 0.4995,
+  "char_08_hero": 0.5631,
+  "char_08_partner": 0.5166,
+  "char_09_hero": 0.9638,
+  "char_09_partner": 0.7958,
+  "char_10_hero": 0.6175,
+  "char_10_partner": 0.7336,
+};
