@@ -211,7 +211,7 @@ function buildSpread(cart) {
     const tex = new THREE.TextureLoader().load(artUrl); tex.colorSpace = THREE.SRGBColorSpace;
     const pic = new THREE.Mesh(new THREE.PlaneGeometry(2.72, 3.4), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95 }));
     pic.receiveShadow = true; g.add(pic);
-    g.position.set(0, 0.3, -1.78); g.rotation.x = -0.05;
+    g.position.set(0, -0.9, -1.78); g.rotation.x = -0.05;
     root.add(g); backdropCard = g; manager.track(tex);
   }
   const pieceKind = { v_fold: 'vfold', parallelogram_link: 'prop', pull_tab: 'tab' };
@@ -349,7 +349,7 @@ function setSpreadT(t, instant = false) {
     c.pivot.rotation.z = Math.sin(spreadT * Math.PI * 3 + c.phase) * 0.04 * sway;
   }
   for (const o of ornaments) o.rotation.z = Math.sin(spreadT * Math.PI + o.userData.phase) * 0.07;
-  if (backdropCard) backdropCard.position.y = 0.3 + spreadT * 1.25;
+  if (backdropCard) backdropCard.position.y = -0.9 + spreadT * 2.45; // t=0: only the frame's top edge peeks behind the closed book; t=1: full rise to 1.55 (v0.27.0)
   if (instant) sound.resetSpreadTracker(spreadT);
 }
 

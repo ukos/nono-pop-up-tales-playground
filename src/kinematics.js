@@ -23,12 +23,14 @@ export function rangeProgress(t, range) {
 export function localU(t, spec) { return easingByName(spec.easing)(rangeProgress(t, spec.range)); }
 export const deg = d => (d * Math.PI) / 180;
 
-// Page pitch: at t=0 pages are closed (rotated up by maxClosedAngleDeg toward centre), at t=1 flat.
+// Page pitch: pages lie FLAT at every t (user decision 2026-12-15, device
+// report on v0.26.0). The original model rotated both pages up by
+// maxClosedAngleDeg (88) toward the centre at t=0; on the table-top stage
+// that read as a tall sheet standing in the middle of the book, not as a
+// closed book. Closed means flat: the opening motion is carried by the
+// gimmicks rising and the backdrop card rising.
 export function pageRotationY(t, pageSpec, maxClosedAngleDeg, side) {
-  const u = localU(t, pageSpec);
-  const closed = deg(maxClosedAngleDeg);
-  // left page rotates + , right page rotates - , both flatten to 0
-  return side === 'left' ? closed * (1 - u) : -closed * (1 - u);
+  return 0;
 }
 
 // Per-gimmick deterministic transform descriptors (no scene objects here).

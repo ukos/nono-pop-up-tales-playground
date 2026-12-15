@@ -10,8 +10,9 @@ assert.deepEqual([...new Set(cart.gimmicks.map(g => g.type))].sort(), ['blow_wal
 // determinism: same input -> identical output, scrubbing back and forth
 const a = applyKinematics(cart, 0.5, {}), b = applyKinematics(cart, 0.9, {}), c = applyKinematics(cart, 0.5, {});
 assert.deepEqual(a, c, 'apply(t) must be deterministic');
-// pages flatten monotonically as t grows
-assert.ok(Math.abs(a.pages.left) < Math.abs(applyKinematics(cart, 0.1, {}).pages.left));
+// pages lie flat at every t (closed = flat; user decision 2026-12-15 — the
+// old 88-degree closed pitch read as a standing sheet, not a closed book)
+assert.equal(a.pages.left, 0); assert.equal(applyKinematics(cart, 0, {}).pages.left, 0); assert.equal(applyKinematics(cart, 1, {}).pages.right, 0);
 // ranges clamp
 assert.equal(rangeProgress(-1, [0.15, 0.85]), 0); assert.equal(rangeProgress(2, [0.15, 0.85]), 1);
 // easings stay in [0,1] endpoints
