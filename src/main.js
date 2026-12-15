@@ -323,6 +323,7 @@ function buildSpread(cart) {
   scene.fog = new THREE.Fog(cart.environment.fog.color, cart.environment.fog.near, cart.environment.fog.far);
   rig.configure(cart.camera); rig.snapTo('overview');
   currentCartridge = cart;
+  sound.setMoodFromEmotions(cart.meta && cart.meta.emotions);
   $('#caption').textContent = cart.text?.caption || '';
   $('#spreadTitle').textContent = cart.title;
   updateNavUi();
@@ -378,6 +379,7 @@ async function openScene(sceneId, { withIntro = false } = {}) {
   canvas.style.display = 'none'; const stage = $('#sceneStage'); stage.hidden = false; stage.innerHTML = '';
   scenePlayer = new ScenePlayer(stage, book, def, new URL(BOOK_URL, location.href), { onToggle: () => sound.onGimmickTap('flap', true), onLine: line => { $('#caption').textContent = line; } });
   currentSceneId = sceneId; currentCartridge = null;
+  sound.setMoodFromEmotions(null);
   $('#spreadTitle').textContent = def.title || sceneId;
   $('#pageCounter').textContent = `シーン ${idx + 1} / ${book.scenes.length}`;
   $('#btnPrev').disabled = idx <= 0; $('#btnNext').disabled = idx >= book.scenes.length - 1;
@@ -433,6 +435,7 @@ $('#btnConfirmNo').addEventListener('click', hideConfirmDialog);
 function showScreen(name) {
   for (const s of ['title', 'toc', 'book']) $('#screen-' + s).style.display = s === name ? '' : 'none';
   if (name === 'toc') buildToc();
+  if (name === 'title') sound.setMoodFromEmotions(null);
  if (name === 'book') requestAnimationFrame(resize); }
 function buildToc() {
   // Grouped by story with compact text links (user instruction 2026-12-15: the

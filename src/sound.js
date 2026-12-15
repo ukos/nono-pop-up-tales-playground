@@ -5,7 +5,25 @@
 // generated-impulse reverb). AudioContext is created inside a user gesture handler
 // (click/touchend) by main.js calling unlock(); the BGM starts with that first unlock.
 export class PaperSoundEngine {
-  constructor() { this.ctx = null; this.master = null; this.noiseBuf = null; this.prevT = null; this.lastRustle = 0; }
+  constructor() { this.ctx = null; this.master = null; this.noiseBuf = null; this.prevT = null; this.lastRustle = 0; this.mood = { darkness: 0, tension: 0, warmth: 0 }; }
+  // Mood from a cartridge's meta.emotions (user decision 2026-12-15: reflect it in
+  // the BGM). Averages each axis across the spread's characters:
+  // darkness = (fear+wrath)/2, tension = (wrath+ambition)/2, warmth = (respect+loyalty)/2.
+  // No emotions (stories 01-03, DOM scenes, title) -> neutral mood.
+  setMoodFromEmotions(emotions) {
+    const m = { darkness: 0, tension: 0, warmth: 0 };
+    if (emotions) {
+      const chars = Object.values(emotions).filter(e => e && typeof e === 'object');
+      if (chars.length) {
+        const avg = k => chars.reduce((s, e) => s + (typeof e[k] === 'number' ? e[k] : 0), 0) / chars.length;
+        m.darkness = (avg('fear') + avg('wrath')) / 2;
+        m.tension = (avg('wrath') + avg('ambition')) / 2;
+        m.warmth = (avg('respect') + avg('loyalty')) / 2;
+      }
+    }
+    this.mood = m;
+    if (this.bgm) this.bgm.setMood(m);
+  }
   unlock() {
     if (!this.ctx) {
       const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
@@ -16,7 +34,7 @@ export class PaperSoundEngine {
       this.noiseBuf = buf;
     }
     if (this.ctx.state === 'suspended') this.ctx.resume();
-    if (this.ctx && !this.bgm) { this.bgm = new BgmEngine(this.ctx, this.master); this.bgm.start(); }
+    if (this.ctx && !this.bgm) { this.bgm = new BgmEngine(this.ctx, this.master); this.bgm.setMood(this.mood); this.bgm.start(); }
   }
   _noise({ dur = 0.18, gain = 0.2, type = 'bandpass', f0 = 1400, f1 = null, q = 1.1 }) {
     if (!this.ctx) return;
@@ -67,14 +85,25 @@ class BgmEngine {
     this.verb = ctx.createConvolver(); this.verb.buffer = imp;
     this.wet = ctx.createGain(); this.wet.gain.value = 0.22;
     this.gain.connect(master); this.gain.connect(this.wet); this.wet.connect(this.verb); this.verb.connect(master);
-    this.beatSec = 0.62; this.totalBeats = 24; this.beat = 0; this.nextTime = 0; this.timer = null;
-    // score: chords per bar (bass midi + inner-voice tones) and the melody
-    this.chords = [
+    this.beatSec = 0.62; this.beatSecTarget = 0.62; this.decayScale = 1; this.totalBeats = 24; this.beat = 0; this.nextTime = 0; this.timer = null;
+    this.dark = false; this.mood = { darkness: 0, tension: 0, warmth: 0 };
+    // score: two chord palettes per bar (bass midi + inner-voice tones) and the
+    // melody. Bright = C major; dark = A minor (the melody fits both — A minor
+    // is C major's relative minor). The palette swaps at a loop boundary when
+    // the spread's mood (meta.emotions) turns dark.
+    this.bright = [
       { bass: 45, tones: [57, 60, 64] }, { bass: 41, tones: [53, 57, 60] },
       { bass: 48, tones: [55, 60, 64] }, { bass: 43, tones: [55, 59, 62] },
       { bass: 45, tones: [57, 60, 64] }, { bass: 41, tones: [53, 57, 60] },
       { bass: 48, tones: [55, 60, 64] }, { bass: 48, tones: [55, 60, 64] },
     ];
+    this.darkChords = [
+      { bass: 45, tones: [57, 60, 64] }, { bass: 50, tones: [57, 62, 65] },
+      { bass: 41, tones: [53, 57, 60] }, { bass: 40, tones: [52, 55, 59] },
+      { bass: 45, tones: [57, 60, 64] }, { bass: 41, tones: [53, 57, 60] },
+      { bass: 50, tones: [57, 62, 65] }, { bass: 45, tones: [57, 60, 64] },
+    ];
+    this.activeChords = this.bright;
     this.phrase = [0.82, 0.88, 0.94, 0.9, 0.97, 1.0, 0.92, 0.85];
     // melody events: [bar, beatInBar, midi, lengthBeats]
     this.melody = [
@@ -89,16 +118,26 @@ class BgmEngine {
     ];
     this.events = new Map();
     const add = (beat, fn) => { if (!this.events.has(beat)) this.events.set(beat, []); this.events.get(beat).push(fn); };
-    this.chords.forEach((c, bar) => {
-      add(bar * 3, t => this._pluck(t, c.bass, 0.13 * this.phrase[bar]));
-      add(bar * 3 + 1, t => this._inner(t, c.tones[2], 0.04 * this.phrase[bar]));
-      add(bar * 3 + 2, t => this._inner(t, c.tones[1], 0.04 * this.phrase[bar]));
-    });
-    for (const [bar, b, midi, lenB] of this.melody) add(bar * 3 + b, t => { this._box(t, midi, 0.15 * this.phrase[bar], lenB); this._box(t, midi + 12, 0.045 * this.phrase[bar], lenB); });
+    for (let bar = 0; bar < 8; bar++) {
+      add(bar * 3, t => this._pluck(t, this.activeChords[bar].bass, 0.13 * this.phrase[bar]));
+      add(bar * 3 + 1, t => this._inner(t, this.activeChords[bar].tones[2], 0.04 * this.phrase[bar]));
+      add(bar * 3 + 2, t => this._inner(t, this.activeChords[bar].tones[1], 0.04 * this.phrase[bar]));
+    }
+    // octave shadow: above the melody when bright, below it when dark
+    for (const [bar, b, midi, lenB] of this.melody) add(bar * 3 + b, t => { this._box(t, midi, 0.15 * this.phrase[bar], lenB); this._box(t, midi + (this.dark ? -12 : 12), 0.045 * this.phrase[bar], lenB); });
+  }
+  // Mood targets from meta.emotions (set by PaperSoundEngine). Changes ease in:
+  // tempo drifts beat by beat, reverb/decay ramp, and the bright/dark palette
+  // only swaps at a loop boundary so the phrase never breaks mid-bar.
+  setMood(m) {
+    this.mood = m;
+    this.beatSecTarget = Math.min(0.74, Math.max(0.5, 0.62 * (1 - 0.16 * m.tension + 0.1 * m.warmth)));
+    this.decayScale = 0.8 + 0.5 * m.warmth;
+    if (this.wet) this.wet.gain.linearRampToValueAtTime(0.16 + 0.14 * m.warmth, this.ctx.currentTime + 1.5);
   }
   _freq(midi) { return 440 * Math.pow(2, (midi - 69) / 12); }
   _box(t, midi, vol, lenB) {
-    const f = this._freq(midi), dur = Math.max(0.9, lenB * this.beatSec * 1.4);
+    const f = this._freq(midi), dur = Math.max(0.9, lenB * this.beatSec * 1.4) * this.decayScale;
     for (const [ratio, g] of [[1, 1], [3.01, 0.22], [5.4, 0.07]]) {
       const o = this.ctx.createOscillator(), og = this.ctx.createGain();
       o.type = 'sine'; o.frequency.value = f * ratio;
@@ -123,8 +162,13 @@ class BgmEngine {
     this.nextTime = this.ctx.currentTime + 0.15; this.beat = 0;
     this.timer = setInterval(() => {
       while (this.nextTime < this.ctx.currentTime + 0.45) {
+        if (this.beat % this.totalBeats === 0) {
+          this.dark = this.mood.darkness > 0.45;
+          this.activeChords = this.dark ? this.darkChords : this.bright;
+        }
         const evs = this.events.get(this.beat % this.totalBeats);
         if (evs) for (const fn of evs) fn(this.nextTime);
+        this.beatSec += (this.beatSecTarget - this.beatSec) * 0.08;
         this.nextTime += this.beatSec; this.beat++;
       }
     }, 200);
