@@ -134,7 +134,9 @@ let controllers = [], pagePivots = null, currentCartridge = null, spreadT = 0, a
 // the loop's own page turns so openSpread does not cancel the intent.
 let playThrough = false, playHold = 0, autoTurning = false;
 let scenePlayer = null, currentSceneId = null;
-let backdropCard = null;
+let backdropCard = null, topCoverPivot = null, ridgeMeshes = [];
+const Q_BACK_FLAT = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, Math.PI / 2)); // backdrop folded inside the closed book, long axis along the spread
+const Q_BACK_STAND = new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.05, 0, 0));
 // Delivered backdrop art (instruction doc 2026-12-15): one framed picture card per
 // spread, standing behind the book. All 10 stories delivered 2026-12-15 (60 of 60).
 const ART = {};
@@ -163,6 +165,7 @@ function buildSpread(cart) {
   interaction.resetOnCartridgeChange();
   const root = new THREE.Group(); scene.add(root); manager.spreadRoot = root;
   const b = cart.book, W = b.pageWidth, D = b.pageDepth, T = b.pageThickness;
+  topCoverPivot = null; ridgeMeshes = [];
   const mkPage = side => {
     const pivot = new THREE.Group(); root.add(pivot);
     const geo = new THREE.BoxGeometry(W, T, D);
@@ -174,7 +177,11 @@ function buildSpread(cart) {
   };
   pagePivots = { left: mkPage('left'), right: mkPage('right') };
   const cover = new THREE.Mesh(new THREE.BoxGeometry(W * 2 + 0.16, 0.02, D + 0.16), mats.mat(b.leftPage.backColor));
-  cover.position.y = -0.012; cover.receiveShadow = true; root.add(cover);
+  cover.position.y = -0.215; cover.receiveShadow = true; root.add(cover);
+  // The page block (v0.31.0): a closed book is a slab — page edges under
+  // the spread, back cover beneath — exactly the user's reference photo.
+  const pageBlock = new THREE.Mesh(new THREE.BoxGeometry(W * 2 - 0.04, 0.20, D - 0.04), mats.edge);
+  pageBlock.position.y = -0.105; pageBlock.receiveShadow = true; root.add(pageBlock);
   // Page stacks and back-edge paper ridges belong to the book itself.
   // (The under-board "mat", its gold trim and the hanging star ornaments
   // were removed in v0.30.0 — one book, no set dressing.)
@@ -187,7 +194,7 @@ function buildSpread(cart) {
     const ridgeMat = mats.mat(shade(spec.frontColor));
     [[-0.3, 0.34], [0, 0.52], [0.3, 0.4]].forEach(([fx, h]) => {
       const r = new THREE.Mesh(triGeo(h), ridgeMat);
-      r.scale.x = W * 0.34; r.position.set(cx + fx * W, T, -D / 2 + 0.14); r.castShadow = true; pivot.add(r);
+      r.scale.x = W * 0.34; r.position.set(cx + fx * W, T, -D / 2 + 0.14); r.castShadow = true; pivot.add(r); ridgeMeshes.push(r);
     });
   }
   ornaments = [];
@@ -200,8 +207,24 @@ function buildSpread(cart) {
     const tex = new THREE.TextureLoader().load(artUrl); tex.colorSpace = THREE.SRGBColorSpace;
     const pic = new THREE.Mesh(new THREE.PlaneGeometry(2.72, 3.4), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95 }));
     pic.receiveShadow = true; g.add(pic);
-    g.position.set(0, 0.10, 0); g.rotation.x = -0.05 - Math.PI / 2; // closed-cover pose; setSpreadT drives it from here
+    g.position.set(0, -0.06, 0); g.quaternion.copy(Q_BACK_FLAT); // folded flat inside the closed book; setSpreadT raises it as the spread opens
     root.add(g); backdropCard = g; manager.track(tex);
+  }
+  // The rigid front cover (v0.31.0): a closed book is a closed book — a
+  // stiff board lying flush over the page block, its face carrying the
+  // spread's back picture (user instruction). It turns from left to
+  // right on the right-hand spine as the spread opens (see setSpreadT).
+  {
+    const bw = W * 2 + 0.16, bd = D + 0.16, pivot = new THREE.Group();
+    pivot.position.set(bw / 2, 0.0225, 0);
+    const boardMesh = new THREE.Mesh(new THREE.BoxGeometry(bw, 0.045, bd), mats.mat(b.leftPage.backColor));
+    boardMesh.position.x = -bw / 2; boardMesh.castShadow = boardMesh.receiveShadow = true; pivot.add(boardMesh);
+    if (artUrl) {
+      const ctex = new THREE.TextureLoader().load(artUrl); ctex.colorSpace = THREE.SRGBColorSpace; manager.track(ctex);
+      const cpic = new THREE.Mesh(new THREE.PlaneGeometry(2.55, 3.19), new THREE.MeshStandardMaterial({ map: ctex, roughness: 0.95 }));
+      cpic.rotation.x = -Math.PI / 2; cpic.position.set(-bw / 2, 0.0235, 0); pivot.add(cpic);
+    }
+    root.add(pivot); topCoverPivot = pivot;
   }
   const pieceKind = { v_fold: 'vfold', parallelogram_link: 'prop', pull_tab: 'tab' };
   const pieceUsed = new Set();
@@ -338,16 +361,38 @@ function setSpreadT(t, instant = false) {
     c.pivot.rotation.z = Math.sin(spreadT * Math.PI * 3 + c.phase) * 0.04 * sway;
   }
 
-  if (backdropCard) {
-    // The backdrop picture is the closed page's COVER (user instruction
-    // 2026-12-16): at t=0 it lies face-up over the spread like a book
-    // cover; as the page opens it lifts in an arc and settles standing
-    // behind the stage (its long-standing open pose). The cover moves
-    // first (done by t=0.5) so it clears the rising gimmicks.
-    const u0 = Math.min(1, Math.max(0, spreadT / 0.5)), u = u0 * u0 * (3 - 2 * u0);
-    backdropCard.position.set(0, 0.10 + (1.55 - 0.10) * u + Math.sin(u * Math.PI) * 1.05, -1.78 * u);
-    backdropCard.rotation.x = -0.05 - (Math.PI / 2) * (1 - u);
+  if (topCoverPivot) {
+    // The rigid cover turns from left to right on the right-hand spine
+    // (user instruction 2026-12-16): one stiff board, flat throughout,
+    // swung fully over by t=0.4 to lie face-down beside the book.
+    const u0 = Math.min(1, Math.max(0, spreadT / 0.4)), u = u0 * u0 * (3 - 2 * u0);
+    topCoverPivot.rotation.z = -Math.PI * u;
   }
+  if (backdropCard) {
+    // The back picture is folded flat inside the closed book (long axis
+    // along the spread, the only pose that fits inside the book's own
+    // volume — a lowered panel would dangle under a book that floats
+    // with nothing beneath it). As the spread opens it swings back and
+    // rises into its standing pose behind the stage.
+    const v0 = Math.min(1, Math.max(0, (spreadT - 0.25) / 0.75)), v = v0 * v0 * (3 - 2 * v0);
+    backdropCard.quaternion.slerpQuaternions(Q_BACK_FLAT, Q_BACK_STAND, v);
+    if (v < 0.45) { const w = v / 0.45; backdropCard.position.set(0, -0.06 + w * 0.41, -1.5 * w); }
+    else { const w = (v - 0.45) / 0.55; backdropCard.position.set(0, 0.35 + w * 1.2, -1.5 - 0.28 * w); }
+  }
+  for (const r of ridgeMeshes) r.scale.y = Math.max(0.001, Math.min(1, spreadT / 0.25)); // page ridges stay inside the closed book
+  // A closed book shows no insides (user's reference photo): nothing of
+  // the spread is visible until the cover starts to swing open.
+  const insidesVisible = spreadT > 0.03;
+  for (const c of controllers) if (c.group) c.group.visible = insidesVisible;
+  for (const c of characters) if (c.group) c.group.visible = insidesVisible;
+  // Risers and characters are plain records, not scene objects: the flag
+  // must land on their THREE groups (riser group = the pivot's parent),
+  // or the die-cut planes stay standing inside the closed book.
+  for (const r of risers) if (r.pivot && r.pivot.parent) r.pivot.parent.visible = insidesVisible;
+  // The folded backdrop is larger than the book's own footprint: while
+  // the book is closed (or barely opening) its frame corners poke out
+  // of the slab, so it stays hidden until it actually starts to rise.
+  if (backdropCard) backdropCard.visible = spreadT > 0.24;
   if (instant) sound.resetSpreadTracker(spreadT);
 }
 
