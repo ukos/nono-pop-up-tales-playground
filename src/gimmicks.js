@@ -185,6 +185,128 @@ export const GIMMICK_REGISTRY = {
       hitMeshes: [panel] };
   },
 };
+// Signature-gimmick piece: a die-cut plane when art is wired, a plain paper
+// card otherwise (headless tests build cartridges without textures).
+function sigPiece(THREE, h, aspect, tex, mats, fallback = '#e8dcc2') {
+  if (tex) return diePlane(THREE, h * aspect, h, tex);
+  return planeCard(THREE, h * aspect, h, fallback, fallback, mats);
+}
+
+Object.assign(GIMMICK_REGISTRY, {
+  // Drifts sideways with the opening, then (optionally) splits into two
+  // hinged halves with a core piece appearing between them. Story 2:
+  // peach (drift+split+core), Onigashima gate (split only), treasure
+  // boat (drift only, whole piece).
+  drift_split(THREE, spec, mats) {
+    const p = spec.params, sig = spec.sig || {}, group = new THREE.Group();
+    group.position.set(...spec.anchor);
+    const rig = new THREE.Group(); group.add(rig);
+    const H = p.height ?? 0.95;
+    const hits = [];
+    let leftPivot = null, rightPivot = null, core = null, whole = null;
+    if (sig.left && sig.right) {
+      const mkHalf = (tex, aspect, sign) => {
+        const pivot = new THREE.Group(); pivot.position.set(0, 0, 0.001);
+        const m = sigPiece(THREE, H, aspect, tex, mats);
+        m.position.set(sign * (H * aspect) / 2, H / 2, 0);
+        pivot.add(m); rig.add(pivot); hits.push(m);
+        return pivot;
+      };
+      leftPivot = mkHalf(sig.left, sig.leftAspect || 0.45, -1);
+      rightPivot = mkHalf(sig.right, sig.rightAspect || 0.45, 1);
+      if (sig.core) {
+        core = sigPiece(THREE, H * 0.66, sig.coreAspect || 0.9, sig.core, mats);
+        core.position.set(0, (H * 0.66) / 2, 0.02); core.visible = false;
+        rig.add(core); hits.push(core);
+      }
+    } else {
+      // Whole-piece drift (treasure boat), or a plain fallback when no art
+      // is wired (headless tests build cartridges without textures).
+      whole = sigPiece(THREE, H, sig.wholeAspect || 1, sig.whole, mats);
+      whole.position.set(0, H / 2, 0); rig.add(whole); hits.push(whole);
+    }
+    return { id: spec.id, spec, group, focusPreset: spec.interactive?.focusPreset,
+      update(t, interaction) { const k = gimmickTransform(spec, t, interaction);
+        rig.position.x = (p.fromX ?? 0) + ((p.toX ?? 0) - (p.fromX ?? 0)) * k.driftU;
+        rig.position.y = k.bobY || 0;
+        if (leftPivot) { const s = k.splitU, open = s * 0.62, sc = Math.min(s, 1);
+          leftPivot.rotation.y = -open; rightPivot.rotation.y = open;
+          leftPivot.position.x = -sc * 0.10; rightPivot.position.x = sc * 0.10;
+          if (core) { const cs = 0.35 + 0.65 * sc; core.scale.setScalar(cs); core.visible = sc > 0.02; }
+        } },
+      hitMeshes: hits };
+  },
+  // The wolf's jaw scissors open; the ear and the eye pop out in sequence
+  // (the tale's "what big ears / what big eyes" as a mechanism). Story 6.
+  jaw_open(THREE, spec, mats) {
+    const p = spec.params, sig = spec.sig || {}, group = new THREE.Group();
+    group.position.set(...spec.anchor);
+    const H = p.headH ?? 1.05, hits = [];
+    const upperH = H * 0.68, upperW = upperH * (sig.upperAspect || 1);
+    // A plain paper strut carries the head (the standard pop-up support,
+    // hidden behind the head itself).
+    const strut = planeCard(THREE, 0.17, H - upperH + 0.14, '#e8dcc2', '#d9c9a8', mats);
+    strut.position.set(upperW * 0.18, (H - upperH + 0.14) / 2, -0.06); group.add(strut);
+    const upper = sigPiece(THREE, upperH, sig.upperAspect || 1, sig.upper, mats);
+    upper.position.set(0, H - upperH / 2, 0); group.add(upper); hits.push(upper);
+    const ear = sigPiece(THREE, H * 0.34, sig.earAspect || 0.77, sig.ear, mats);
+    ear.position.set(-upperW * 0.16, H * 0.34, -0.014); group.add(ear); hits.push(ear);
+    const jawPivot = new THREE.Group();
+    jawPivot.position.set(upperW * 0.30, H - upperH + 0.10, 0.004); group.add(jawPivot);
+    const jawH = H * 0.26, jawW = jawH * (sig.jawAspect || 2.2);
+    const jaw = sigPiece(THREE, jawH, sig.jawAspect || 2.2, sig.jaw, mats);
+    jaw.position.set(-jawW * 0.36, -jawH / 2 + 0.02, 0); jawPivot.add(jaw); hits.push(jaw);
+    const eye = sigPiece(THREE, H * 0.21, sig.eyeAspect || 1, sig.eye, mats);
+    eye.position.set(-upperW * 0.13, H * 0.62, 0.016); eye.visible = false;
+    group.add(eye); hits.push(eye);
+    return { id: spec.id, spec, group, focusPreset: spec.interactive?.focusPreset,
+      update(t, interaction) { const k = gimmickTransform(spec, t, interaction);
+        jawPivot.rotation.z = k.jawU * deg(p.jawDeg ?? 36);
+        ear.position.y = H * 0.34 + k.earU * H * 0.52;
+        eye.visible = k.eyeU > 0.03;
+        eye.scale.setScalar(0.5 + 0.5 * k.eyeU); },
+      hitMeshes: hits };
+  },
+  // Ships lean together in the south-east wind; then flames ignite ship
+  // to ship with a phase lag (causality as a mechanism). Story 8.
+  wind_ignite(THREE, spec, mats) {
+    const p = spec.params, sig = spec.sig || {}, group = new THREE.Group();
+    group.position.set(...spec.anchor);
+    const heights = p.shipH || [0.62];
+    const xs = heights.length === 1 ? [0] : heights.map((_, i) => (i - (heights.length - 1) / 2) * 0.92);
+    const hits = [], ships = [];
+    heights.forEach((sh, i) => {
+      const rig = new THREE.Group(); rig.position.set(xs[i], 0, i === 1 ? 0 : 0.10); group.add(rig);
+      const ship = sigPiece(THREE, sh, (sig.shipAspects || [])[i] || 1.2, (sig.ships || [])[i], mats);
+      ship.position.set(0, sh / 2, 0); rig.add(ship); hits.push(ship);
+      let flame = null;
+      if (sig.flame) {
+        flame = sigPiece(THREE, sh * 0.9, sig.flameAspect || 0.85, sig.flame, mats);
+        flame.position.set(0.04, sh * 0.66 + (sh * 0.9) / 2, 0.012); flame.visible = false;
+        rig.add(flame); hits.push(flame);
+      }
+      let flag = null;
+      if (sig.flag && i === Math.floor(heights.length / 2)) {
+        flag = sigPiece(THREE, sh * 0.85, sig.flagAspect || 0.5, sig.flag, mats);
+        flag.position.set(0.16, sh + (sh * 0.85) / 2 - 0.06, 0.006);
+        rig.add(flag); hits.push(flag);
+      }
+      ships.push({ rig, flame, flag });
+    });
+    return { id: spec.id, spec, group, focusPreset: spec.interactive?.focusPreset,
+      update(t, interaction) { const k = gimmickTransform(spec, t, interaction);
+        ships.forEach((s, i) => {
+          s.rig.rotation.z = -k.leanU * deg(6);
+          if (s.flame) { const fu = (k.flames || [])[i] || 0;
+            const sc = fu * (1 + 0.07 * Math.sin(t * 43 + i * 2.3));
+            s.flame.visible = sc > 0.02; s.flame.scale.setScalar(Math.max(sc, 0.001));
+            s.flame.rotation.z = -k.leanU * 0.30; }
+          if (s.flag) s.flag.rotation.z = -k.leanU * 0.20;
+        }); },
+      hitMeshes: hits };
+  },
+});
+
 export function buildGimmick(THREE, spec, mats) {
   const b = GIMMICK_REGISTRY[spec.type];
   if (!b) throw new Error(`unregistered gimmick type: ${spec.type}`);

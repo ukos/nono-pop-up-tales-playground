@@ -165,11 +165,11 @@
     },
     {
       "id": "story_08_s6_link",
-      "type": "parallelogram_link",
+      "type": "wind_ignite",
       "anchor": [
-        0.5,
-        0.036,
-        1.0
+        0,
+        0.02,
+        0.98
       ],
       "range": [
         0.22,
@@ -177,59 +177,19 @@
       ],
       "easing": "easeOutCubic",
       "params": {
-        "armLength": 0.74,
-        "armSpacingZ": 0.34,
-        "closedPitchDeg": 86,
-        "openPitchDeg": 14,
-        "keepPropLevel": true,
-        "armAColor": "#6e3a24",
-        "armBColor": "#e86a2b"
-      },
-      "prop": {
-        "parts": [
-          {
-            "size": [
-              0.95,
-              0.2,
-              0.36
-            ],
-            "pivotOffset": [
-              0,
-              0.12,
-              0
-            ],
-            "frontColor": "#6e3a24",
-            "backColor": "#6e3a24"
-          },
-          {
-            "size": [
-              0.06,
-              0.72,
-              0.06
-            ],
-            "pivotOffset": [
-              0,
-              0.55,
-              0
-            ],
-            "frontColor": "#4e2a1a",
-            "backColor": "#4e2a1a"
-          },
-          {
-            "size": [
-              0.52,
-              0.56,
-              0.04
-            ],
-            "pivotOffset": [
-              0.12,
-              0.62,
-              0
-            ],
-            "frontColor": "#e86a2b",
-            "backColor": "#e86a2b"
-          }
-        ]
+        "shipH": [
+          0.58,
+          0.7,
+          0.58
+        ],
+        "leanRange": [
+          0.1,
+          0.42
+        ],
+        "ignite": true,
+        "igniteStart": 0.5,
+        "igniteStep": 0.13,
+        "igniteDur": 0.18
       },
       "interactive": {
         "focusPreset": "story_08_s6_link",

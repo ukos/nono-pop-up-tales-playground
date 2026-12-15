@@ -165,11 +165,11 @@
     },
     {
       "id": "story_06_s4_link",
-      "type": "parallelogram_link",
+      "type": "jaw_open",
       "anchor": [
-        0.5,
-        0.036,
-        1.0
+        0.2,
+        0.03,
+        0.92
       ],
       "range": [
         0.22,
@@ -177,72 +177,19 @@
       ],
       "easing": "easeOutCubic",
       "params": {
-        "armLength": 0.74,
-        "armSpacingZ": 0.34,
-        "closedPitchDeg": 86,
-        "openPitchDeg": 14,
-        "keepPropLevel": true,
-        "armAColor": "#9c6a41",
-        "armBColor": "#6e3b2e"
-      },
-      "prop": {
-        "parts": [
-          {
-            "size": [
-              1.12,
-              0.026,
-              0.54
-            ],
-            "pivotOffset": [
-              0,
-              0.013,
-              0
-            ],
-            "frontColor": "#d9ccb8",
-            "backColor": "#b8ab97"
-          },
-          {
-            "size": [
-              0.74,
-              0.62,
-              0.44
-            ],
-            "pivotOffset": [
-              0,
-              0.336,
-              0
-            ],
-            "frontColor": "#9c6a41",
-            "backColor": "#9c6a41"
-          },
-          {
-            "size": [
-              0.88,
-              0.18,
-              0.5
-            ],
-            "pivotOffset": [
-              0,
-              0.736,
-              0
-            ],
-            "frontColor": "#6e3b2e",
-            "backColor": "#6e3b2e"
-          },
-          {
-            "size": [
-              0.22,
-              0.34,
-              0.22
-            ],
-            "pivotOffset": [
-              0.24,
-              0.996,
-              -0.06
-            ],
-            "frontColor": "#7a4a35",
-            "backColor": "#7a4a35"
-          }
+        "headH": 1.28,
+        "jawDeg": 24,
+        "jawRange": [
+          0.3,
+          0.92
+        ],
+        "earRange": [
+          0.45,
+          0.72
+        ],
+        "eyeRange": [
+          0.58,
+          0.85
         ]
       },
       "interactive": {

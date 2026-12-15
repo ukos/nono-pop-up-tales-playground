@@ -56,6 +56,32 @@ export function gimmickTransform(spec, t, interaction = {}) {
         + (active ? deg(spec.interactive?.extraAngleDeg || 0) : 0);
       return { u, angleRad: angle };
     }
+    // Signature gimmicks (2026-12-15): per-story mechanisms, several spreads
+    // per story. All phases are pure functions of t; a tap nudges the main
+    // phase forward, like the other types' tap deltas.
+    case 'drift_split': {
+      const driftU = easingByName(spec.easing)(rangeProgress(t, p.driftRange || [0.08, 0.55]));
+      let splitU = p.splitRange ? EASINGS.smoothstep(rangeProgress(t, p.splitRange)) : 0;
+      // A tap overshoots the split a little (may exceed 1; the builder
+      // clamps the parts that must stay in range).
+      if (active) splitU += 0.18;
+      return { u, driftU, splitU, bobY: Math.sin(driftU * Math.PI) * (p.bobAmp ?? 0) };
+    }
+    case 'jaw_open': {
+      let jawU = EASINGS.smoothstep(rangeProgress(t, p.jawRange || [0.3, 0.92]));
+      if (active) jawU += 0.18; // tap overshoot, as above
+      return { u, jawU,
+        earU: EASINGS.smoothstep(rangeProgress(t, p.earRange || [0.45, 0.72])),
+        eyeU: EASINGS.smoothstep(rangeProgress(t, p.eyeRange || [0.58, 0.85])) };
+    }
+    case 'wind_ignite': {
+      let leanU = EASINGS.smoothstep(rangeProgress(t, p.leanRange || [0.12, 0.45]));
+      if (active) leanU += 0.12; // tap overshoot, as above
+      const flames = [0, 1, 2].map(i => (p.ignite
+        ? EASINGS.easeOutCubic(rangeProgress(t, [(p.igniteStart ?? 0.5) + i * (p.igniteStep ?? 0.13), (p.igniteStart ?? 0.5) + i * (p.igniteStep ?? 0.13) + (p.igniteDur ?? 0.16)]))
+        : 0));
+      return { u, leanU, flames };
+    }
     default: throw new Error(`unknown gimmick type: ${spec.type}`);
   }
 }

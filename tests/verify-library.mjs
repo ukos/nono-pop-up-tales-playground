@@ -15,11 +15,39 @@ let count = 0;
 for (const story of lib.stories) for (let idx = 0; idx < story.spreadCount; idx++) {
   const delivered = lib.spreads[`${story.id}:${idx}`];
   const c = JSON.parse(readFileSync(new URL(`../cartridges/${delivered.cartridgeId}.json`, import.meta.url)));
-  // data fidelity vs delivered definition (excluding our implementation-side text field)
-  const { text, ...rest } = c; assert.deepEqual(rest, delivered, `${delivered.cartridgeId}: integrated data must equal delivered data`);
+  // Data fidelity vs the delivered definition, excluding the implementation-
+  // side text field AND the documented intentional divergences:
+  //  - meta.defaultSpreadT: all spreads open fully since v0.14.1 (user order)
+  //  - parallelogram_link anchors: restaged forward/off-centre in v0.15.0
+  //  - signature gimmicks (v0.16.0): the link slot of 8 spreads became a
+  //    per-story signature type (type/params/anchor/prop all differ by design)
+  const SIG = ['drift_split', 'jaw_open', 'wind_ignite'];
+  const norm = (cart, isDelivered) => {
+    const x = JSON.parse(JSON.stringify(cart)); delete x.text;
+    if (x.meta) delete x.meta.defaultSpreadT;
+    for (const g of x.gimmicks || []) {
+      if (g.type === 'parallelogram_link') delete g.anchor;
+      if (!isDelivered && SIG.includes(g.type)) { g.type = 'signature'; delete g.params; delete g.anchor; delete g.prop; }
+      if (isDelivered) { /* delivered side keeps its link for the id match below */ }
+    }
+    return x;
+  };
+  const cn = norm(c, false), dn = norm(delivered, true);
+  // align: a signature-swapped slot corresponds to the delivered link slot
+  dn.gimmicks = dn.gimmicks.map((g, i) => {
+    if (cn.gimmicks[i] && cn.gimmicks[i].type === 'signature' && g.type === 'parallelogram_link') {
+      const x = { ...g, type: 'signature' }; delete x.params; delete x.anchor; delete x.prop; return x;
+    }
+    return g;
+  });
+  assert.deepEqual(cn, dn, `${delivered.cartridgeId}: integrated data must equal delivered data (outside documented divergences)`);
   assert.equal(c.meta.storyId, story.id); assert.equal(c.meta.spreadIndex, idx);
   assert.equal(c.gimmicks.length, 4);
-  assert.deepEqual(c.gimmicks.map(g => g.type).sort(), [...TYPES].sort());
+  const typeSet = c.gimmicks.map(g => g.type).sort();
+  const sigCount = typeSet.filter(t => SIG.includes(t)).length;
+  assert.ok(sigCount <= 1, `${delivered.cartridgeId}: at most one signature slot per spread in this round`);
+  const expectedClassic = sigCount ? TYPES.filter(t => t !== 'parallelogram_link') : TYPES;
+  assert.deepEqual(typeSet.filter(t => !SIG.includes(t)), [...expectedClassic].sort(), `${delivered.cartridgeId}: non-signature slots keep the classic types`);
   for (const g of c.gimmicks) {
     assert.ok(c.camera.focusPresets[g.interactive.focusPreset], `${c.cartridgeId}/${g.id}`);
     assert.ok(g.range[0] >= 0 && g.range[1] <= 1 && g.range[0] < g.range[1]);
@@ -38,7 +66,12 @@ for (let sIdx = 1; sIdx <= 10; sIdx++) {
   for (let n = 3; n <= 6; n++) {
     const c = JSON.parse(readFileSync(new URL(`../cartridges/${sid}_spread_${String(n).padStart(2, '0')}.json`, import.meta.url)));
     assert.equal(c.schemaVersion, '1.2.0'); assert.equal(c.meta.storyId, sid); assert.equal(c.meta.spreadIndex, n - 1);
-    assert.equal(c.gimmicks.length, 4); assert.deepEqual(c.gimmicks.map(g => g.type).sort(), [...TYPES].sort());
+    assert.equal(c.gimmicks.length, 4);
+    // Same signature allowance as the delivered spreads (v0.16.0).
+    const cTypes = c.gimmicks.map(g => g.type).sort();
+    const cSig = cTypes.filter(t => ['drift_split', 'jaw_open', 'wind_ignite'].includes(t)).length;
+    assert.ok(cSig <= 1, `${c.cartridgeId}: at most one signature slot per spread in this round`);
+    assert.deepEqual(cTypes.filter(t => !['drift_split', 'jaw_open', 'wind_ignite'].includes(t)), [...(cSig ? TYPES.filter(t => t !== 'parallelogram_link') : TYPES)].sort(), `${c.cartridgeId}: non-signature slots keep the classic types`);
     assert.equal(new Set(c.gimmicks.map(g => g.id)).size, 4, `${c.cartridgeId}: gimmick ids unique`);
     for (const g of c.gimmicks) assert.ok(c.camera.focusPresets[g.interactive.focusPreset], `${c.cartridgeId}/${g.id}`);
     assert.ok(c.title && c.text.caption, `${c.cartridgeId}: title and caption present`);

@@ -9,7 +9,10 @@ const cache = new Map();
 const mats = { mat(c) { if (!cache.has(c)) cache.set(c, new THREE.MeshStandardMaterial({ color: c })); return cache.get(c); }, edge: new THREE.MeshStandardMaterial({ color: 0xe8dcc2 }) };
 const carts = readdirSync(new URL('../cartridges/', import.meta.url)).filter(f => f.endsWith('.json')).sort().map(f => JSON.parse(readFileSync(new URL(`../cartridges/${f}`, import.meta.url))));
 assert.equal(carts.length, 60, 'all 60 cartridges are build-tested');
-for (const cart of carts) for (const spec of cart.gimmicks) {
+const SIG_TYPES = ['drift_split', 'jaw_open', 'wind_ignite'];
+const dummySig = () => { const tex = new THREE.Texture(); tex.needsUpdate = true; return { tex, sig: { left: tex, right: tex, core: tex, whole: tex, upper: tex, jaw: tex, ear: tex, eye: tex, flame: tex, flag: tex, ships: [tex, tex, tex], shipAspects: [1.2, 1.2, 1.2] } }; };
+for (const cart of carts) for (const spec0 of cart.gimmicks) {
+  const spec = SIG_TYPES.includes(spec0.type) ? { ...spec0, sig: dummySig().sig } : spec0;
   const c = buildGimmick(THREE, spec, mats);
   assert.ok(c.group && c.hitMeshes.length > 0, spec.id);
   const snap = t => { c.update(t, {}); const all = []; c.group.traverse(o => all.push([o.position.toArray(), o.rotation.toArray()])); return JSON.stringify([c.group.position.toArray(), ...all]); };
@@ -26,6 +29,17 @@ for (const cart of carts) for (const spec of cart.gimmicks) {
 // stand over the whole prop, not on a thin lintel part.
 for (const cart of carts) for (const spec of cart.gimmicks) {
   const tex = new THREE.Texture(); tex.needsUpdate = true;
+  // Signature gimmicks take their art via spec.sig (die-cut pieces whose
+  // plane aspect comes from the baked texture's own aspect), not artTex.
+  if (SIG_TYPES.includes(spec.type)) {
+    const d = dummySig();
+    const c = buildGimmick(THREE, { ...spec, sig: d.sig }, mats);
+    const planes = [];
+    c.group.traverse(o => { if (o.isMesh && o.material?.map === d.tex) planes.push(o); });
+    assert.ok(planes.length >= 1, `${spec.id} must carry its signature art`);
+    for (const pl of planes) assert.ok(pl.material.map.repeat.x === 1 && pl.material.map.repeat.y === 1, `${spec.id} die art must not be cropped or stretched`);
+    continue;
+  }
   const c = buildGimmick(THREE, { ...spec, artTex: tex }, mats);
   const planes = [];
   c.group.traverse(o => { if (o.isMesh && o.material?.map?.repeat && o.geometry?.parameters?.width) planes.push(o); });

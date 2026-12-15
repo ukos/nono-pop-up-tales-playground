@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
-import { applyKinematics } from './kinematics.js';
+import { applyKinematics, rangeProgress, EASINGS, deg } from './kinematics.js';
 import { buildGimmick } from './gimmicks.js';
 import { CameraRig } from './cameraRig.js';
 import { PaperSoundEngine } from './sound.js';
@@ -10,6 +10,37 @@ import { GimmickInteractionController } from './interaction.js';
 import { IntroSequenceController } from './intro.js';
 import { ScenePlayer } from './scene.js';
 import { DIE_DIMS } from './dieTrim.js';
+import { SIG_DIMS } from './sigTrim.js';
+import { DRESS_DIMS } from './dressTrim.js';
+
+// Signature gimmicks (2026-12-15, several spreads per story): which art
+// each signature cartridge uses. Pieces are die-cut PNGs; ship/whole
+// pieces reuse other spreads' prop art.
+const SIG_ART = {
+  story_02_spread_01: { type: 'drift_split', pieces: { left: 'sig_s02_peach_left', right: 'sig_s02_peach_right', core: 'sig_s02_peach_core' } },
+  story_02_spread_05: { type: 'drift_split', pieces: { left: 'sig_s02_gate_left', right: 'sig_s02_gate_right' } },
+  story_02_spread_06: { type: 'drift_split', wholeProp: 'story_02_spread_06' },
+  story_06_spread_04: { type: 'jaw_open', pieces: { upper: 'sig_s06_wolf_upper', jaw: 'sig_s06_wolf_jaw', ear: 'sig_s06_wolf_ear', eye: 'sig_s06_wolf_eye' } },
+  story_06_spread_05: { type: 'jaw_open', pieces: { upper: 'sig_s06_wolf_upper', jaw: 'sig_s06_wolf_jaw', ear: 'sig_s06_wolf_ear', eye: 'sig_s06_wolf_eye' } },
+  story_08_spread_03: { type: 'wind_ignite', shipProps: ['story_08_spread_03'] },
+  story_08_spread_05: { type: 'wind_ignite', shipProps: ['story_08_spread_01', 'story_08_spread_02', 'story_08_spread_04'], flag: 'sig_s08_flag' },
+  story_08_spread_06: { type: 'wind_ignite', shipProps: ['story_08_spread_01', 'story_08_spread_02', 'story_08_spread_04'], flag: 'sig_s08_flag', flame: 'sig_s08_flame' },
+};
+// Foreground dressing (user-delivered 2026-12-15): two small die-cut
+// pieces stand at the front corners of every spread — the foreground
+// layer of a real pop-up spread. [left, right, height] per story.
+const DRESSING = {
+  story_01: ['dress_grass', 'dress_fence', 0.42],
+  story_02: ['dress_waves', 'dress_pine', 0.44],
+  story_03: ['dress_rock', 'dress_pine', 0.46],
+  story_04: ['dress_bush', 'dress_rock', 0.42],
+  story_05: ['dress_tree', 'dress_flowers', 0.46],
+  story_06: ['dress_flowers', 'dress_tree', 0.44],
+  story_07: ['dress_flowers', 'dress_bush', 0.42],
+  story_08: ['dress_waves', 'dress_rock', 0.42],
+  story_09: ['dress_tree', 'dress_grass', 0.44],
+  story_10: ['dress_bush', 'dress_books', 0.42],
+};
 
 const CATALOGUE = [
   { id: 'story_01', title: '1: 三匹の子豚', spreads: ['cartridges/story_01_spread_01.json', 'cartridges/story_01_spread_02.json', 'cartridges/story_01_spread_03.json', 'cartridges/story_01_spread_04.json', 'cartridges/story_01_spread_05.json', 'cartridges/story_01_spread_06.json'] },
@@ -56,7 +87,7 @@ const textures = makePaperTextures(THREE);
 manager.markShared(textures.roughnessMap); manager.markShared(textures.bumpMap);
 const mats = paperMaterialFactory(THREE, textures);
 manager.markShared(mats.edge);
-let controllers = [], pagePivots = null, currentCartridge = null, spreadT = 0, autoplay = false, ornaments = [];
+let controllers = [], pagePivots = null, currentCartridge = null, spreadT = 0, autoplay = false, ornaments = [], dressing = [];
 let scenePlayer = null, currentSceneId = null;
 let backdropCard = null;
 // Delivered backdrop art (instruction doc 2026-12-15): one framed picture card per
@@ -146,8 +177,19 @@ function buildSpread(cart) {
   }
   const pieceKind = { v_fold: 'vfold', parallelogram_link: 'prop', pull_tab: 'tab' };
   const pieceUsed = new Set();
+  const loadTex = url => { const t = new THREE.TextureLoader().load(url); t.colorSpace = THREE.SRGBColorSpace; manager.track(t); return t; };
   controllers = (cart.gimmicks || []).map(spec0 => {
     let spec = spec0;
+    const sigCfg = SIG_ART[cart.cartridgeId];
+    if (sigCfg && spec0.type === sigCfg.type) {
+      const sig = {};
+      for (const [k, name] of Object.entries(sigCfg.pieces || {})) { sig[k] = loadTex(`art/pieces/${name}.png`); sig[k + 'Aspect'] = SIG_DIMS[name] || 1; }
+      if (sigCfg.wholeProp) { const d = DIE_DIMS[sigCfg.wholeProp]; sig.whole = loadTex(`art/pieces/${sigCfg.wholeProp}_prop.png`); sig.wholeAspect = d ? d[0] / d[1] : 1; }
+      if (sigCfg.shipProps) { sig.ships = sigCfg.shipProps.map(id => loadTex(`art/pieces/${id}_prop.png`)); sig.shipAspects = sigCfg.shipProps.map(id => { const d = DIE_DIMS[id]; return d ? d[0] / d[1] : 1.2; }); }
+      if (sigCfg.flame) { sig.flame = loadTex(`art/pieces/${sigCfg.flame}.png`); sig.flameAspect = SIG_DIMS[sigCfg.flame] || 0.85; }
+      if (sigCfg.flag) { sig.flag = loadTex(`art/pieces/${sigCfg.flag}.png`); sig.flagAspect = SIG_DIMS[sigCfg.flag] || 0.5; }
+      spec = { ...spec0, sig };
+    }
     const kind = pieceKind[spec0.type];
     const storyId = cart.cartridgeId.split('_spread_')[0];
     if (spec0.type === 'flap' && FLAP_ART[storyId] && !pieceUsed.has('flap')) {
@@ -174,6 +216,22 @@ function buildSpread(cart) {
     }
     const c = buildGimmick(THREE, spec, mats); root.add(c.group); c.group.traverse(o => { o.userData.gimmickId = spec.id; }); return c;
   });
+  // foreground dressing: two die-cut pieces on tent folds at the front
+  // corners; they lie flat toward the reader at t=0 and stand at t=1.
+  dressing = [];
+  const dressCfg = DRESSING[cart.cartridgeId.split('_spread_')[0]];
+  if (dressCfg) {
+    [['left', dressCfg[0]], ['right', dressCfg[1]]].forEach(([side, name]) => {
+      const tex = loadTex(`art/pieces/${name}.png`);
+      const h = dressCfg[2], w = h * (DRESS_DIMS[name] || 1.4);
+      const g = new THREE.Group(); g.position.set(side === 'left' ? -1.38 : 1.38, 0.03, 1.30);
+      const pivot = new THREE.Group(); g.add(pivot);
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95, alphaTest: 0.45, side: THREE.DoubleSide }));
+      m.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.45 });
+      m.castShadow = true; m.receiveShadow = true; m.position.y = h / 2; pivot.add(m);
+      root.add(g); dressing.push({ pivot });
+    });
+  }
   // resource bookkeeping (design §5): geometries are owned; cached paper materials + edge + maps are shared
   root.traverse(o => { if (o.geometry) manager.track(o.geometry); });
   for (const m of mats.cache.values()) manager.markShared(m);
@@ -195,6 +253,7 @@ function setSpreadT(t, instant = false) {
   const k = applyKinematics(currentCartridge, spreadT, interactionProxy());
   pagePivots.left.rotation.z = -k.pages.left; pagePivots.right.rotation.z = k.pages.right;
   for (const c of controllers) c.update(spreadT, interactionProxy());
+  for (const d of dressing) d.pivot.rotation.x = deg(-84) * (1 - EASINGS.smoothstep(rangeProgress(spreadT, [0.35, 0.95])));
   for (const o of ornaments) o.rotation.z = Math.sin(spreadT * Math.PI + o.userData.phase) * 0.07;
   if (backdropCard) backdropCard.position.y = 0.3 + spreadT * 1.25;
   if (instant) sound.resetSpreadTracker(spreadT);

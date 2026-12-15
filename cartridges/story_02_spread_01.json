@@ -171,11 +171,11 @@
     },
     {
       "id": "giant_peach_link_02",
-      "type": "parallelogram_link",
+      "type": "drift_split",
       "anchor": [
-        -0.5,
-        0.036,
-        1.0
+        0,
+        0.03,
+        0.98
       ],
       "range": [
         0.24,
@@ -183,59 +183,18 @@
       ],
       "easing": "easeOutCubic",
       "params": {
-        "armLength": 0.72,
-        "armSpacingZ": 0.34,
-        "closedPitchDeg": 86,
-        "openPitchDeg": 15,
-        "keepPropLevel": true,
-        "armAColor": "#78a3b8",
-        "armBColor": "#8cb6ca"
-      },
-      "prop": {
-        "parts": [
-          {
-            "size": [
-              1.04,
-              0.024,
-              0.5
-            ],
-            "pivotOffset": [
-              0,
-              0.012,
-              0
-            ],
-            "frontColor": "#a8c7d6",
-            "backColor": "#86a6b5"
-          },
-          {
-            "size": [
-              0.62,
-              0.54,
-              0.44
-            ],
-            "pivotOffset": [
-              0,
-              0.294,
-              0
-            ],
-            "frontColor": "#f6b7be",
-            "backColor": "#d9939b"
-          },
-          {
-            "size": [
-              0.46,
-              0.22,
-              0.36
-            ],
-            "pivotOffset": [
-              0,
-              0.674,
-              0
-            ],
-            "frontColor": "#f296a2",
-            "backColor": "#cf7480"
-          }
-        ]
+        "height": 0.98,
+        "fromX": -1.05,
+        "toX": 0.05,
+        "driftRange": [
+          0.1,
+          0.55
+        ],
+        "splitRange": [
+          0.62,
+          0.97
+        ],
+        "bobAmp": 0.05
       },
       "interactive": {
         "focusPreset": "giant_peach",
