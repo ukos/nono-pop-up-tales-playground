@@ -17,7 +17,7 @@ for (const story of lib.stories) for (let idx = 0; idx < story.spreadCount; idx+
   const c = JSON.parse(readFileSync(new URL(`../cartridges/${delivered.cartridgeId}.json`, import.meta.url)));
   // Data fidelity vs the delivered definition, excluding the implementation-
   // side text field AND the documented intentional divergences:
-  //  - meta.defaultSpreadT: all spreads open fully since v0.14.1 (user order)
+  //  - meta.defaultSpreadT: stripped before comparison; the app-side default is CLOSED (t=0) since v0.25.0 (user order, reversing v0.14.1)
   //  - parallelogram_link anchors: restaged forward/off-centre in v0.15.0
   //  - signature gimmicks (v0.16.0): the link slot of 8 spreads became a
   //    per-story signature type (type/params/anchor/prop all differ by design)

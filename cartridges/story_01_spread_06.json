@@ -5,7 +5,7 @@
   "meta": {
     "storyId": "story_01",
     "spreadIndex": 5,
-    "defaultSpreadT": 1.0
+    "defaultSpreadT": 0
   },
   "book": {
     "pageWidth": 2.4,

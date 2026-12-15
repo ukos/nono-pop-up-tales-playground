@@ -369,7 +369,7 @@ async function openSpread(storyId, idx, { withIntro = false } = {}) {
   if (scenePlayer) { scenePlayer.dispose(); scenePlayer = null; currentSceneId = null; $('#sceneStage').hidden = true; canvas.style.display = ''; }
   const res = await nav.load(storyId, idx); if (!res) return;
   buildSpread(res.data); saveProgress(); updateCounters();
-  if (withIntro) intro.startOpening(res.data.meta.defaultSpreadT ?? 0.82); else { intro.phase = 'done'; setSpreadT(res.data.meta.defaultSpreadT ?? 0.82, true); }
+  if (withIntro) intro.startOpening(res.data.meta.defaultSpreadT ?? 0); else { intro.phase = 'done'; setSpreadT(res.data.meta.defaultSpreadT ?? 0, true); }
 }
 async function openScene(sceneId, { withIntro = false } = {}) {
   const book = await loadBook(); if (!book) return;
@@ -385,7 +385,7 @@ async function openScene(sceneId, { withIntro = false } = {}) {
   $('#btnPrev').disabled = idx <= 0; $('#btnNext').disabled = idx >= book.scenes.length - 1;
   document.querySelectorAll('.story-btn').forEach(b => b.classList.remove('is-active'));
   saveProgress(); updateCounters();
-  if (withIntro) intro.startOpening(1); else { intro.phase = 'done'; setSpreadT(1, true); }
+  if (withIntro) intro.startOpening(0); else { intro.phase = 'done'; setSpreadT(0, true); }
 }
 async function stepScene(dir) { const book = await loadBook(); if (!book || !currentSceneId) return; const idx = book.scenes.findIndex(x => x.sceneId === currentSceneId); const next = book.scenes[idx + dir]; if (next) openScene(next.sceneId, { withIntro: true }); }
 function updateNavUi() {

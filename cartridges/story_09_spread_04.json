@@ -5,7 +5,7 @@
   "meta": {
     "storyId": "story_09",
     "spreadIndex": 3,
-    "defaultSpreadT": 1.0,
+    "defaultSpreadT": 0,
     "emotions": {
       "劉備": {
         "wrath": 0.25,

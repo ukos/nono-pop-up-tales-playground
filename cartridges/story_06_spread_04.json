@@ -5,7 +5,7 @@
   "meta": {
     "storyId": "story_06",
     "spreadIndex": 3,
-    "defaultSpreadT": 1.0,
+    "defaultSpreadT": 0,
     "emotions": {
       "赤ずきん": {
         "wrath": 0.35,
