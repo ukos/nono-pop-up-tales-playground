@@ -158,3 +158,17 @@ After the provider rate limit cleared (user asked 「上限解けた？」; a si
 - Staging: hero stands beside the hero prop on every spread, partner joins from spread 3; the cast is the front-most layer (the pull-tab's standing card had been hiding partners behind a dark sliver — diagnosed by recolour test). Characters bob and tilt gently as pure functions of t.
 - Density pass (user feedback: too few objects, too much empty page): every spread now also carries 2 ground patches (the story's dressing pair laid nearly flat), 2 back set pieces (the story's own sibling-spread props at 0.54 height, back corners), and a second dressing pair at mid-side — all on tent folds rising in a cascade (ground -> set -> side -> front -> cast). Element count per spread roughly doubled.
 - Headless screenshots verified on story_01/03/07/10 samples: scenes read as populated sets; wolf and Juliet stand fully visible facing their heroes.
+
+## v0.32.0 (2026-12-16) — the cover belongs to the book's first spread only; arriving at a spread opens it by itself
+PREMISE: one picture book. The cover exists once, outside the book, at its beginning. A spread is a page, not a cover.
+- Fix 1 (`src/main.js`, `buildSpread`): the rigid front-cover block (board 4.96×0.045×3.36 + the spread's back picture, pivot on the right-hand spine) now runs only when `cart.cartridgeId === 'story_01_spread_01'`. The other 59 spreads build no cover (`topCoverPivot` stays null, so `setSpreadT` skips it).
+- Fix 2 (`src/main.js`, `openSpread`): the `defaultSpreadT` branch is gone; every arrival calls `intro.startOpening(1)` (t 0→1 in 1.65 s). All callers go through `openSpread` (めくる, TOC, story buttons, つづきから, はじめから, Play's auto page turn). `meta.defaultSpreadT` in the cartridge JSON is untouched (still 0, now unused by `openSpread`). `openScene` (DOM layer scenes) is untouched.
+- Unchanged: closed-book model (page block, back cover, folded backdrop, `setSpreadT` visibility gating, ridge scaling), Play read-through, slider, taps, return to title.
+- Version: title-screen label v0.31.0 → v0.32.0 (`index.html`). Files changed: `index.html`, `src/main.js`, `BUILD-NOTES.md` (this entry).
+- Checks (real Chrome + SwiftShader, three@0.160.0 served locally):
+  - Scene graph: a 4.96×0.045×3.36 board mesh exists on `story_01_spread_01` (1) and on `story_01_spread_02` (0) and `story_03_spread_03` (0).
+  - Auto open: `openSpread('story_01', 1)` with no input → spreadT 0.0001 (phase `opening`) → 0.38 → 1.0. `story_03` spread 3 also reached 1.0 untouched.
+  - Rendering looked at: spread_01 at t≈0 (closed book with the cover over the page block), t≈0.28 (cover swung off, spread rising), t=1 (fully open); spread_02 at t≈0.04, 0.76, 1.0.
+  - Tests: `verify.mjs`, `verify-library.mjs`, `verify-three.mjs` (240 gimmicks), `verify-scene.mjs` all pass; `node --check src/main.js` passes.
+- Known consequence: spreads other than the first have no cover, so at t≈0 they read as a flat page (insides hidden) that then rises, not as a closed book.
+- Not run: Play's automatic page-turn loop end to end (same `openSpread` path, but not played through in the browser).

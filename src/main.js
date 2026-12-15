@@ -214,7 +214,9 @@ function buildSpread(cart) {
   // stiff board lying flush over the page block, its face carrying the
   // spread's back picture (user instruction). It turns from left to
   // right on the right-hand spine as the spread opens (see setSpreadT).
-  {
+  // v0.32.0: a book has ONE cover, at its very beginning — only the first
+  // spread (story_01_spread_01) gets it; every other spread is a page.
+  if (cart.cartridgeId === 'story_01_spread_01') {
     const bw = W * 2 + 0.16, bd = D + 0.16, pivot = new THREE.Group();
     pivot.position.set(bw / 2, 0.0225, 0);
     const boardMesh = new THREE.Mesh(new THREE.BoxGeometry(bw, 0.045, bd), mats.mat(b.leftPage.backColor));
@@ -417,7 +419,8 @@ async function openSpread(storyId, idx, { withIntro = false } = {}) {
   if (scenePlayer) { scenePlayer.dispose(); scenePlayer = null; currentSceneId = null; $('#sceneStage').hidden = true; canvas.style.display = ''; }
   const res = await nav.load(storyId, idx); if (!res) return;
   buildSpread(res.data); saveProgress(); updateCounters();
-  if (withIntro) intro.startOpening(res.data.meta.defaultSpreadT ?? 0); else { intro.phase = 'done'; setSpreadT(res.data.meta.defaultSpreadT ?? 0, true); }
+  // v0.32.0: every arrival opens by itself (0 -> 1); no re-opening by hand.
+  intro.startOpening(1);
 }
 async function openScene(sceneId, { withIntro = false } = {}) {
   const book = await loadBook(); if (!book) return;
