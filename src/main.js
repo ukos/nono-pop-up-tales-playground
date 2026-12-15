@@ -9,6 +9,7 @@ import { makePaperTextures, paperMaterialFactory } from './paper.js';
 import { GimmickInteractionController } from './interaction.js';
 import { IntroSequenceController } from './intro.js';
 import { ScenePlayer } from './scene.js';
+import { DIE_DIMS } from './dieTrim.js';
 
 const CATALOGUE = [
   { id: 'story_01', title: '1: 三匹の子豚', spreads: ['cartridges/story_01_spread_01.json', 'cartridges/story_01_spread_02.json', 'cartridges/story_01_spread_03.json', 'cartridges/story_01_spread_04.json', 'cartridges/story_01_spread_05.json', 'cartridges/story_01_spread_06.json'] },
@@ -69,8 +70,14 @@ const ART = {};
 const PIECE_ART = {
   vfold: new Set(["story_01_spread_01", "story_01_spread_02", "story_01_spread_03", "story_01_spread_04", "story_01_spread_05", "story_01_spread_06", "story_02_spread_01", "story_02_spread_02", "story_02_spread_03", "story_02_spread_04", "story_02_spread_05", "story_02_spread_06", "story_03_spread_01", "story_03_spread_02", "story_03_spread_03", "story_03_spread_04", "story_03_spread_05", "story_03_spread_06", "story_04_spread_01", "story_04_spread_02", "story_04_spread_03", "story_04_spread_04", "story_04_spread_05", "story_04_spread_06", "story_05_spread_01", "story_05_spread_02", "story_05_spread_03", "story_05_spread_04", "story_05_spread_05", "story_05_spread_06", "story_06_spread_01", "story_06_spread_02", "story_06_spread_03", "story_06_spread_04", "story_06_spread_05", "story_06_spread_06", "story_07_spread_01", "story_07_spread_02", "story_07_spread_03", "story_07_spread_04", "story_07_spread_05", "story_07_spread_06", "story_08_spread_01", "story_08_spread_02", "story_08_spread_03", "story_08_spread_04", "story_08_spread_05", "story_08_spread_06", "story_09_spread_01", "story_09_spread_02", "story_09_spread_03", "story_09_spread_04", "story_09_spread_05", "story_09_spread_06", "story_10_spread_01", "story_10_spread_02", "story_10_spread_03", "story_10_spread_04", "story_10_spread_05", "story_10_spread_06"]),
   prop: new Set(["story_01_spread_01", "story_01_spread_02", "story_01_spread_03", "story_01_spread_04", "story_01_spread_05", "story_01_spread_06", "story_02_spread_01", "story_02_spread_02", "story_02_spread_03", "story_02_spread_04", "story_02_spread_05", "story_02_spread_06", "story_03_spread_01", "story_03_spread_02", "story_03_spread_03", "story_03_spread_04", "story_03_spread_05", "story_03_spread_06", "story_04_spread_01", "story_04_spread_02", "story_04_spread_03", "story_04_spread_04", "story_04_spread_05", "story_04_spread_06", "story_05_spread_01", "story_05_spread_02", "story_05_spread_03", "story_05_spread_04", "story_05_spread_05", "story_05_spread_06", "story_06_spread_01", "story_06_spread_02", "story_06_spread_03", "story_06_spread_04", "story_06_spread_05", "story_06_spread_06", "story_07_spread_01", "story_07_spread_02", "story_07_spread_03", "story_07_spread_04", "story_07_spread_05", "story_07_spread_06", "story_08_spread_01", "story_08_spread_02", "story_08_spread_03", "story_08_spread_04", "story_08_spread_05", "story_08_spread_06", "story_09_spread_01", "story_09_spread_02", "story_09_spread_03", "story_09_spread_04", "story_09_spread_05", "story_09_spread_06", "story_10_spread_01", "story_10_spread_02", "story_10_spread_03", "story_10_spread_04", "story_10_spread_05", "story_10_spread_06"]),
-  tab: new Set([]),
+  tab: new Set(["story_01", "story_02", "story_03", "story_04", "story_05", "story_06", "story_07", "story_08", "story_09", "story_10"]),
 };
+// Die-cut props (2026-12-15): keyed PNGs whose silhouette is the object's
+// shape, replacing the box assembly + rectangular picture card. Prototype:
+// story_01 only, pending the user's verdict on the look.
+// Generic flap fronts (instruction doc set C), assigned per story theme.
+const FLAP_ART = { story_01: 'door', story_02: 'gate', story_03: 'gate', story_04: 'curtain', story_05: 'window', story_06: 'door', story_07: 'curtain', story_08: 'gate', story_09: 'gate', story_10: 'book' };
+const DIE_CUT = new Set(["story_01_spread_01", "story_01_spread_02", "story_01_spread_03", "story_01_spread_04", "story_01_spread_05", "story_01_spread_06", "story_02_spread_01", "story_02_spread_02", "story_02_spread_03", "story_02_spread_04", "story_02_spread_05", "story_02_spread_06", "story_03_spread_01", "story_03_spread_02", "story_03_spread_03", "story_03_spread_04", "story_03_spread_05", "story_03_spread_06", "story_04_spread_01", "story_04_spread_02", "story_04_spread_03", "story_04_spread_04", "story_04_spread_05", "story_04_spread_06", "story_05_spread_01", "story_05_spread_02", "story_05_spread_03", "story_05_spread_04", "story_05_spread_05", "story_05_spread_06", "story_06_spread_01", "story_06_spread_02", "story_06_spread_03", "story_06_spread_04", "story_06_spread_05", "story_06_spread_06", "story_07_spread_01", "story_07_spread_02", "story_07_spread_03", "story_07_spread_04", "story_07_spread_05", "story_07_spread_06", "story_08_spread_01", "story_08_spread_02", "story_08_spread_03", "story_08_spread_04", "story_08_spread_05", "story_08_spread_06", "story_09_spread_01", "story_09_spread_02", "story_09_spread_03", "story_09_spread_04", "story_09_spread_05", "story_09_spread_06", "story_10_spread_01", "story_10_spread_02", "story_10_spread_03", "story_10_spread_04", "story_10_spread_05", "story_10_spread_06"]);
 for (const sid of ['story_01', 'story_02', 'story_03', 'story_04', 'story_05']) for (let n = 1; n <= 6; n++) ART[`${sid}_spread_0${n}`] = `art/${sid}_spread_0${n}.jpg`;
 const interactionState = { tappedIds: new Set() };
 const interactionProxy = () => Object.fromEntries([...interactionState.tappedIds].map(id => [id, true]));
@@ -142,7 +149,24 @@ function buildSpread(cart) {
   controllers = (cart.gimmicks || []).map(spec0 => {
     let spec = spec0;
     const kind = pieceKind[spec0.type];
-    if (kind && PIECE_ART[kind].has(cart.cartridgeId) && !pieceUsed.has(kind)) {
+    const storyId = cart.cartridgeId.split('_spread_')[0];
+    if (spec0.type === 'flap' && FLAP_ART[storyId] && !pieceUsed.has('flap')) {
+      pieceUsed.add('flap');
+      const tex = new THREE.TextureLoader().load(`art/pieces/flap_${FLAP_ART[storyId]}.jpg`);
+      tex.colorSpace = THREE.SRGBColorSpace; manager.track(tex);
+      spec = { ...spec0, artTex: tex };
+    } else if (kind === 'tab' && PIECE_ART.tab.has(storyId) && !pieceUsed.has(kind)) {
+      pieceUsed.add(kind);
+      const tex = new THREE.TextureLoader().load(`art/pieces/${storyId}_tab.jpg`);
+      tex.colorSpace = THREE.SRGBColorSpace; manager.track(tex);
+      spec = { ...spec0, artTex: tex };
+    } else if (kind === 'prop' && DIE_CUT.has(cart.cartridgeId) && !pieceUsed.has(kind)) {
+      pieceUsed.add(kind);
+      const tex = new THREE.TextureLoader().load(`art/pieces/${cart.cartridgeId}_prop.png`);
+      tex.colorSpace = THREE.SRGBColorSpace; manager.track(tex);
+      const dims = DIE_DIMS[cart.cartridgeId];
+      spec = { ...spec0, dieTex: tex, dieAspect: dims ? dims[0] / dims[1] : 1 };
+    } else if (kind && PIECE_ART[kind].has(cart.cartridgeId) && !pieceUsed.has(kind)) {
       pieceUsed.add(kind);
       const tex = new THREE.TextureLoader().load(`art/pieces/${cart.cartridgeId}_${kind}.jpg`);
       tex.colorSpace = THREE.SRGBColorSpace; manager.track(tex);

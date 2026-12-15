@@ -36,6 +36,13 @@ function coverTex(THREE, tex, planeAspect, sourceAspect = 1) {
   else { const rx = planeAspect / sourceAspect; t.repeat.set(rx, 1); t.offset.set((1 - rx) / 2, 0); }
   t.needsUpdate = true; return t;
 }
+// A die-cut paper piece: the picture's keyed silhouette IS the object's
+// shape (real pop-up book technique), not a rectangle with a picture on it.
+function diePlane(THREE, w, h, tex) {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95, alphaTest: 0.45, side: THREE.DoubleSide }));
+  m.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.45 });
+  m.castShadow = true; m.receiveShadow = true; return m;
+}
 function halfTex(THREE, tex, side, planeAspect) {
   // Each wing shows one half of the 2:1 picture; cover-crop within that half.
   const t = tex.clone(); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
@@ -85,27 +92,54 @@ export const GIMMICK_REGISTRY = {
     const armA = mkArm(-p.armSpacingZ / 2, p.armAColor), armB = mkArm(p.armSpacingZ / 2, p.armBColor);
     const propGroup = new THREE.Group(); group.add(propGroup);
     const parts = spec.prop?.parts || [];
-    for (const part of parts) {
-      const [w, h, d] = part.size;
-      const mesh = card(THREE, w, Math.max(h, 0.024), d, part.frontColor, part.backColor, mats);
-      // parts stack upward from the prop base (pivotOffset.y is the centre height)
-      mesh.position.set(part.pivotOffset[0], part.pivotOffset[1], part.pivotOffset[2]);
-      propGroup.add(mesh);
-    }
-    if (spec.artTex && parts.length) {
-      // The front picture stands as one printed card over the whole prop's
-      // bounding box (instruction doc: 正面いっぱい). Pasting it on the largest
-      // single part squashed it on gate/bridge props, whose largest part is a
-      // thin lintel strip (aspect up to 11.5; audit 2026-12-15).
+    if (spec.dieTex && parts.length) {
+      // Die-cut piece (user requirement 2026-12-15: the object must have the
+      // object's shape). The keyed picture stands alone on the arms — no box
+      // assembly, no rectangular picture card behind or in front of it.
       const minX = Math.min(...parts.map(q => q.pivotOffset[0] - q.size[0] / 2));
       const maxX = Math.max(...parts.map(q => q.pivotOffset[0] + q.size[0] / 2));
       const minY = Math.min(...parts.map(q => q.pivotOffset[1] - q.size[1] / 2));
       const maxY = Math.max(...parts.map(q => q.pivotOffset[1] + q.size[1] / 2));
-      const frontZ = Math.max(...parts.map(q => q.pivotOffset[2] + q.size[2] / 2));
-      const aw = (maxX - minX) * 0.96, ah = (maxY - minY) * 0.96;
-      const ap = artPlane(THREE, aw, ah, coverTex(THREE, spec.artTex, aw / ah));
-      ap.position.set((minX + maxX) / 2, (minY + maxY) / 2, frontZ + 0.004);
-      propGroup.add(ap);
+      const aw = maxX - minX, ah = maxY - minY;
+      // The texture is pre-cropped to the piece itself (cream border baked
+      // in), so the plane takes the piece's own aspect and stands on the
+      // prop's base line — no float margin, no squash.
+      const aspect = spec.dieAspect || 1;
+      let pw = ah * aspect, ph = ah;
+      if (pw > aw * 1.6) { pw = aw * 1.6; ph = pw / aspect; }
+      const dp = diePlane(THREE, pw, ph, spec.dieTex);
+      // The piece stands ON the arm tips (the prop group's origin), the way
+      // a motif's glue tabs meet its struts — not on the old box assembly's
+      // lowest part, which left it floating with a visible gap.
+      dp.position.set((minX + maxX) / 2, ph / 2, 0);
+      propGroup.add(dp);
+      // Foreground presence (2026-12-15 restage): the die-cut piece is the
+      // spread's foreground actor, so it stands larger than the old box
+      // assembly's footprint; anchors moved it forward and off-centre.
+      propGroup.scale.setScalar(1.3);
+    } else {
+      for (const part of parts) {
+        const [w, h, d] = part.size;
+        const mesh = card(THREE, w, Math.max(h, 0.024), d, part.frontColor, part.backColor, mats);
+        // parts stack upward from the prop base (pivotOffset.y is the centre height)
+        mesh.position.set(part.pivotOffset[0], part.pivotOffset[1], part.pivotOffset[2]);
+        propGroup.add(mesh);
+      }
+      if (spec.artTex && parts.length) {
+        // The front picture stands as one printed card over the whole prop's
+        // bounding box (instruction doc: 正面いっぱい). Pasting it on the largest
+        // single part squashed it on gate/bridge props, whose largest part is a
+        // thin lintel strip (aspect up to 11.5; audit 2026-12-15).
+        const minX = Math.min(...parts.map(q => q.pivotOffset[0] - q.size[0] / 2));
+        const maxX = Math.max(...parts.map(q => q.pivotOffset[0] + q.size[0] / 2));
+        const minY = Math.min(...parts.map(q => q.pivotOffset[1] - q.size[1] / 2));
+        const maxY = Math.max(...parts.map(q => q.pivotOffset[1] + q.size[1] / 2));
+        const frontZ = Math.max(...parts.map(q => q.pivotOffset[2] + q.size[2] / 2));
+        const aw = (maxX - minX) * 0.96, ah = (maxY - minY) * 0.96;
+        const ap = artPlane(THREE, aw, ah, coverTex(THREE, spec.artTex, aw / ah));
+        ap.position.set((minX + maxX) / 2, (minY + maxY) / 2, frontZ + 0.004);
+        propGroup.add(ap);
+      }
     }
     return { id: spec.id, spec, group, focusPreset: spec.interactive?.focusPreset,
       update(t, interaction) { const k = gimmickTransform(spec, t, interaction);
