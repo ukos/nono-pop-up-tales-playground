@@ -187,11 +187,11 @@
     },
     {
       "id": "oath_altar_link_02",
-      "type": "parallelogram_link",
+      "type": "cups_join",
       "anchor": [
-        0.5,
-        0.036,
-        1.0
+        0,
+        0.03,
+        0.55
       ],
       "range": [
         0.23,
@@ -199,13 +199,12 @@
       ],
       "easing": "easeOutCubic",
       "params": {
-        "armLength": 0.72,
-        "armSpacingZ": 0.34,
-        "closedPitchDeg": 86,
-        "openPitchDeg": 15,
-        "keepPropLevel": true,
-        "armAColor": "#a84438",
-        "armBColor": "#bf5447"
+        "cupH": 0.3,
+        "joinRange": [
+          0.2,
+          0.8
+        ],
+        "petalStart": 0.55
       },
       "prop": {
         "parts": [

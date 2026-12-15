@@ -171,11 +171,11 @@
     },
     {
       "id": "straw_house_link_02",
-      "type": "parallelogram_link",
+      "type": "blow_wall",
       "anchor": [
-        -0.5,
-        0.036,
-        1.0
+        -0.15,
+        0.03,
+        0.9
       ],
       "range": [
         0.24,
@@ -183,13 +183,14 @@
       ],
       "easing": "easeOutCubic",
       "params": {
-        "armLength": 0.7,
-        "armSpacingZ": 0.34,
-        "closedPitchDeg": 86,
-        "openPitchDeg": 16,
-        "keepPropLevel": true,
-        "armAColor": "#c89b62",
-        "armBColor": "#d9ad73"
+        "behaviour": "rise",
+        "wallH": 0.8,
+        "wallDelays": [
+          0.3,
+          0.45,
+          0.6
+        ],
+        "wallDur": 0.3
       },
       "prop": {
         "parts": [

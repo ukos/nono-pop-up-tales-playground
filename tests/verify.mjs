@@ -6,7 +6,7 @@ import { StoryNavigator } from '../src/manager.js';
 const cart = JSON.parse(readFileSync(new URL('../cartridges/story_01_spread_01.json', import.meta.url)));
 assert.equal(cart.schemaVersion, '1.2.0');
 assert.equal(cart.cartridgeId, 'story_01_spread_01');
-assert.deepEqual([...new Set(cart.gimmicks.map(g => g.type))].sort(), ['flap', 'parallelogram_link', 'pull_tab', 'v_fold']);
+assert.deepEqual([...new Set(cart.gimmicks.map(g => g.type))].sort(), ['blow_wall', 'flap', 'pull_tab', 'v_fold']); // link slot = signature type since v0.18.0 (user-ordered)
 // determinism: same input -> identical output, scrubbing back and forth
 const a = applyKinematics(cart, 0.5, {}), b = applyKinematics(cart, 0.9, {}), c = applyKinematics(cart, 0.5, {});
 assert.deepEqual(a, c, 'apply(t) must be deterministic');

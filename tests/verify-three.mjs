@@ -9,8 +9,8 @@ const cache = new Map();
 const mats = { mat(c) { if (!cache.has(c)) cache.set(c, new THREE.MeshStandardMaterial({ color: c })); return cache.get(c); }, edge: new THREE.MeshStandardMaterial({ color: 0xe8dcc2 }) };
 const carts = readdirSync(new URL('../cartridges/', import.meta.url)).filter(f => f.endsWith('.json')).sort().map(f => JSON.parse(readFileSync(new URL(`../cartridges/${f}`, import.meta.url))));
 assert.equal(carts.length, 60, 'all 60 cartridges are build-tested');
-const SIG_TYPES = ['drift_split', 'jaw_open', 'wind_ignite'];
-const dummySig = () => { const tex = new THREE.Texture(); tex.needsUpdate = true; return { tex, sig: { left: tex, right: tex, core: tex, whole: tex, upper: tex, jaw: tex, ear: tex, eye: tex, flame: tex, flag: tex, ships: [tex, tex, tex], shipAspects: [1.2, 1.2, 1.2] } }; };
+const SIG_TYPES = ['drift_split', 'jaw_open', 'wind_ignite', 'blow_wall', 'throw_arc', 'flip_turn', 'mirror_turn', 'vine_climb', 'cups_join', 'petal_fall'];
+const dummySig = () => { const tex = new THREE.Texture(); tex.needsUpdate = true; return { tex, sig: { left: tex, right: tex, core: tex, whole: tex, upper: tex, jaw: tex, ear: tex, eye: tex, flame: tex, flag: tex, ships: [tex, tex, tex], shipAspects: [1.2, 1.2, 1.2], wolf: tex, walls: [tex, tex, tex], wallAspects: [1.1, 1.1, 1.1], thrower: tex, thrown: tex, piece: tex, front: tex, back: tex, frame: tex, faceA: tex, faceB: tex, apple: tex, seg: tex, rose: tex, cup: tex, petal: tex, roseProp: tex, flipFront: tex, flipBack: tex } }; };
 for (const cart of carts) for (const spec0 of cart.gimmicks) {
   const spec = SIG_TYPES.includes(spec0.type) ? { ...spec0, sig: dummySig().sig } : spec0;
   const c = buildGimmick(THREE, spec, mats);

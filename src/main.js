@@ -26,6 +26,27 @@ const SIG_ART = {
   story_08_spread_03: { type: 'wind_ignite', shipProps: ['story_08_spread_03'] },
   story_08_spread_05: { type: 'wind_ignite', shipProps: ['story_08_spread_01', 'story_08_spread_02', 'story_08_spread_04'], flag: 'sig_s08_flag' },
   story_08_spread_06: { type: 'wind_ignite', shipProps: ['story_08_spread_01', 'story_08_spread_02', 'story_08_spread_04'], flag: 'sig_s08_flag', flame: 'sig_s08_flame' },
+  // Batch 2 (2026-12-15): stories 1, 3, 4, 5, 7, 9, 10.
+  story_01_spread_01: { type: 'blow_wall', wallProps: ['story_01_spread_01', 'story_01_spread_02', 'story_01_spread_03'] },
+  story_01_spread_03: { type: 'blow_wall', wallProps: ['story_01_spread_01', 'story_01_spread_02', 'story_01_spread_03'] },
+  story_01_spread_05: { type: 'blow_wall', pieces: { wolf: 'sig_s01_wolf_profile' }, wallProps: ['story_01_spread_01', 'story_01_spread_02', 'story_01_spread_03'] },
+  story_03_spread_04: { type: 'throw_arc', castInSig: true, chars: { thrower: 'char_03_hero', thrown: 'char_03_partner' } },
+  story_03_spread_05: { type: 'throw_arc', props: { piece: 'story_03_spread_05' } },
+  story_04_spread_02: { type: 'flip_turn', castInSig: true, props: { front: 'story_04_spread_02' }, chars: { back: 'char_04_partner' } },
+  story_04_spread_03: { type: 'flip_turn', castInSig: true, chars: { front: 'char_04_hero', back: 'char_04_partner' } },
+  story_04_spread_06: { type: 'flip_turn', castInSig: true, chars: { front: 'char_04_partner', back: 'char_04_hero' } },
+  story_05_spread_01: { type: 'mirror_turn', pieces: { frame: 'sig_s05_mirror_frame', faceA: 'sig_s05_face_queen', faceB: 'sig_s05_face_snow', apple: 'sig_s05_apple' } },
+  story_05_spread_04: { type: 'mirror_turn', pieces: { frame: 'sig_s05_mirror_frame', faceA: 'sig_s05_face_queen', faceB: 'sig_s05_face_snow', apple: 'sig_s05_apple' } },
+  story_05_spread_06: { type: 'mirror_turn', pieces: { frame: 'sig_s05_mirror_frame', faceA: 'sig_s05_face_snow', faceB: 'sig_s05_face_snow' } },
+  story_07_spread_02: { type: 'vine_climb', pieces: { seg: 'sig_s07_vine' } },
+  story_07_spread_03: { type: 'vine_climb', pieces: { seg: 'sig_s07_vine', rose: 'sig_s07_rose' } },
+  story_07_spread_06: { type: 'vine_climb', pieces: { seg: 'sig_s07_vine' } },
+  story_09_spread_02: { type: 'cups_join', pieces: { cup: 'sig_s09_cup', petal: 'sig_s09_petal' } },
+  story_09_spread_04: { type: 'cups_join', pieces: { cup: 'sig_s09_cup', petal: 'sig_s09_petal' } },
+  story_09_spread_06: { type: 'cups_join', pieces: { cup: 'sig_s09_cup', petal: 'sig_s09_petal' } },
+  story_10_spread_02: { type: 'petal_fall', pieces: { petal: 'sig_s10_petal' }, props: { roseProp: 'story_10_spread_02' } },
+  story_10_spread_04: { type: 'petal_fall', pieces: { petal: 'sig_s10_petal' } },
+  story_10_spread_06: { type: 'petal_fall', castInSig: true, pieces: { petal: 'sig_s10_petal' }, props: { roseProp: 'story_10_spread_02' }, chars: { flipFront: 'char_10_hero' }, extraPieces: { flipBack: 'sig_s10_prince' } },
 };
 // Foreground dressing (user-delivered 2026-12-15): two small die-cut
 // pieces stand at the front corners of every spread — the foreground
@@ -202,6 +223,10 @@ function buildSpread(cart) {
       if (sigCfg.shipProps) { sig.ships = sigCfg.shipProps.map(id => loadTex(`art/pieces/${id}_prop.png`)); sig.shipAspects = sigCfg.shipProps.map(id => { const d = DIE_DIMS[id]; return d ? d[0] / d[1] : 1.2; }); }
       if (sigCfg.flame) { sig.flame = loadTex(`art/pieces/${sigCfg.flame}.png`); sig.flameAspect = SIG_DIMS[sigCfg.flame] || 0.85; }
       if (sigCfg.flag) { sig.flag = loadTex(`art/pieces/${sigCfg.flag}.png`); sig.flagAspect = SIG_DIMS[sigCfg.flag] || 0.5; }
+      if (sigCfg.wallProps) { sig.walls = sigCfg.wallProps.map(id => loadTex(`art/pieces/${id}_prop.png`)); sig.wallAspects = sigCfg.wallProps.map(id => { const d = DIE_DIMS[id]; return d ? d[0] / d[1] : 1.1; }); }
+      if (sigCfg.props) for (const [k, id] of Object.entries(sigCfg.props)) { sig[k] = loadTex(`art/pieces/${id}_prop.png`); const d = DIE_DIMS[id]; sig[k + 'Aspect'] = d ? d[0] / d[1] : 1.2; }
+      if (sigCfg.chars) for (const [k, name] of Object.entries(sigCfg.chars)) { sig[k] = loadTex(`art/pieces/${name}.png`); sig[k + 'Aspect'] = CHAR_DIMS[name] || 0.7; }
+      if (sigCfg.extraPieces) for (const [k, name] of Object.entries(sigCfg.extraPieces)) { sig[k] = loadTex(`art/pieces/${name}.png`); sig[k + 'Aspect'] = SIG_DIMS[name] || 1; }
       spec = { ...spec0, sig };
     }
     const kind = pieceKind[spec0.type];
@@ -277,7 +302,7 @@ function buildSpread(cart) {
   // joins from the third spread on. Both bob and tilt gently as a pure
   // function of t (the cast is alive, the mechanism stays deterministic).
   {
-    const anchorG = (cart.gimmicks || []).find(g => ['drift_split', 'jaw_open', 'wind_ignite'].includes(g.type))
+    const anchorG = (cart.gimmicks || []).find(g => ['drift_split', 'jaw_open', 'wind_ignite', 'blow_wall', 'throw_arc', 'flip_turn', 'mirror_turn', 'vine_climb', 'cups_join', 'petal_fall'].includes(g.type))
       || (cart.gimmicks || []).find(g => g.type === 'parallelogram_link');
     const ax = anchorG ? anchorG.anchor[0] : 0;
     const heroX = ax <= 0 ? ax + 1.04 : ax - 1.04;
@@ -287,8 +312,10 @@ function buildSpread(cart) {
     };
     // The cast stands in the front-most layer (z 1.22+): the pull-tab's
     // standing card otherwise hides the partner behind a dark sliver.
-    mkChar(`char_${num}_hero`, heroX, 0.60, 0, 1.22);
-    if (idx >= 2) { const px = -heroX * 0.98; mkChar(`char_${num}_partner`, px + Math.sign(px) * 0.12, num === '04' ? 0.50 : 0.62, 2.1, 1.24); }
+    if (!(SIG_ART[cart.cartridgeId] || {}).castInSig) {
+      mkChar(`char_${num}_hero`, heroX, 0.60, 0, 1.22);
+      if (idx >= 2) { const px = -heroX * 0.98; mkChar(`char_${num}_partner`, px + Math.sign(px) * 0.12, num === '04' ? 0.50 : 0.62, 2.1, 1.24); }
+    }
   }
   root.traverse(o => { if (o.geometry) manager.track(o.geometry); });
   for (const m of mats.cache.values()) manager.markShared(m);

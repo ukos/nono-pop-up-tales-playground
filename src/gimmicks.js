@@ -307,6 +307,266 @@ Object.assign(GIMMICK_REGISTRY, {
   },
 });
 
+// Signature batch 2 (2026-12-15): stories 1, 3, 4, 5, 7, 9, 10.
+Object.assign(GIMMICK_REGISTRY, {
+  // Story 1: the wolf's breath (paper ribbons) stretches out, then the
+  // three houses go in material order — straw flat, wood leaning and
+  // settling back, brick only shivering. Behaviour 'rise' reuses the
+  // same hinges to build the houses instead (spreads 1 and 3).
+  blow_wall(THREE, spec, mats) {
+    const p = spec.params, sig = spec.sig || {}, group = new THREE.Group();
+    group.position.set(...spec.anchor);
+    const hits = [];
+    const behaviour = p.behaviour || 'topple';
+    const side = p.wolfSide === 'right' ? -1 : 1;
+    let wolfRig = null; const ribbons = [];
+    if (sig.wolf) {
+      wolfRig = new THREE.Group(); wolfRig.position.set(-1.3 * side, 0, 0.02); group.add(wolfRig);
+      const wolf = sigPiece(THREE, 0.62, sig.wolfAspect || 1.1, sig.wolf, mats);
+      wolf.position.set(0, 0.31, 0); if (side < 0) wolf.scale.x = -1;
+      wolfRig.add(wolf); hits.push(wolf);
+      for (let i = 0; i < 3; i++) {
+        const r = planeCard(THREE, 1, 0.055 - i * 0.01, '#d7ecfa', '#aecfe9', mats);
+        r.visible = false; group.add(r); ribbons.push(r);
+      }
+    }
+    const wallH = p.wallH ?? 0.8;
+    const walls = [-0.62, 0.22, 1.0].map((x, i) => {
+      const pivot = new THREE.Group(); pivot.position.set(x, 0, 0); group.add(pivot);
+      const m = sigPiece(THREE, wallH, (sig.wallAspects || [])[i] || 1.1, (sig.walls || [])[i], mats);
+      m.position.set(0, wallH / 2, 0); pivot.add(m); hits.push(m);
+      return pivot;
+    });
+    return { id: spec.id, spec, group, focusPreset: spec.interactive?.focusPreset,
+      update(t, interaction) { const k = gimmickTransform(spec, t, interaction);
+        if (wolfRig) {
+          const bu = Math.min(k.breathU, 1.1);
+          wolfRig.rotation.z = -side * bu * 0.10;
+          ribbons.forEach((r, i) => {
+            const len = Math.max(bu - i * 0.14, 0) * (0.95 - i * 0.14);
+            r.visible = len > 0.03;
+            r.scale.x = Math.max(len, 0.001);
+            r.position.set(-0.55 * side + side * len / 2, 0.36 - i * 0.1, 0.015);
+            r.rotation.z = side * (i - 1) * 0.05;
+          });
+        }
+        walls.forEach((pivot, i) => {
+          const wu = (k.walls || [])[i] || 0;
+          if (behaviour === 'rise') pivot.rotation.x = deg(84) * (1 - wu);
+          else if (i === 0) pivot.rotation.x = deg(78) * wu;
+          else if (i === 1) pivot.rotation.x = deg(55) * Math.sin(Math.min(wu, 1) * Math.PI * 0.85);
+          else pivot.rotation.x = deg(3.2) * Math.sin(wu * 34) * wu;
+        }); },
+      hitMeshes: hits };
+  },
+  // Story 3: a throw over the top (the bear rides a rotor and lands
+  // beyond the thrower), or mode 'leap': one piece jumps a parabola
+  // (the koi climbing the waterfall).
+  throw_arc(THREE, spec, mats) {
+    const p = spec.params, sig = spec.sig || {}, group = new THREE.Group();
+    group.position.set(...spec.anchor);
+    const hits = [];
+    if ((p.mode || 'throw') === 'leap') {
+      const H = p.height ?? 0.6;
+      const m = sigPiece(THREE, H, sig.pieceAspect || 1.2, sig.piece, mats);
+      m.position.set(p.fromX ?? -0.8, H / 2, 0); group.add(m); hits.push(m);
+      return { id: spec.id, spec, group, focusPreset: spec.interactive?.focusPreset,
+        update(t, interaction) { const k = gimmickTransform(spec, t, interaction);
+          const a = Math.min(k.arcU, 1);
+          m.position.x = (p.fromX ?? -0.8) + ((p.toX ?? 0.8) - (p.fromX ?? -0.8)) * a;
+          m.position.y = H / 2 + k.leapY;
+          m.rotation.z = (0.5 - k.arcU) * 0.85; },
+        hitMeshes: hits };
+    }
+    const throwerH = p.throwerH ?? 0.66, thrownH = p.thrownH ?? 0.6;
+    const thrower = sigPiece(THREE, throwerH, sig.throwerAspect || 0.75, sig.thrower, mats);
+    thrower.position.set(0.58, throwerH / 2, 0); group.add(thrower); hits.push(thrower);
+    const rotor = new THREE.Group(); rotor.position.set(0.1, thrownH / 2 + 0.33, 0.012); group.add(rotor);
+    const thrown = sigPiece(THREE, thrownH, sig.thrownAspect || 0.95, sig.thrown, mats);
+    thrown.position.set(0.5, 0, 0); rotor.add(thrown); hits.push(thrown);
+    return { id: spec.id, spec, group, focusPreset: spec.interactive?.focusPreset,
+      update(t, interaction) { const k = gimmickTransform(spec, t, interaction);
+        const a = Math.min(k.arcU, 1);
+        rotor.rotation.z = k.arcU * Math.PI * (160 / 180);
+        rotor.position.y = thrownH / 2 + 0.33 - a * a * 0.47; },
+      hitMeshes: hits };
+  },
+  // Story 4 (and story 10's ending): a two-faced piece flips around its
+  // vertical axis — man on one side, tiger on the other. The faces swap
+  // visibility at the edge-on midpoint. A moonlight band sweeps across
+  // while the flip runs.
+  flip_turn(THREE, spec, mats) {
+    const p = spec.params, sig = spec.sig || {}, group = new THREE.Group();
+    group.position.set(...spec.anchor);
+    const hits = [];
+    const H = p.height ?? 0.92;
+    const strut = planeCard(THREE, 0.17, H * 0.52, '#e8dcc2', '#d9c9a8', mats);
+    strut.position.set(0.12, H * 0.26, -0.07); group.add(strut);
+    const card = new THREE.Group(); group.add(card);
+    const front = sigPiece(THREE, H, sig.frontAspect || 0.7, sig.front, mats);
+    front.position.set(0, H / 2, 0.006); card.add(front); hits.push(front);
+    const back = sigPiece(THREE, H, sig.backAspect || 0.9, sig.back, mats);
+    back.position.set(0, H / 2, -0.006); back.rotation.y = Math.PI; back.visible = false;
+    card.add(back); hits.push(back);
+    const band = planeCard(THREE, 0.3, H * 1.12, '#f5ead0', '#e8d9ae', mats);
+    band.position.set(-1.3, H * 0.55, 0.05); band.visible = false; group.add(band);
+    return { id: spec.id, spec, group, focusPreset: spec.interactive?.focusPreset,
+      update(t, interaction) { const k = gimmickTransform(spec, t, interaction);
+        const fu = k.flipU;
+        card.rotation.y = fu * Math.PI;
+        const half = fu >= 0.5; front.visible = !half; back.visible = half;
+        const mu = k.moonU || 0;
+        band.visible = mu > 0.03 && mu < 0.97 && p.mode !== 'stall';
+        band.position.x = -1.3 + mu * 2.6; band.rotation.z = 0.18; },
+      hitMeshes: hits };
+  },
+  // Story 5: an oval mirror turns slowly; the face inside swaps queen
+  // for princess at the edge-on midpoint. On apple spreads a paper
+  // apple tumbles across the front and falls.
+  mirror_turn(THREE, spec, mats) {
+    const p = spec.params, sig = spec.sig || {}, group = new THREE.Group();
+    group.position.set(...spec.anchor);
+    const hits = [];
+    const H = p.height ?? 1.0;
+    const strut = planeCard(THREE, 0.16, H * 0.42, '#e8dcc2', '#d9c9a8', mats);
+    strut.position.set(0.13, H * 0.21, -0.07); group.add(strut);
+    const frame = sigPiece(THREE, H, sig.frameAspect || 0.87, sig.frame, mats);
+    frame.position.set(0, H / 2, 0); group.add(frame); hits.push(frame);
+    const spinner = new THREE.Group(); spinner.position.set(0, H * 0.53, 0.012); group.add(spinner);
+    const faceH = H * 0.5;
+    const faceA = sigPiece(THREE, faceH, sig.faceAAspect || 0.84, sig.faceA, mats);
+    faceA.position.set(0, 0, 0.006); spinner.add(faceA); hits.push(faceA);
+    const faceB = sigPiece(THREE, faceH, sig.faceBAspect || 0.93, sig.faceB, mats);
+    faceB.position.set(0, 0, -0.006); faceB.rotation.y = Math.PI; faceB.visible = false;
+    spinner.add(faceB);
+    let apple = null;
+    if (sig.apple) {
+      apple = sigPiece(THREE, 0.3, sig.appleAspect || 0.96, sig.apple, mats);
+      apple.visible = false; group.add(apple); hits.push(apple);
+    }
+    return { id: spec.id, spec, group, focusPreset: spec.interactive?.focusPreset,
+      update(t, interaction) { const k = gimmickTransform(spec, t, interaction);
+        spinner.rotation.y = (k.turnU || 0) * Math.PI;
+        const half = (k.turnU || 0) >= 0.5; faceA.visible = !half; faceB.visible = half;
+        if (apple) { const au = k.appleU || 0;
+          apple.visible = au > 0.01;
+          apple.position.set(-0.95 + au * 1.9, 1.06 - au * 0.82, 0.06);
+          apple.rotation.z = au * 2.4; } },
+      hitMeshes: hits };
+  },
+  // Story 7: a vine of folded segments unfolds joint by joint toward
+  // the balcony; a rose opens at the tip. Mode 'drape' hangs the chain
+  // downward instead (the tomb). growMax stops it short (the letter
+  // that never arrives).
+  vine_climb(THREE, spec, mats) {
+    const p = spec.params, sig = spec.sig || {}, group = new THREE.Group();
+    group.position.set(...spec.anchor);
+    const hits = [];
+    const N = p.segments ?? 5, segH = p.segH ?? 0.34, drape = p.mode === 'drape';
+    const segs = [];
+    let parent = group;
+    for (let i = 0; i < N; i++) {
+      const pivot = new THREE.Group();
+      pivot.position.set(i === 0 ? 0 : (i % 2 ? 0.035 : -0.035), i === 0 ? 0 : segH * 0.82 * (drape ? -1 : 1), 0);
+      parent.add(pivot);
+      const m = sigPiece(THREE, segH, sig.segAspect || 0.56, sig.seg, mats);
+      m.position.set(0, (segH / 2) * (drape ? -1 : 1), 0);
+      if (drape) m.rotation.z = Math.PI;
+      pivot.add(m); hits.push(m); segs.push(pivot); parent = pivot;
+    }
+    let rose = null;
+    if (sig.rose) {
+      rose = sigPiece(THREE, 0.3, sig.roseAspect || 0.95, sig.rose, mats);
+      rose.position.set(0, segH * (drape ? -0.7 : 1.05), 0.012); rose.visible = false;
+      parent.add(rose); hits.push(rose);
+    }
+    return { id: spec.id, spec, group, focusPreset: spec.interactive?.focusPreset,
+      update(t, interaction) { const k = gimmickTransform(spec, t, interaction);
+        segs.forEach((pivot, i) => {
+          const raw = Math.max(0, Math.min(1, k.growU * N - i));
+          const su = raw * raw * (3 - 2 * raw);
+          pivot.rotation.x = deg(drape ? 96 : -96) * (1 - su);
+          pivot.rotation.z = (k.tapU || 0) * 0.06 * (i % 2 ? 1 : -1);
+        });
+        if (rose) { rose.visible = k.roseU > 0.03; rose.scale.setScalar(Math.max(0.4 + 0.6 * k.roseU, 0.001)); } },
+      hitMeshes: hits };
+  },
+  // Story 9: three cups slide in from three sides and meet at one
+  // point while peach petals drift down. Mode 'fan': after meeting,
+  // the cups open out into a triangle (the three kingdoms).
+  cups_join(THREE, spec, mats) {
+    const p = spec.params, sig = spec.sig || {}, group = new THREE.Group();
+    group.position.set(...spec.anchor);
+    const hits = [];
+    const cupH = p.cupH ?? 0.3;
+    const starts = [[-1.0, 0.5], [0, 0.74], [1.0, 0.5]];
+    const joinPos = [[-0.17, 0.6], [0, 0.7], [0.17, 0.6]];
+    const fanPos = [[-0.58, 0.48], [0, 0.9], [0.58, 0.48]];
+    const cups = starts.map((s, i) => {
+      const m = sigPiece(THREE, cupH, sig.cupAspect || 0.99, sig.cup, mats);
+      m.position.set(s[0], cupH / 2, s[1]); group.add(m); hits.push(m); return m;
+    });
+    const petals = [];
+    for (let i = 0; i < 5; i++) {
+      const m = sigPiece(THREE, 0.16, sig.petalAspect || 0.76, sig.petal, mats);
+      m.visible = false; group.add(m); petals.push(m);
+    }
+    return { id: spec.id, spec, group, focusPreset: spec.interactive?.focusPreset,
+      update(t, interaction) { const k = gimmickTransform(spec, t, interaction);
+        const ju = Math.min(k.joinU, 1), fu = p.mode === 'fan' ? (k.fanU || 0) : 0;
+        cups.forEach((m, i) => {
+          const tx = joinPos[i][0] + (fanPos[i][0] - joinPos[i][0]) * fu;
+          const tz = joinPos[i][1] + (fanPos[i][1] - joinPos[i][1]) * fu;
+          m.position.x = starts[i][0] + (tx - starts[i][0]) * ju;
+          m.position.z = starts[i][1] + (tz - starts[i][1]) * ju;
+          m.position.y = cupH / 2 + Math.sin(ju * Math.PI) * 0.04 + Math.max(k.joinU - 1, 0) * 0.3;
+        });
+        petals.forEach((m, i) => {
+          const pu = (k.petals || [])[i] || 0;
+          m.visible = pu > 0.02;
+          m.position.set(Math.sin(i * 2.4) * 0.55 + Math.sin(pu * 5 + i) * 0.08, 1.25 - pu * 1.12, 0.62 + Math.cos(i * 2.4) * 0.15);
+          m.rotation.z = pu * 3 + i;
+        }); },
+      hitMeshes: hits };
+  },
+  // Story 10: a rose petal spirals down — and stops just short of the
+  // floor (the spell's last moment). The rose under its dome stands by;
+  // on the final spread the Beast flips into the Prince beside it.
+  petal_fall(THREE, spec, mats) {
+    const p = spec.params, sig = spec.sig || {}, group = new THREE.Group();
+    group.position.set(...spec.anchor);
+    const hits = [];
+    if (sig.roseProp) {
+      const roseH = p.roseH ?? 0.85;
+      const rp = sigPiece(THREE, roseH, sig.rosePropAspect || 1, sig.roseProp, mats);
+      rp.position.set(-0.58, roseH / 2, 0); group.add(rp); hits.push(rp);
+    }
+    const petal = sigPiece(THREE, 0.2, sig.petalAspect || 0.81, sig.petal, mats);
+    group.add(petal); hits.push(petal);
+    let card = null, front = null, back = null;
+    if (sig.flipFront) {
+      const H = p.flipH ?? 0.8;
+      card = new THREE.Group(); card.position.set(0.62, 0, 0.01); group.add(card);
+      front = sigPiece(THREE, H, sig.flipFrontAspect || 0.62, sig.flipFront, mats);
+      front.position.set(0, H / 2, 0.006); card.add(front); hits.push(front);
+      back = sigPiece(THREE, H, sig.flipBackAspect || 0.37, sig.flipBack, mats);
+      back.position.set(0, H / 2, -0.006); back.rotation.y = Math.PI; back.visible = false;
+      card.add(back); hits.push(back);
+    }
+    return { id: spec.id, spec, group, focusPreset: spec.interactive?.focusPreset,
+      update(t, interaction) { const k = gimmickTransform(spec, t, interaction);
+        const fu = k.fallU;
+        const ang = fu * (p.turns ?? 2.2) * Math.PI * 2;
+        const rad = 0.34 * (1 - fu * 0.45);
+        petal.position.set(-0.3 + Math.cos(ang) * rad + fu * 0.35, (p.topY ?? 1.15) - fu * (p.drop ?? 0.95) * (p.stopAt ?? 0.92), 0.05);
+        petal.rotation.z = ang * 0.8; petal.rotation.x = Math.sin(ang) * 0.5;
+        if (card) { const flu = Math.min(k.flipU || 0, 1);
+          card.rotation.y = flu * Math.PI;
+          const half = flu >= 0.5; front.visible = !half; back.visible = half; } },
+      hitMeshes: hits };
+  },
+});
+
 export function buildGimmick(THREE, spec, mats) {
   const b = GIMMICK_REGISTRY[spec.type];
   if (!b) throw new Error(`unregistered gimmick type: ${spec.type}`);

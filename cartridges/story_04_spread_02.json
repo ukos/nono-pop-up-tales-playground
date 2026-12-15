@@ -187,11 +187,11 @@
     },
     {
       "id": "recital_rock_link_02",
-      "type": "parallelogram_link",
+      "type": "flip_turn",
       "anchor": [
-        0.5,
-        0.036,
-        1.0
+        -0.2,
+        0.03,
+        0.98
       ],
       "range": [
         0.23,
@@ -199,13 +199,11 @@
       ],
       "easing": "easeOutCubic",
       "params": {
-        "armLength": 0.72,
-        "armSpacingZ": 0.34,
-        "closedPitchDeg": 86,
-        "openPitchDeg": 15,
-        "keepPropLevel": true,
-        "armAColor": "#7d776d",
-        "armBColor": "#918b80"
+        "height": 0.85,
+        "flipRange": [
+          0.3,
+          0.85
+        ]
       },
       "prop": {
         "parts": [

@@ -149,11 +149,11 @@
     },
     {
       "id": "story_01_s3_link",
-      "type": "parallelogram_link",
+      "type": "blow_wall",
       "anchor": [
-        -0.5,
-        0.036,
-        1.0
+        -0.15,
+        0.03,
+        0.9
       ],
       "range": [
         0.22,
@@ -161,13 +161,14 @@
       ],
       "easing": "easeOutCubic",
       "params": {
-        "armLength": 0.74,
-        "armSpacingZ": 0.34,
-        "closedPitchDeg": 86,
-        "openPitchDeg": 14,
-        "keepPropLevel": true,
-        "armAColor": "#b8553f",
-        "armBColor": "#5b6470"
+        "behaviour": "rise",
+        "wallH": 0.84,
+        "wallDelays": [
+          0.35,
+          0.5,
+          0.65
+        ],
+        "wallDur": 0.28
       },
       "prop": {
         "parts": [

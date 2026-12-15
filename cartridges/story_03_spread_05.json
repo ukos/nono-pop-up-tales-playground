@@ -149,11 +149,11 @@
     },
     {
       "id": "story_03_s5_link",
-      "type": "parallelogram_link",
+      "type": "throw_arc",
       "anchor": [
-        -0.5,
-        0.036,
-        1.0
+        0,
+        0.03,
+        0.95
       ],
       "range": [
         0.22,
@@ -161,13 +161,15 @@
       ],
       "easing": "easeOutCubic",
       "params": {
-        "armLength": 0.74,
-        "armSpacingZ": 0.34,
-        "closedPitchDeg": 86,
-        "openPitchDeg": 14,
-        "keepPropLevel": true,
-        "armAColor": "#7a6a55",
-        "armBColor": "#5d5244"
+        "mode": "leap",
+        "arcRange": [
+          0.2,
+          0.9
+        ],
+        "height": 0.55,
+        "fromX": -0.85,
+        "toX": 0.85,
+        "leapH": 0.6
       },
       "prop": {
         "parts": [

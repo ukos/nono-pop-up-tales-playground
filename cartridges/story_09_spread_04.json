@@ -165,11 +165,11 @@
     },
     {
       "id": "story_09_s4_link",
-      "type": "parallelogram_link",
+      "type": "cups_join",
       "anchor": [
-        0.5,
-        0.036,
-        1.0
+        0,
+        0.03,
+        0.55
       ],
       "range": [
         0.22,
@@ -177,13 +177,12 @@
       ],
       "easing": "easeOutCubic",
       "params": {
-        "armLength": 0.74,
-        "armSpacingZ": 0.34,
-        "closedPitchDeg": 86,
-        "openPitchDeg": 14,
-        "keepPropLevel": true,
-        "armAColor": "#7a6a5e",
-        "armBColor": "#5d5049"
+        "cupH": 0.32,
+        "joinRange": [
+          0.25,
+          0.85
+        ],
+        "petalStart": 0.6
       },
       "prop": {
         "parts": [

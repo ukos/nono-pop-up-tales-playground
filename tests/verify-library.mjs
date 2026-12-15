@@ -21,7 +21,7 @@ for (const story of lib.stories) for (let idx = 0; idx < story.spreadCount; idx+
   //  - parallelogram_link anchors: restaged forward/off-centre in v0.15.0
   //  - signature gimmicks (v0.16.0): the link slot of 8 spreads became a
   //    per-story signature type (type/params/anchor/prop all differ by design)
-  const SIG = ['drift_split', 'jaw_open', 'wind_ignite'];
+  const SIG = ['drift_split', 'jaw_open', 'wind_ignite', 'blow_wall', 'throw_arc', 'flip_turn', 'mirror_turn', 'vine_climb', 'cups_join', 'petal_fall'];
   const norm = (cart, isDelivered) => {
     const x = JSON.parse(JSON.stringify(cart)); delete x.text;
     if (x.meta) delete x.meta.defaultSpreadT;
@@ -69,9 +69,9 @@ for (let sIdx = 1; sIdx <= 10; sIdx++) {
     assert.equal(c.gimmicks.length, 4);
     // Same signature allowance as the delivered spreads (v0.16.0).
     const cTypes = c.gimmicks.map(g => g.type).sort();
-    const cSig = cTypes.filter(t => ['drift_split', 'jaw_open', 'wind_ignite'].includes(t)).length;
+    const cSig = cTypes.filter(t => ['drift_split', 'jaw_open', 'wind_ignite', 'blow_wall', 'throw_arc', 'flip_turn', 'mirror_turn', 'vine_climb', 'cups_join', 'petal_fall'].includes(t)).length;
     assert.ok(cSig <= 1, `${c.cartridgeId}: at most one signature slot per spread in this round`);
-    assert.deepEqual(cTypes.filter(t => !['drift_split', 'jaw_open', 'wind_ignite'].includes(t)), [...(cSig ? TYPES.filter(t => t !== 'parallelogram_link') : TYPES)].sort(), `${c.cartridgeId}: non-signature slots keep the classic types`);
+    assert.deepEqual(cTypes.filter(t => !['drift_split', 'jaw_open', 'wind_ignite', 'blow_wall', 'throw_arc', 'flip_turn', 'mirror_turn', 'vine_climb', 'cups_join', 'petal_fall'].includes(t)), [...(cSig ? TYPES.filter(t => t !== 'parallelogram_link') : TYPES)].sort(), `${c.cartridgeId}: non-signature slots keep the classic types`);
     assert.equal(new Set(c.gimmicks.map(g => g.id)).size, 4, `${c.cartridgeId}: gimmick ids unique`);
     for (const g of c.gimmicks) assert.ok(c.camera.focusPresets[g.interactive.focusPreset], `${c.cartridgeId}/${g.id}`);
     assert.ok(c.title && c.text.caption, `${c.cartridgeId}: title and caption present`);

@@ -4,6 +4,8 @@ export const EASINGS = {
   linear: x => x,
   smoothstep: x => x * x * (3 - 2 * x),
   easeOutCubic: x => 1 - Math.pow(1 - x, 3),
+  easeInCubic: x => x * x * x,
+  easeInOutSine: x => -(Math.cos(Math.PI * x) - 1) / 2,
   easeInOutCubic: x => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2),
   blendedSmooth: x => {
     const s = x * x * (3 - 2 * x);
@@ -81,6 +83,52 @@ export function gimmickTransform(spec, t, interaction = {}) {
         ? EASINGS.easeOutCubic(rangeProgress(t, [(p.igniteStart ?? 0.5) + i * (p.igniteStep ?? 0.13), (p.igniteStart ?? 0.5) + i * (p.igniteStep ?? 0.13) + (p.igniteDur ?? 0.16)]))
         : 0));
       return { u, leanU, flames };
+    }
+    // Signature batch 2 (2026-12-15): the remaining seven stories.
+    case 'blow_wall': {
+      // The wolf's breath stretches out first; then the walls go, weakest
+      // first (per-wall delay). A tap puffs the breath further.
+      let breathU = EASINGS.smoothstep(rangeProgress(t, p.breathRange || [0.12, 0.45]));
+      if (active) breathU += 0.15;
+      const delays = p.wallDelays || [0.4, 0.52, 0.64], dur = p.wallDur ?? 0.26;
+      const walls = delays.map(d => EASINGS.smoothstep(rangeProgress(t, [d, d + dur])));
+      return { u, breathU, walls };
+    }
+    case 'throw_arc': {
+      // One smooth arc: a throw over the top, or (mode leap) a parabolic
+      // jump. arcU is the shared progress; the builder shapes the path.
+      let arcU = EASINGS.smoothstep(rangeProgress(t, p.arcRange || [0.25, 0.9]));
+      if (active) arcU = Math.min(arcU + 0.12, 1.15);
+      return { u, arcU, leapY: Math.sin(Math.min(arcU, 1) * Math.PI) * (p.leapH ?? 0.55) };
+    }
+    case 'flip_turn': {
+      // A card flips around its vertical axis. Mode 'stall': the flip
+      // climbs part-way and falls back — the change that cannot complete.
+      const fu = EASINGS.smoothstep(rangeProgress(t, p.flipRange || [0.3, 0.85]));
+      const flipU = (p.mode === 'stall' ? Math.sin(fu * Math.PI) * 0.85 : fu) + (active ? 0.15 : 0);
+      return { u, flipU, moonU: rangeProgress(t, p.flipRange || [0.3, 0.85]) };
+    }
+    case 'mirror_turn': {
+      const turnU = rangeProgress(t, p.turnRange || [0.2, 0.9]) + (active ? 0.12 : 0);
+      return { u, turnU, appleU: p.apple ? EASINGS.easeInCubic(rangeProgress(t, p.appleRange || [0.55, 0.95])) : 0 };
+    }
+    case 'vine_climb': {
+      let growU = rangeProgress(t, p.growRange || [0.15, 0.9]);
+      if (p.growMax) growU = Math.min(growU, p.growMax);
+      if (active) growU = Math.min(growU + 0.1, 1);
+      return { u, growU, tapU: active ? 1 : 0, roseU: Math.min(EASINGS.smoothstep(rangeProgress(t, p.roseRange || [0.8, 0.97])) + (active ? 0.2 : 0), 1.25) };
+    }
+    case 'cups_join': {
+      let joinU = EASINGS.smoothstep(rangeProgress(t, p.joinRange || [0.2, 0.8]));
+      if (active) joinU += 0.15;
+      const petals = [0, 1, 2, 3, 4].map(i => EASINGS.easeOutCubic(rangeProgress(t, [(p.petalStart ?? 0.55) + i * 0.07, (p.petalStart ?? 0.55) + i * 0.07 + 0.3])));
+      return { u, joinU, fanU: EASINGS.smoothstep(rangeProgress(t, p.fanRange || [0.82, 0.97])), petals };
+    }
+    case 'petal_fall': {
+      const fallU = EASINGS.easeInOutSine(rangeProgress(t, p.fallRange || [0.15, 0.95])) + (active ? 0.1 : 0);
+      return { u, fallU,
+        domeU: EASINGS.smoothstep(rangeProgress(t, p.domeRange || [0.55, 0.9])),
+        flipU: p.flip ? EASINGS.smoothstep(rangeProgress(t, p.flipRange || [0.7, 0.97])) + (active ? 0.15 : 0) : 0 };
     }
     default: throw new Error(`unknown gimmick type: ${spec.type}`);
   }
