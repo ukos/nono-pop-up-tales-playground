@@ -126,7 +126,7 @@ let controllers = [], pagePivots = null, currentCartridge = null, spreadT = 0, a
 let scenePlayer = null, currentSceneId = null;
 let backdropCard = null;
 // Delivered backdrop art (instruction doc 2026-12-15): one framed picture card per
-// spread, standing behind the book. Stories 1-5 delivered 2026-12-15 (30 of 60).
+// spread, standing behind the book. Stories 1-7 delivered 2026-12-15 (42 of 60).
 const ART = {};
 // Piece art (v0.12): illustration pasted onto a gimmick's show face. Files follow
 // the naming convention art/pieces/<cartridgeId>_vfold.jpg (first v_fold),
@@ -144,7 +144,7 @@ const PIECE_ART = {
 // Generic flap fronts (instruction doc set C), assigned per story theme.
 const FLAP_ART = { story_01: 'door', story_02: 'gate', story_03: 'gate', story_04: 'curtain', story_05: 'window', story_06: 'door', story_07: 'curtain', story_08: 'gate', story_09: 'gate', story_10: 'book' };
 const DIE_CUT = new Set(["story_01_spread_01", "story_01_spread_02", "story_01_spread_03", "story_01_spread_04", "story_01_spread_05", "story_01_spread_06", "story_02_spread_01", "story_02_spread_02", "story_02_spread_03", "story_02_spread_04", "story_02_spread_05", "story_02_spread_06", "story_03_spread_01", "story_03_spread_02", "story_03_spread_03", "story_03_spread_04", "story_03_spread_05", "story_03_spread_06", "story_04_spread_01", "story_04_spread_02", "story_04_spread_03", "story_04_spread_04", "story_04_spread_05", "story_04_spread_06", "story_05_spread_01", "story_05_spread_02", "story_05_spread_03", "story_05_spread_04", "story_05_spread_05", "story_05_spread_06", "story_06_spread_01", "story_06_spread_02", "story_06_spread_03", "story_06_spread_04", "story_06_spread_05", "story_06_spread_06", "story_07_spread_01", "story_07_spread_02", "story_07_spread_03", "story_07_spread_04", "story_07_spread_05", "story_07_spread_06", "story_08_spread_01", "story_08_spread_02", "story_08_spread_03", "story_08_spread_04", "story_08_spread_05", "story_08_spread_06", "story_09_spread_01", "story_09_spread_02", "story_09_spread_03", "story_09_spread_04", "story_09_spread_05", "story_09_spread_06", "story_10_spread_01", "story_10_spread_02", "story_10_spread_03", "story_10_spread_04", "story_10_spread_05", "story_10_spread_06"]);
-for (const sid of ['story_01', 'story_02', 'story_03', 'story_04', 'story_05']) for (let n = 1; n <= 6; n++) ART[`${sid}_spread_0${n}`] = `art/${sid}_spread_0${n}.jpg`;
+for (const sid of ['story_01', 'story_02', 'story_03', 'story_04', 'story_05', 'story_06', 'story_07']) for (let n = 1; n <= 6; n++) ART[`${sid}_spread_0${n}`] = `art/${sid}_spread_0${n}.jpg`;
 const interactionState = { tappedIds: new Set() };
 const interactionProxy = () => Object.fromEntries([...interactionState.tappedIds].map(id => [id, true]));
 
