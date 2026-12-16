@@ -139,6 +139,15 @@ let backdropCard = null, topCoverPivot = null, ridgeMeshes = [], bookFold = null
 const COVER_FONT = '"CoverMincho","Noto Serif JP","Yu Mincho","Hiragino Mincho ProN",serif';
 let coverFontReady = false; const coverFontWaiters = [];
 try { const ff = new FontFace('CoverMincho', 'url(assets/fonts/ShipporiMinchoB1-cover.woff)', { weight: '800' }); ff.load().then(f => { document.fonts.add(f); coverFontReady = true; coverFontWaiters.splice(0).forEach(fn => fn()); }).catch(() => {}); } catch {}
+// v0.48.0: the page ground (下地) is a NONO GAMES ground texture per story (nono-hd2d lite gtex_*), not white paper
+const GROUND = { story_01: ['grass_flower', '#9bb86a'], story_02: ['grass', '#a8c070'], story_03: ['forest', '#9bb080'], story_04: ['dirt', '#8e8070'], story_05: ['forest', '#92a87c'],
+  story_06: ['forest', '#98a880'], story_07: ['stonefloor_light', '#c9bda0'], story_08: ['marsh', '#8fa088'], story_09: ['grass_flower', '#a4bd70'], story_10: ['stonefloor_dark', '#8a8a96'] };
+let groundMat = null, groundTint = '#a8b080';
+function makeGroundMat(storyId, W, D) {
+  const [name, tint] = GROUND[storyId] || GROUND.story_01; groundTint = tint;
+  const tex = new THREE.TextureLoader().load(`art/ground/${name}.jpg`); tex.colorSpace = THREE.SRGBColorSpace; tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(Math.max(1, W / 0.8), Math.max(1, D / 0.8)); tex.anisotropy = 4; manager.track(tex);
+  groundMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95, metalness: 0 }); return groundMat;
+}
 const TITLE_ROT = Math.PI;
 const BACKDROP_LEAN = 0.10;   // lying pose: leans on the flat pop-ups a little so it clears them while the bottom edge stays on the pages
 const Q_BACK_FLAT = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, Math.PI / 2)); // backdrop folded inside the closed book, long axis along the spread
@@ -174,11 +183,12 @@ function buildSpread(cart) {
   const root = new THREE.Group(); scene.add(root); manager.spreadRoot = root;
   const b = cart.book, W = b.pageWidth, D = b.pageDepth, T = b.pageThickness;
   topCoverPivot = null; ridgeMeshes = [];
+  const gMat = makeGroundMat(cart.meta && cart.meta.storyId, W, D);
   const mkPage = side => {
     const pivot = new THREE.Group(); root.add(pivot);
     const geo = new THREE.BoxGeometry(W, T, D);
     const spec = side === 'left' ? b.leftPage : b.rightPage;
-    const page = new THREE.Mesh(geo, [mats.edge, mats.edge, mats.mat(spec.frontColor), mats.edge, mats.edge, mats.mat(spec.backColor)]);
+    const page = new THREE.Mesh(geo, [mats.edge, mats.edge, gMat, mats.edge, mats.edge, mats.mat(spec.backColor)]);
     page.position.set(side === 'left' ? -W / 2 : W / 2, T / 2, 0);
     page.castShadow = page.receiveShadow = true; pivot.add(page);
     return pivot;
@@ -247,7 +257,7 @@ function buildSpread(cart) {
     const spec = side === 'left' ? b.leftPage : b.rightPage;
     const pivot = pagePivots[side], cx = side === 'left' ? -W / 2 : W / 2;
     for (let i = 1; i <= 2; i++) { const st = new THREE.Mesh(new THREE.BoxGeometry(W * (1 - i * 0.012), T * 0.7, D * (1 - i * 0.012)), mats.edge); st.position.set(cx, T / 2 - i * 0.011, 0); st.receiveShadow = true; pivot.add(st); }
-    const ridgeMat = mats.mat(shade(spec.frontColor));
+    const ridgeMat = mats.mat(shade(groundTint));
     [[-0.3, 0.34], [0, 0.52], [0.3, 0.4]].forEach(([fx, h]) => {
       const r = new THREE.Mesh(triGeo(h), ridgeMat);
       r.scale.x = W * 0.34; r.position.set(cx + fx * W, T, -D / 2 + 0.14); r.castShadow = true; pivot.add(r); ridgeMeshes.push(r);
@@ -266,7 +276,7 @@ function buildSpread(cart) {
     const texR = new THREE.TextureLoader().load(bUrl); texR.colorSpace = THREE.SRGBColorSpace; manager.track(texR);
     const texL = texR.clone(); texL.needsUpdate = true; manager.track(texL);   // same image, two halves via UV
     texL.repeat.set(0.5, 1); texL.offset.set(0, 0); texR.repeat.set(0.5, 1); texR.offset.set(0.5, 0);
-    const paper = new THREE.MeshStandardMaterial({ color: '#d9c9a4', roughness: 1 });
+    const paper = new THREE.MeshStandardMaterial({ color: '#6f6a58', roughness: 1 });
     const mkPanel = (tex, cx) => {
       const pn = new THREE.Group();
       const pic = new THREE.Mesh(new THREE.PlaneGeometry(W, bh), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: 0.35 }));
@@ -484,7 +494,7 @@ function cancelTransition() {
 function makeFlipLeaf(book, root) {
   const W = book.pageWidth, D = book.pageDepth, T = book.pageThickness;
   const pivot = new THREE.Group(); pivot.position.set(0, 2 * T + 0.004, 0); root.add(pivot);
-  const leaf = new THREE.Mesh(new THREE.BoxGeometry(W, T, D), [mats.edge, mats.edge, mats.mat(book.rightPage.frontColor), mats.edge, mats.edge, mats.mat(book.rightPage.backColor)]);
+  const leaf = new THREE.Mesh(new THREE.BoxGeometry(W, T, D), [mats.edge, mats.edge, groundMat || mats.mat(book.rightPage.frontColor), mats.edge, mats.edge, mats.mat(book.rightPage.backColor)]);
   leaf.position.set(W / 2, T / 2, 0); leaf.castShadow = leaf.receiveShadow = true; pivot.add(leaf);
   return pivot;
 }
@@ -520,7 +530,8 @@ function tickTransition() {
     if (u >= 1) { tr.phase = 'wait'; tr.onFlipped && tr.onFlipped(); }
   }
 }
-async function openSpread(storyId, idx, { withIntro = false } = {}) {
+async function openSpread(storyId, idx, { withIntro = false, closed = false } = {}) {
+  if (closed) idx = 0;   // v0.48.0: arriving from the title / contents always shows the story's closed book, nothing turns by itself
   if (!autoTurning) { playThrough = false; autoplay = false; playHold = 0; $('#btnPlay').textContent = 'Play'; } // manual navigation cancels read-through Play
   const cur = nav.current;
   const turn = idx > 0 && !currentSceneId && !scenePlayer; // v0.36.0: every page after a story's first is reached by turning a page (forward, jump or resume)
@@ -594,7 +605,7 @@ $('#btnTitle').addEventListener('click', () => {
 $('#btnToc').addEventListener('click', () => showScreen('toc'));
 $('#btnTocBack').addEventListener('click', () => showScreen(currentCartridge ? 'book' : 'title'));
 // Continue restores the PLACE only: every spread starts closed (v0.26.0, user report — the saved t made spreads open mid-way)
-$('#btnContinue').addEventListener('click', async () => { const s = readSave(); showScreen('book'); if (s?.kind === 'scene') { await openScene(s.sceneId); return; } await openSpread(s?.storyId || 'story_01', s?.spreadIndex || 0); });
+$('#btnContinue').addEventListener('click', async () => { const s = readSave(); showScreen('book'); if (s?.kind === 'scene') { await openScene(s.sceneId); return; } await openSpread(s?.storyId || 'story_01', 0, { closed: true }); });
 // 3-step confirmation as a modal dialog (title-screen standard v1.1, user decision
 // 2026-12-15: dialog style unified; in-page text insertion is no longer used).
 let confirmStep = 0;
@@ -625,7 +636,7 @@ function buildToc() {
     const row = document.createElement('div'); row.className = 'toc-links';
     story.spreads.forEach((_, i) => {
       const a = document.createElement('button'); a.className = 'toc-link'; a.textContent = `見開き${i + 1}`;
-      a.addEventListener('click', async () => { showScreen('book'); await openSpread(story.id, i); });
+      a.addEventListener('click', async () => { showScreen('book'); await openSpread(story.id, i, { closed: true }); });
       row.appendChild(a);
     });
     el.appendChild(row);

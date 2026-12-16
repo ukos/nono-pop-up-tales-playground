@@ -256,3 +256,9 @@ PREMISE: one picture book. The cover exists once, outside the book, at its begin
 
 ## v0.47.0 (2026-12-17) — cover title: one size, longest title fits on one line
 - User: shrink the font so the current longest title doesn't wrap. `src/main.js`: no wrapping; every title uses one size computed from the longest catalogue title (ロミオとジュリエット, 10 chars → ~84% of the frame width), so titles share one size across stories. Checked on stills of story_02/07/08 covers; 4 suites pass.
+
+## v0.48.0 (2026-12-17) — closed on launch, no auto page turn; the page ground is a NONO GAMES texture
+- User: "自動でめくるな / 起動時は閉じた状態にしろ / 下地がなぜ白？白はやめろ / 下地もNONO GAMESラインナップから持ってこい".
+- `src/main.js`: Continue and the contents screen now call `openSpread(story, 0, { closed: true })`, so launch, Continue and contents always arrive at the story's CLOSED book (spread 0, t=0, no transition); nothing turns by itself (Play stays a user action). Checked: save at story_03 spread 4 → Continue → story_03 spread 0, t 0, no transition.
+- Page ground (下地): top faces of both pages and the page-turn leaf use a ground texture per story, from NONO GAMES `nono-hd2d/lite/assets/gtex_*` (8 files, 512 px jpg, 375 KB in `art/ground/`): S1/S9 grass_flower, S2 grass, S3/S5/S6 forest, S4 dirt, S7 stonefloor_light, S8 marsh, S10 stonefloor_dark. Page-edge ridges take a shade of the ground tint; the backdrop's paper back is now dark, not cream. No white remains on the page face (S5 uses forest instead of snow).
+- Limits: spread-specific contents buttons now open the story's cover (not that spread). Backdrop collision test not re-run (geometry unchanged). Phone untested.
