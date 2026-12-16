@@ -229,16 +229,30 @@ function buildSpread(cart) {
   }
   ornaments = [];
   backdropCard = null;
-  // v0.38.0: a spread-wide landscape backdrop (NONO GAMES far_* scenery, one per story). It lies folded
-  // face-down on the page and swings up from its back-edge hinge as the page opens.
+  // v0.40.0: a spread-wide landscape backdrop that is a real two-panel fold (leporello): the left half folds over the
+  // right half along the centre crease, the folded sheet lies face-down on the page and swings up on its back hinge,
+  // then the left half opens out sideways to reveal the full spread-wide picture.
   {
     const bUrl = `art/backdrops/${cart.cartridgeId}.jpg`;
     const bw = W * 2, bh = bw / 2.02;
     const g = new THREE.Group(); g.position.set(0, 0.04, -D / 2 + 0.05);
-    const tex = new THREE.TextureLoader().load(bUrl); tex.colorSpace = THREE.SRGBColorSpace; manager.track(tex);
-    const pic = new THREE.Mesh(new THREE.PlaneGeometry(bw, bh), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: 0.35 }));
-    pic.position.y = bh / 2; pic.receiveShadow = true; g.add(pic);
-    g.rotation.x = Math.PI / 2; root.add(g); backdropCard = g; manager.track(tex);
+    const texR = new THREE.TextureLoader().load(bUrl); texR.colorSpace = THREE.SRGBColorSpace; manager.track(texR);
+    const texL = texR.clone(); texL.needsUpdate = true; manager.track(texL);   // same image, two halves via UV
+    texL.repeat.set(0.5, 1); texL.offset.set(0, 0); texR.repeat.set(0.5, 1); texR.offset.set(0.5, 0);
+    const paper = new THREE.MeshStandardMaterial({ color: '#d9c9a4', roughness: 1 });
+    const mkPanel = (tex, cx) => {
+      const pn = new THREE.Group();
+      const pic = new THREE.Mesh(new THREE.PlaneGeometry(W, bh), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: 0.35 }));
+      pic.position.set(cx, bh / 2, 0); pic.receiveShadow = true; pn.add(pic);
+      const back = new THREE.Mesh(new THREE.PlaneGeometry(W, bh), paper);
+      back.position.set(cx, bh / 2, -0.003); back.rotation.y = Math.PI; pn.add(back);
+      return pn;
+    };
+    const rightPanel = mkPanel(texR, W / 2); g.add(rightPanel);
+    const leftHinge = new THREE.Group(); leftHinge.position.z = 0.006; g.add(leftHinge);   // vertical crease at x = 0
+    leftHinge.add(mkPanel(texL, -W / 2));
+    g.rotation.x = Math.PI / 2; leftHinge.rotation.y = Math.PI;
+    root.add(g); backdropCard = g; backdropCard.userData.leftHinge = leftHinge;
   }
   topCoverPivot = null;
   const pieceKind = { v_fold: 'vfold', parallelogram_link: 'prop', pull_tab: 'tab' };
@@ -389,9 +403,11 @@ function setSpreadT(t, instant = false) {
   }
 
   if (backdropCard) {
-    // folded face-down on the page while closed; swings up (t 0.08→0.7) as the page opens
-    const v0 = Math.min(1, Math.max(0, (spreadT - 0.08) / 0.62)), v = v0 * v0 * (3 - 2 * v0);
-    backdropCard.rotation.x = (Math.PI / 2) * (1 - v) - 0.04 * v;
+    // t 0.08→0.45: the folded sheet (half width) swings up on its back hinge; t 0.40→0.80: the left half opens out along the crease
+    const ease = u => { u = Math.min(1, Math.max(0, u)); return u * u * (3 - 2 * u); };
+    const rise = ease((spreadT - 0.08) / 0.37), open = ease((spreadT - 0.40) / 0.40);
+    backdropCard.rotation.x = (Math.PI / 2) * (1 - rise) - 0.04 * rise;
+    backdropCard.userData.leftHinge.rotation.y = Math.PI * (1 - open);
   }
   for (const r of ridgeMeshes) r.scale.y = Math.max(0.001, Math.min(1, spreadT / 0.25)); // page ridges stay inside the closed book
   // A closed book shows no insides (user's reference photo): nothing of
