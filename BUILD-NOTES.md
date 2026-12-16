@@ -179,3 +179,11 @@ PREMISE: one picture book. The cover exists once, outside the book, at its begin
 - Version label v0.32.0 → v0.33.0 (`index.html`). Files: `index.html`, `src/main.js`, `BUILD-NOTES.md`.
 - Checks (Chrome + SwiftShader): spread_01 arrives at spreadT 0 with 1 cover board; spread_02 arrives at spreadT 0, phase `done`, 0 cover boards (flat closed page, looked at); Play then raises spreadT (0.11 after 2.5 s). `verify.mjs`, `verify-library.mjs`, `verify-three.mjs`, `verify-scene.mjs` pass; `node --check` passes.
 - Not run: Play read-through across several spreads end to end.
+
+## v0.34.0 (2026-12-16) — every spread arrives as a closed hardcover book
+- User instruction: arriving at a spread must show 「閉じた本」 (reference: a closed red hardcover, cover over a page block, spine on one side). v0.33.0's cover-less spreads read as a flat paper slab, not a closed book.
+- `src/main.js` (`buildSpread`): one shared hardcover for all 60 spreads. Front board, back board and a new spine (right-hand edge, joining the two boards) use the same plain red cloth (`COVER_RED #7a1f24`, MeshStandardMaterial roughness .82; `mats.mat()` was not used because it adds per-colour patterns — brick on red). Spreads other than `story_01_spread_01` get a thin gold frame on the front board; the first spread keeps its picture on the cover (no frame). Opening animation, `setSpreadT` visibility rules and the auto-open withdrawal (v0.33.0) are unchanged. Red was picked by the user from red / deep green / spread-colour samples.
+- Premise note: the v0.32.0 rule "cover only on the first spread" is superseded for the closed state: every spread shows the same cover when closed; only the cover *picture* is first-spread-only.
+- Version label v0.33.0 → v0.34.0 (`index.html`). Files: `index.html`, `src/main.js`, `BUILD-NOTES.md`.
+- Checks (Chrome + SwiftShader, three@0.160.0 local): story_01 spread 1 and story_02 spread 1 both arrive at spreadT 0 and were looked at closed; story_02 looked at t=0.1, 0.2, 1.0; Play raises t (0.18 after 2 s); no page errors. `verify.mjs`, `verify-library.mjs`, `verify-three.mjs`, `verify-scene.mjs` pass; `node --check` passes.
+- Not run: Play read-through across several spreads end to end; first spread's opening after this change was not re-watched frame by frame (closed state only).

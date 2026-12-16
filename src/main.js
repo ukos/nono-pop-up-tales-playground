@@ -160,6 +160,7 @@ for (const sid of ['story_01', 'story_02', 'story_03', 'story_04', 'story_05', '
 const interactionState = { tappedIds: new Set() };
 const interactionProxy = () => Object.fromEntries([...interactionState.tappedIds].map(id => [id, true]));
 
+const COVER_RED = '#7a1f24'; // the one hardcover cloth, shared by every spread (user pick 2026-12-16)
 function buildSpread(cart) {
   manager.unload();
   interaction.resetOnCartridgeChange();
@@ -176,7 +177,7 @@ function buildSpread(cart) {
     return pivot;
   };
   pagePivots = { left: mkPage('left'), right: mkPage('right') };
-  const cover = new THREE.Mesh(new THREE.BoxGeometry(W * 2 + 0.16, 0.02, D + 0.16), mats.mat(b.leftPage.backColor));
+  const cover = new THREE.Mesh(new THREE.BoxGeometry(W * 2 + 0.16, 0.02, D + 0.16), new THREE.MeshStandardMaterial({ color: COVER_RED, roughness: 0.82, metalness: 0 }));
   cover.position.y = -0.215; cover.receiveShadow = true; root.add(cover);
   // The page block (v0.31.0): a closed book is a slab — page edges under
   // the spread, back cover beneath — exactly the user's reference photo.
@@ -216,12 +217,27 @@ function buildSpread(cart) {
   // right on the right-hand spine as the spread opens (see setSpreadT).
   // v0.32.0: a book has ONE cover, at its very beginning — only the first
   // spread (story_01_spread_01) gets it; every other spread is a page.
-  if (cart.cartridgeId === 'story_01_spread_01') {
+  {
     const bw = W * 2 + 0.16, bd = D + 0.16, pivot = new THREE.Group();
     pivot.position.set(bw / 2, 0.0225, 0);
-    const boardMesh = new THREE.Mesh(new THREE.BoxGeometry(bw, 0.045, bd), mats.mat(b.leftPage.backColor));
+    // v0.34.0: one shared red hardcover for every spread — same cloth on
+    // the front board, the back board and the spine; a thin gold frame on the
+    // front of every cover that carries no picture.
+    const coverCol = COVER_RED;
+    const clothMat = new THREE.MeshStandardMaterial({ color: coverCol, roughness: 0.82, metalness: 0 }); // plain cloth: mats.mat() adds a per-colour pattern
+    const boardMesh = new THREE.Mesh(new THREE.BoxGeometry(bw, 0.045, bd), clothMat);
     boardMesh.position.x = -bw / 2; boardMesh.castShadow = boardMesh.receiveShadow = true; pivot.add(boardMesh);
-    if (artUrl) {
+    if (!(artUrl && cart.cartridgeId === 'story_01_spread_01')) {
+      const gold = new THREE.MeshStandardMaterial({ color: '#d9b45a', roughness: 0.35, metalness: 0.7 });
+      const fx = bw - 0.5, fz = bd - 0.5, lw = 0.028, fy = 0.0235;
+      for (const [w, d, x, z] of [[fx, lw, 0, -fz / 2], [fx, lw, 0, fz / 2], [lw, fz, -fx / 2, 0], [lw, fz, fx / 2, 0]]) {
+        const bar = new THREE.Mesh(new THREE.BoxGeometry(w, 0.004, d), gold); bar.position.set(-bw / 2 + x, fy, z); pivot.add(bar);
+      }
+    }
+    // the spine stays with the book (right-hand edge), joining front and back boards
+    const spine = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.29, bd), clothMat);
+    spine.position.set(bw / 2 + 0.005, -0.09, 0); spine.castShadow = spine.receiveShadow = true; root.add(spine);
+    if (artUrl && cart.cartridgeId === 'story_01_spread_01') {
       const ctex = new THREE.TextureLoader().load(artUrl); ctex.colorSpace = THREE.SRGBColorSpace; manager.track(ctex);
       const cpic = new THREE.Mesh(new THREE.PlaneGeometry(2.55, 3.19), new THREE.MeshStandardMaterial({ map: ctex, roughness: 0.95 }));
       cpic.rotation.x = -Math.PI / 2; cpic.position.set(-bw / 2, 0.0235, 0); pivot.add(cpic);
