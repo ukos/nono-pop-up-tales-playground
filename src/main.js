@@ -135,6 +135,7 @@ let controllers = [], pagePivots = null, currentCartridge = null, spreadT = 0, a
 let playThrough = false, playHold = 0, autoTurning = false;
 let scenePlayer = null, currentSceneId = null;
 let backdropCard = null, topCoverPivot = null, ridgeMeshes = [], bookFold = null; // bookFold: { W, T, spine } for the closed-book fold (v0.35.0)
+const TITLE_ROT = Math.PI;
 const BACKDROP_LEAN = 0.10;   // lying pose: leans on the flat pop-ups a little so it clears them while the bottom edge stays on the pages
 const Q_BACK_FLAT = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, Math.PI / 2)); // backdrop folded inside the closed book, long axis along the spread
 const Q_BACK_STAND = new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.05, 0, 0));
@@ -205,6 +206,23 @@ function buildSpread(cart) {
     const fx = CW - 0.4, fz = CD - 0.4, lw = 0.026;
     for (const [w, d, x, z] of [[fx, lw, 0, -fz / 2], [fx, lw, 0, fz / 2], [lw, fz, -fx / 2, 0], [lw, fz, fx / 2, 0]]) {
       const bar = new THREE.Mesh(new THREE.BoxGeometry(w, 0.004, d), gold); bar.position.set(-(CW / 2 - 0.08) + x, outerY, z); leftPv.add(bar);
+    }
+    // v0.45.0: the story title in gold, set vertically (tategaki) inside the frame
+    const sid = cart.meta && cart.meta.storyId, st = CATALOGUE.find(x => x.id === sid);
+    const name = st ? st.title.replace(/^\d+:\s*/, '') : '';
+    if (name) {
+      const cv = document.createElement('canvas'); cv.width = 512; cv.height = Math.max(256, Math.round(512 * fz / fx));
+      const cx = cv.getContext('2d'), chars = [...name], cols = chars.length > 7 ? 2 : 1, per = Math.ceil(chars.length / cols);
+      const size = Math.min(cv.width * (cols === 2 ? 0.30 : 0.42), (cv.height * 0.8) / per); cx.font = `700 ${size}px "Noto Serif JP","Yu Mincho","Hiragino Mincho ProN",serif`;
+      cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillStyle = '#e2bf6a'; cx.shadowColor = 'rgba(60,30,0,0.55)'; cx.shadowBlur = 2; cx.shadowOffsetY = 2;
+      for (let c = 0; c < cols; c++) {   // tategaki: columns run right to left
+        const col = chars.slice(c * per, (c + 1) * per), colX = cv.width / 2 + (cols === 2 ? (c === 0 ? 1 : -1) * size * 0.6 : 0);
+        const y0 = cv.height / 2 - (col.length - 1) * size * 1.02 / 2;
+        col.forEach((ch, i) => { cx.save(); cx.translate(colX, y0 + i * size * 1.02); if (ch === 'ー') cx.rotate(Math.PI / 2); cx.fillText(ch, 0, 0); cx.restore(); });
+      }
+      const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; manager.track(tex);
+      const tp = new THREE.Mesh(new THREE.PlaneGeometry(fx, fz), new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: 0.4, metalness: 0.3, emissive: '#6a4a10', emissiveIntensity: 0.25, depthWrite: false }));
+      tp.rotation.x = Math.PI / 2; tp.rotation.z = TITLE_ROT; tp.position.set(-(CW / 2 - 0.08), outerY - 0.001, 0); leftPv.add(tp);
     }
   }
   // the spine joins the two boards while the book is closed (shrinks away as it opens)
