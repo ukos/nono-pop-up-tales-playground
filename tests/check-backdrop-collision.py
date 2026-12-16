@@ -18,7 +18,7 @@ JS = """() => {
     const t = k / 40; P.setSpreadT(t, true); root.updateMatrixWorld(true);
     const boxes = [];
     root.traverse(o => { if (!o.isMesh || isBd(o)) return; let vis = true; for (let p = o; p; p = p.parent) if (!p.visible) vis = false; if (!vis) return;
-      const b = new T.Box3().setFromObject(o), s = b.getSize(new T.Vector3()); if (s.x > 2 && s.y < 0.3) return; // page slabs / boards
+      const b = new T.Box3().setFromObject(o), s = b.getSize(new T.Vector3()); const gp = o.geometry.parameters || {}; if ((gp.width > 2.3 || gp.depth > 3.2) && gp.height < 0.1) return; // page slabs / cover boards (book structure)
       b.expandByScalar(-0.02); if (b.isEmpty()) return; boxes.push([o, b]); });
     if (!bd.visible) continue;
     for (const m of bdMeshes) {

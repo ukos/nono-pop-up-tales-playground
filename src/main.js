@@ -162,22 +162,6 @@ const interactionProxy = () => Object.fromEntries([...interactionState.tappedIds
 
 const SIG_TYPES = new Set(['drift_split', 'jaw_open', 'wind_ignite', 'blow_wall', 'throw_arc', 'flip_turn', 'mirror_turn', 'vine_climb', 'cups_join', 'petal_fall']);
 const COVER_RED = '#7a1f24'; // the one hardcover cloth, shared by every spread (user pick 2026-12-16)
-// v0.41.0: collision guard for the backdrop. While the backdrop is on stage (t >= 0.5) no other object may reach back to it:
-// sample the spread, find the furthest-back point any other mesh reaches, and stand the backdrop's hinge behind that.
-function fitBackdropBehind(root, D) {
-  if (!backdropCard) return;
-  const bd = backdropCard, restZ = -D / 2 + 0.02; let minZ = Infinity;
-  const isBd = o => { for (let p = o; p; p = p.parent) if (p === bd) return true; return false; };
-  const box = new THREE.Box3();
-  for (let k = 0; k <= 10; k++) {
-    setSpreadT(0.5 + 0.05 * k, true); root.updateMatrixWorld(true);
-    root.traverse(o => { if (!o.isMesh || isBd(o)) return; let vis = true; for (let q = o; q; q = q.parent) if (!q.visible) vis = false; if (!vis) return;
-      box.setFromObject(o); const sz = box.getSize(new THREE.Vector3()); if (sz.x > 2 && sz.y < 0.3) return; // page slabs / boards
-      if (box.min.z < minZ) minZ = box.min.z; });
-  }
-  bd.position.z = Math.min(restZ, minZ - 0.07);
-  setSpreadT(0, true);
-}
 function buildSpread(cart) {
   manager.unload();
   interaction.resetOnCartridgeChange();
@@ -245,30 +229,30 @@ function buildSpread(cart) {
   }
   ornaments = [];
   backdropCard = null;
-  // v0.41.0: a spread-wide landscape backdrop that is a real two-panel fold, and that moves only BEHIND the back edge of the page,
-  // so it can never sweep through the pop-ups. The crease is the centre of the book (spine line). Folded, it is a "Λ" screen whose two
-  // halves point backward off the page (hinged at the crease, ±ψ); it rises on the back-edge hinge from lying behind the book to
-  // standing, while both halves open out symmetrically to a flat spread-wide picture. (tests/check-backdrop-collision.py checks it.)
+  // v0.42.0: a spread-wide landscape backdrop, folded in half at the centre crease (the spine line) and lying on the two pages
+  // as the very first thing that happens when a spread opens: it swings up on its back-edge hinge, then the right half opens out
+  // left-to-right. It is entirely inside the two pages (never outside the book), and all pop-ups stay folded flat underneath until it
+  // has finished (their time is remapped, see setSpreadT), so nothing is swept. (tests/check-backdrop-collision.py checks it.)
   {
     const bUrl = `art/backdrops/${cart.cartridgeId}.jpg`;
     const bw = W * 2, bh = bw / 2.02;
-    const g = new THREE.Group(); g.position.set(0, 0.04, -D / 2 + 0.02);
+    const g = new THREE.Group(); g.position.set(0, 0.17, -D / 2 - 0.05);   // on the back edge of the covers
     const texR = new THREE.TextureLoader().load(bUrl); texR.colorSpace = THREE.SRGBColorSpace; manager.track(texR);
     const texL = texR.clone(); texL.needsUpdate = true; manager.track(texL);   // same image, two halves via UV
     texL.repeat.set(0.5, 1); texL.offset.set(0, 0); texR.repeat.set(0.5, 1); texR.offset.set(0.5, 0);
     const paper = new THREE.MeshStandardMaterial({ color: '#d9c9a4', roughness: 1 });
-    const mkPanel = (tex, cx, name) => {
-      const pn = new THREE.Group(); pn.name = name;
+    const mkPanel = (tex, cx) => {
+      const pn = new THREE.Group();
       const pic = new THREE.Mesh(new THREE.PlaneGeometry(W, bh), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: 0.35 }));
       pic.position.set(cx, bh / 2, 0); pic.receiveShadow = true; pn.add(pic);
       const back = new THREE.Mesh(new THREE.PlaneGeometry(W, bh), paper);
       back.position.set(cx, bh / 2, -0.003); back.rotation.y = Math.PI; pn.add(back);
       return pn;
     };
-    const rightHinge = new THREE.Group(); rightHinge.add(mkPanel(texR, W / 2, 'backdropRight')); g.add(rightHinge);
-    const leftHinge = new THREE.Group(); leftHinge.add(mkPanel(texL, -W / 2, 'backdropLeft')); g.add(leftHinge);
-    g.name = 'backdropFold'; g.visible = false;
-    root.add(g); backdropCard = g; backdropCard.userData.leftHinge = leftHinge; backdropCard.userData.rightHinge = rightHinge;
+    g.add(mkPanel(texL, -W / 2));                                        // left half: fixed to the hinge
+    const rightHinge = new THREE.Group(); rightHinge.position.z = 0.006; // right half hangs on the centre crease, under the left half when folded
+    rightHinge.add(mkPanel(texR, W / 2)); g.add(rightHinge);
+    g.name = 'backdropFold'; root.add(g); backdropCard = g; backdropCard.userData.rightHinge = rightHinge;
   }
   topCoverPivot = null;
   const pieceKind = { v_fold: 'vfold', parallelogram_link: 'prop', pull_tab: 'tab' };
@@ -382,7 +366,6 @@ function buildSpread(cart) {
   for (const m of mats.cache.values()) manager.markShared(m);
   scene.background = new THREE.Color(cart.environment.backgroundColor);
   scene.fog = new THREE.Fog(cart.environment.fog.color, cart.environment.fog.near, cart.environment.fog.far);
-  fitBackdropBehind(root, D);
   rig.configure(cart.camera); rig.snapTo('overview');
   currentCartridge = cart;
   sound.setMoodFromEmotions(cart.meta && cart.meta.emotions);
@@ -407,27 +390,27 @@ function setSpreadT(t, instant = false) {
     manager.spreadRoot.position.x = -(bookFold.W / 2) * (1 - fu);   // closed book sits centred; opening slides it so the spread is centred
     bookFold.spine.scale.y = Math.max(0.001, 1 - fu);
   }
-  for (const c of controllers) c.update(spreadT, interactionProxy());
+  // v0.42.0: the backdrop unfolds first (t 0→0.36); every pop-up's own timeline starts after that (ts: 0→1 over t 0.36→1).
+  const ts = Math.max(0, (spreadT - 0.36) / 0.64);
+  for (const c of controllers) c.update(ts, interactionProxy());
   // v0.35.0: a closed pop-up book keeps its standing pieces folded flat (face up, laid toward the back);
   // they stand up as the page opens (done by t=0.3). blow_wall 'rise' walls already lie flat on their own pivots. v_fold / pull_tab / flap / link already start flat.
-  { const fu0 = Math.min(1, Math.max(0, spreadT / 0.3)), standU = fu0 * fu0 * (3 - 2 * fu0);
+  { const fu0 = Math.min(1, Math.max(0, ts / 0.3)), standU = fu0 * fu0 * (3 - 2 * fu0);
     for (const c of controllers) if (SIG_TYPES.has(c.spec.type) && c.group && !(c.spec.params && c.spec.params.behaviour === 'rise')) c.group.rotation.x = -(Math.PI / 2) * (1 - standU); }
-  for (const r of risers) r.pivot.rotation.x = deg(r.from + (r.to - r.from) * EASINGS.smoothstep(rangeProgress(spreadT, r.range)));
+  for (const r of risers) r.pivot.rotation.x = deg(r.from + (r.to - r.from) * EASINGS.smoothstep(rangeProgress(ts, r.range)));
   for (const c of characters) {
-    const sway = EASINGS.smoothstep(rangeProgress(spreadT, [0.5, 1]));
+    const sway = EASINGS.smoothstep(rangeProgress(ts, [0.5, 1]));
     c.group.position.y = 0.03 + Math.abs(Math.sin(spreadT * Math.PI * 2 + c.phase)) * 0.03 * sway;
     c.pivot.rotation.z = Math.sin(spreadT * Math.PI * 3 + c.phase) * 0.04 * sway;
   }
 
   if (backdropCard) {
-    // t 0.50→0.82: rises on the back hinge from lying behind the book (rx -90°) to standing; t 0.62→0.96: both halves open out
-    // symmetrically about the centre crease (ψ 72° → 0). Everything stays at z <= the back edge: no sweep through the stage.
+    // t 0.00→0.20: swings up on the back hinge from lying folded over the pages (rx +90°) to standing; t 0.14→0.36: the right half opens out
+    // (π → 0), left to right, about the centre crease. It stays above the flat pop-ups and in front of nothing: they only start at t=0.36.
     const ease = u => { u = Math.min(1, Math.max(0, u)); return u * u * (3 - 2 * u); };
-    const rise = ease((spreadT - 0.50) / 0.32), open = ease((spreadT - 0.62) / 0.34), psi = (72 * Math.PI / 180) * (1 - open);
-    backdropCard.visible = rise > 0.02;
-    backdropCard.rotation.x = -(Math.PI / 2) * (1 - rise) - 0.03 * rise;
-    backdropCard.userData.rightHinge.rotation.y = psi;
-    backdropCard.userData.leftHinge.rotation.y = -psi;
+    const rise = ease(spreadT / 0.20), open = ease((spreadT - 0.14) / 0.22);
+    backdropCard.rotation.x = (Math.PI / 2 - 0.02) * (1 - rise) - 0.03 * rise;
+    backdropCard.userData.rightHinge.rotation.y = Math.PI * (1 - open);
   }
   for (const r of ridgeMeshes) r.scale.y = Math.max(0.001, Math.min(1, spreadT / 0.25)); // page ridges stay inside the closed book
   // A closed book shows no insides (user's reference photo): nothing of
@@ -435,6 +418,7 @@ function setSpreadT(t, instant = false) {
   const insidesVisible = fu > 0.9;   // (later pages: fu is always 1, so the flat pop-ups are simply there)
   //    // nothing of the spread shows until the leaf has swung past vertical
   for (const c of controllers) if (c.group) c.group.visible = insidesVisible;
+  if (backdropCard) backdropCard.visible = fu > 0.999;   // only once the cover is fully open (no overlap with the swinging leaf)
   for (const c of characters) if (c.group) c.group.visible = insidesVisible;
   // Risers and characters are plain records, not scene objects: the flag
   // must land on their THREE groups (riser group = the pivot's parent),

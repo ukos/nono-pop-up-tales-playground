@@ -89,9 +89,10 @@ export const GIMMICK_REGISTRY = {
     });
     return { id: spec.id, spec, group, focusPreset: spec.interactive?.focusPreset,
       update(t, interaction) { const k = gimmickTransform(spec, t, interaction);
-        pivot.rotation.x = k.pitchRad;
+        // v0.42.0: folded, the wings lie toward the FRONT, on the page (they used to lie toward the back, hanging out past the book's back edge)
+        pivot.rotation.x = k.pitchRad - 2 * (Math.PI / 180) * (p.closedPitchDeg ?? -88) * (1 - k.u);
         leftWing.rotation.y = k.foldRad; rightWing.rotation.y = -k.foldRad;
-        for (const tr of tiers) { const tk = k.tiers.find(x => x.id === tr.spec.id); if (tk) tr.pivot.rotation.x = tk.pitchRad; } },
+        for (const tr of tiers) { const tk = k.tiers.find(x => x.id === tr.spec.id); if (tk) tr.pivot.rotation.x = tk.pitchRad - 2 * (Math.PI / 180) * (tr.spec.params.closedPitchDeg ?? -86) * (1 - tk.u); } },
       hitMeshes: [leftWing.children[0], rightWing.children[0]] };
   },
   parallelogram_link(THREE, spec, mats) {
