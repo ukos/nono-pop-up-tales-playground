@@ -419,8 +419,9 @@ async function openSpread(storyId, idx, { withIntro = false } = {}) {
   if (scenePlayer) { scenePlayer.dispose(); scenePlayer = null; currentSceneId = null; $('#sceneStage').hidden = true; canvas.style.display = ''; }
   const res = await nav.load(storyId, idx); if (!res) return;
   buildSpread(res.data); saveProgress(); updateCounters();
-  // v0.32.0: every arrival opens by itself (0 -> 1); no re-opening by hand.
-  intro.startOpening(1);
+  // v0.33.0: arriving at a spread leaves the book closed (the reader opens it:
+  // Play / slider / めくる). The v0.32.0 auto-open was withdrawn by the user.
+  if (withIntro) intro.startOpening(res.data.meta.defaultSpreadT ?? 0); else { intro.phase = 'done'; setSpreadT(res.data.meta.defaultSpreadT ?? 0, true); }
 }
 async function openScene(sceneId, { withIntro = false } = {}) {
   const book = await loadBook(); if (!book) return;

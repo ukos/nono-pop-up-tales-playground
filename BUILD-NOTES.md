@@ -172,3 +172,10 @@ PREMISE: one picture book. The cover exists once, outside the book, at its begin
   - Tests: `verify.mjs`, `verify-library.mjs`, `verify-three.mjs` (240 gimmicks), `verify-scene.mjs` all pass; `node --check src/main.js` passes.
 - Known consequence: spreads other than the first have no cover, so at t≈0 they read as a flat page (insides hidden) that then rises, not as a closed book.
 - Not run: Play's automatic page-turn loop end to end (same `openSpread` path, but not played through in the browser).
+
+## v0.33.0 (2026-12-16) — auto-open withdrawn: arriving at a spread leaves the book closed
+- User instruction: 「本を閉じた状態にして、自動めくりは不要。こちらでする」. Fix 2 of v0.32.0 is reverted: `openSpread` is back to the v0.31.0 branch (`withIntro` → `startOpening(defaultSpreadT ?? 0)`, else `phase='done'` + `setSpreadT(defaultSpreadT ?? 0, true)`), so every arrival is closed (t=0) and the reader opens it with Play / slider / めくる.
+- Kept from v0.32.0: the cover board exists only on `story_01_spread_01`.
+- Version label v0.32.0 → v0.33.0 (`index.html`). Files: `index.html`, `src/main.js`, `BUILD-NOTES.md`.
+- Checks (Chrome + SwiftShader): spread_01 arrives at spreadT 0 with 1 cover board; spread_02 arrives at spreadT 0, phase `done`, 0 cover boards (flat closed page, looked at); Play then raises spreadT (0.11 after 2.5 s). `verify.mjs`, `verify-library.mjs`, `verify-three.mjs`, `verify-scene.mjs` pass; `node --check` passes.
+- Not run: Play read-through across several spreads end to end.
