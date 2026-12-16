@@ -161,6 +161,7 @@ const interactionState = { tappedIds: new Set() };
 const interactionProxy = () => Object.fromEntries([...interactionState.tappedIds].map(id => [id, true]));
 
 const SIG_TYPES = new Set(['drift_split', 'jaw_open', 'wind_ignite', 'blow_wall', 'throw_arc', 'flip_turn', 'mirror_turn', 'vine_climb', 'cups_join', 'petal_fall']);
+const BACKDROP_CARD_ON = false;
 const COVER_RED = '#7a1f24'; // the one hardcover cloth, shared by every spread (user pick 2026-12-16)
 function buildSpread(cart) {
   manager.unload();
@@ -229,7 +230,7 @@ function buildSpread(cart) {
   }
   ornaments = [];
   backdropCard = null;
-  const artUrl = ART[cart.cartridgeId];
+  const artUrl = BACKDROP_CARD_ON ? ART[cart.cartridgeId] : null; // v0.37.0: the tall single picture at the back is off until landscape, spread-wide backdrops are drawn
   if (artUrl) {
     const g = new THREE.Group();
     const frame = new THREE.Mesh(new THREE.BoxGeometry(2.86, 3.56, 0.05), mats.mat('#2e2118'));

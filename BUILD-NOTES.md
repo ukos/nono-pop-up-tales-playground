@@ -202,3 +202,8 @@ PREMISE: one picture book. The cover exists once, outside the book, at its begin
 - User instruction: 二つ目以降のシーンも一つ目と同じようにページをめくって表示. `openSpread` (`src/main.js`): `turn = idx > 0 && !scene`, so forward turns, もくじ jumps, つづきから, backward jumps and Play all use `playPageTurn` (previously only a forward step with spreadT>0.3). `playPageTurn` skips the fold wait when there is no book yet or it is still closed (e.g. resuming from the title); the flip leaf then uses the new book's size. A story's first spread still arrives closed.
 - Version label v0.35.0 → v0.36.0 (`index.html`). Files: `index.html`, `src/main.js`, `BUILD-NOTES.md`.
 - Checks (Chrome + SwiftShader): 4 suites + `node --check` pass. `openSpread('story_03',3)` right after Start: leaf flip seen in the first frame, t reached 1, no page errors; jump back to spread 2 reached t=1. Not verified: look of backward turns (the leaf still flips forward), resume from the title screen on a real device.
+
+## v0.37.0 (2026-12-16) — the tall single picture at the back is removed
+- User instruction: 奥の一枚絵要らない; backgrounds, if any, must be landscape (spread-wide), fold flat and unfold with the page, so they will be redrawn.
+- `src/main.js`: `BACKDROP_CARD_ON = false` — the framed portrait card (`art/story_XX_spread_YY.jpg`, 60 files, kept on disk) is no longer built. The v_fold two-panel scene, props and risers are unchanged. The spread-wide landscape backdrop is NOT implemented yet (waiting for new art).
+- Version label v0.36.0 → v0.37.0. Checks: 4 suites + `node --check` pass; looked at an open spread (story_01 spread 2): no tall picture behind.
