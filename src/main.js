@@ -135,6 +135,7 @@ let controllers = [], pagePivots = null, currentCartridge = null, spreadT = 0, a
 let playThrough = false, playHold = 0, autoTurning = false;
 let scenePlayer = null, currentSceneId = null;
 let backdropCard = null, topCoverPivot = null, ridgeMeshes = [], bookFold = null; // bookFold: { W, T, spine } for the closed-book fold (v0.35.0)
+const BACKDROP_LEAN = 0.10;   // lying pose: leans on the flat pop-ups a little so it clears them while the bottom edge stays on the pages
 const Q_BACK_FLAT = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, Math.PI / 2)); // backdrop folded inside the closed book, long axis along the spread
 const Q_BACK_STAND = new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.05, 0, 0));
 // Delivered backdrop art (instruction doc 2026-12-15): one framed picture card per
@@ -236,7 +237,7 @@ function buildSpread(cart) {
   {
     const bUrl = `art/backdrops/${cart.cartridgeId}.jpg`;
     const bw = W * 2, bh = bw / 2.02;
-    const g = new THREE.Group(); g.position.set(0, 0.17, -D / 2 - 0.05);   // on the back edge of the covers
+    const g = new THREE.Group(); g.position.set(0, 2 * T + 0.006, -D / 2);   // v0.43.0: the bottom edge sits ON the pages, along the back edge of the left and right page, and never leaves them
     const texR = new THREE.TextureLoader().load(bUrl); texR.colorSpace = THREE.SRGBColorSpace; manager.track(texR);
     const texL = texR.clone(); texL.needsUpdate = true; manager.track(texL);   // same image, two halves via UV
     texL.repeat.set(0.5, 1); texL.offset.set(0, 0); texR.repeat.set(0.5, 1); texR.offset.set(0.5, 0);
@@ -250,7 +251,7 @@ function buildSpread(cart) {
       return pn;
     };
     g.add(mkPanel(texL, -W / 2));                                        // left half: fixed to the hinge
-    const rightHinge = new THREE.Group(); rightHinge.position.z = 0.006; // right half hangs on the centre crease, under the left half when folded
+    const rightHinge = new THREE.Group(); rightHinge.position.z = 0;
     rightHinge.add(mkPanel(texR, W / 2)); g.add(rightHinge);
     g.name = 'backdropFold'; root.add(g); backdropCard = g; backdropCard.userData.rightHinge = rightHinge;
   }
@@ -409,8 +410,8 @@ function setSpreadT(t, instant = false) {
     // (π → 0), left to right, about the centre crease. It stays above the flat pop-ups and in front of nothing: they only start at t=0.36.
     const ease = u => { u = Math.min(1, Math.max(0, u)); return u * u * (3 - 2 * u); };
     const rise = ease(spreadT / 0.20), open = ease((spreadT - 0.14) / 0.22);
-    backdropCard.rotation.x = (Math.PI / 2 - 0.02) * (1 - rise) - 0.03 * rise;
-    backdropCard.userData.rightHinge.rotation.y = Math.PI * (1 - open);
+    backdropCard.rotation.x = (Math.PI / 2 - BACKDROP_LEAN) * (1 - rise) - 0.03 * rise;   // bottom edge stays on both pages; only the top swings up
+    backdropCard.userData.rightHinge.rotation.y = 0;
   }
   for (const r of ridgeMeshes) r.scale.y = Math.max(0.001, Math.min(1, spreadT / 0.25)); // page ridges stay inside the closed book
   // A closed book shows no insides (user's reference photo): nothing of
