@@ -149,6 +149,7 @@ function makeGroundMat(storyId, W, D) {
   groundMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95, metalness: 0 }); return groundMat;
 }
 const TITLE_ROT = Math.PI;
+let holdInsides = false;   // v0.48.1: while a page is turning, nothing of the new spread (backdrop, pop-ups) is shown or moves; it all starts once the page has landed
 const BACKDROP_LEAN = 0.10;   // lying pose: leans on the flat pop-ups a little so it clears them while the bottom edge stays on the pages
 const Q_BACK_FLAT = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, Math.PI / 2)); // backdrop folded inside the closed book, long axis along the spread
 const Q_BACK_STAND = new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.05, 0, 0));
@@ -451,10 +452,10 @@ function setSpreadT(t, instant = false) {
   for (const r of ridgeMeshes) r.scale.y = Math.max(0.001, Math.min(1, spreadT / 0.25)); // page ridges stay inside the closed book
   // A closed book shows no insides (user's reference photo): nothing of
   // the spread is visible until the cover starts to swing open.
-  const insidesVisible = fu > 0.9;   // (later pages: fu is always 1, so the flat pop-ups are simply there)
+  const insidesVisible = fu > 0.9 && !holdInsides;   // (later pages: fu is always 1, so the flat pop-ups are simply there)
   //    // nothing of the spread shows until the leaf has swung past vertical
   for (const c of controllers) if (c.group) c.group.visible = insidesVisible;
-  if (backdropCard) backdropCard.visible = fu > 0.999;   // only once the cover is fully open (no overlap with the swinging leaf)
+  if (backdropCard) backdropCard.visible = fu > 0.999 && !holdInsides;   // only once the cover is fully open (no overlap with the swinging leaf)
   for (const c of characters) if (c.group) c.group.visible = insidesVisible;
   // Risers and characters are plain records, not scene objects: the flag
   // must land on their THREE groups (riser group = the pivot's parent),
@@ -487,6 +488,7 @@ const nav = new StoryNavigator(CATALOGUE, async url => { const r = await fetch(u
 // spread's pop-ups rise by themselves. A story's first spread is the closed book (cover).
 let transition = null; // { phase: 'fold'|'loading'|'flip', t0, leaf, root }
 function cancelTransition() {
+  holdInsides = false;
   if (!transition) return;
   if (transition.leaf) { transition.leaf.parent && transition.leaf.parent.remove(transition.leaf); }
   transition = null;
@@ -494,7 +496,7 @@ function cancelTransition() {
 function makeFlipLeaf(book, root) {
   const W = book.pageWidth, D = book.pageDepth, T = book.pageThickness;
   const pivot = new THREE.Group(); pivot.position.set(0, 2 * T + 0.004, 0); root.add(pivot);
-  const leaf = new THREE.Mesh(new THREE.BoxGeometry(W, T, D), [mats.edge, mats.edge, groundMat || mats.mat(book.rightPage.frontColor), mats.edge, mats.edge, mats.mat(book.rightPage.backColor)]);
+  const leaf = new THREE.Mesh(new THREE.BoxGeometry(W, T, D), [mats.edge, mats.edge, groundMat || mats.mat(book.rightPage.frontColor), groundMat || mats.edge, mats.edge, mats.edge]);   // v0.48.1: both faces of the turning leaf are ground (the underside was cream paper)
   leaf.position.set(W / 2, T / 2, 0); leaf.castShadow = leaf.receiveShadow = true; pivot.add(leaf);
   return pivot;
 }
@@ -505,8 +507,8 @@ async function playPageTurn(storyId, idx) {
   intro.phase = 'done';
   if (hadBook && fromT > 0.02) await new Promise(res => { tr.onFolded = res; });   // loop folds the pop-ups flat (see tickTransition)
   if (transition !== tr) return;
-  tr.phase = 'loading';
-  const res = await nav.load(storyId, idx); if (transition !== tr || !res) return;
+  tr.phase = 'loading'; holdInsides = true;
+  const res = await nav.load(storyId, idx); if (transition !== tr || !res) { holdInsides = false; return; }
   buildSpread(res.data); saveProgress(); updateCounters();
   setSpreadT(0, true);
   tr.fromBook = fromBook || res.data.book;
@@ -526,8 +528,8 @@ function tickTransition() {
     const u = Math.min(1, el / 0.9), e = u * u * (3 - 2 * u);
     tr.leaf.rotation.z = Math.PI * e;
     tr.leaf.position.y = (2 * tr.fromBook.pageThickness + 0.004) + Math.sin(Math.PI * e) * 0.12;
-    if (u >= 0.55 && !tr.rising) { tr.rising = true; intro.startOpening(1); }   // the page is opening: the folded objects start to unfold with it
-    if (u >= 1) { tr.phase = 'wait'; tr.onFlipped && tr.onFlipped(); }
+    if (u >= 1) { tr.phase = 'wait'; holdInsides = false; if (!tr.rising) { tr.rising = true; intro.startOpening(1); }   // the page has landed: now the backdrop and the folded objects unfold
+      tr.onFlipped && tr.onFlipped(); }
   }
 }
 async function openSpread(storyId, idx, { withIntro = false, closed = false } = {}) {
