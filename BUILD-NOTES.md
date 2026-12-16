@@ -249,3 +249,7 @@ PREMISE: one picture book. The cover exists once, outside the book, at its begin
 ## v0.45.0 (2026-12-17) — the story title in gold on the cover
 - `src/main.js`: the cover's outer face (first spread of each story only) carries the story title in gold, set vertically (tategaki, right-to-left columns; titles over 7 characters split into two columns), drawn on a canvas texture inside the gold frame. Title text comes from `CATALOGUE` via `meta.storyId` with the "N:" prefix removed; cartridge JSON untouched.
 - Checked on stills of story_02 / 07 / 08 closed covers (upright, vertical). 4 suites pass. Not tested on a phone; font depends on the device's Mincho/serif font.
+
+## v0.46.0 (2026-12-17) — cover title: horizontal, Shippori Mincho
+- User: "縦ではなく、横書き" and "フォントはオシャレに". `src/main.js`: the gold cover title is now set horizontally (titles over 6 characters wrap to two lines), in Shippori Mincho B1 ExtraBold (SIL OFL) loaded via `FontFace` from `assets/fonts/ShipporiMinchoB1-cover.woff` (subset to the ten titles + kana, ~40 KB); the texture redraws once the font has loaded, with system Mincho as fallback. Supersedes v0.45.0's vertical setting.
+- Checked on stills of story_02/07/08 covers; 4 suites pass. Not tested on a phone.

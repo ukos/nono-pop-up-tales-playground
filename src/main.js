@@ -135,6 +135,10 @@ let controllers = [], pagePivots = null, currentCartridge = null, spreadT = 0, a
 let playThrough = false, playHold = 0, autoTurning = false;
 let scenePlayer = null, currentSceneId = null;
 let backdropCard = null, topCoverPivot = null, ridgeMeshes = [], bookFold = null; // bookFold: { W, T, spine } for the closed-book fold (v0.35.0)
+// v0.46.0: cover title font = Shippori Mincho B1 ExtraBold (SIL OFL), subset to the titles' glyphs (assets/fonts/, ~40 KB)
+const COVER_FONT = '"CoverMincho","Noto Serif JP","Yu Mincho","Hiragino Mincho ProN",serif';
+let coverFontReady = false; const coverFontWaiters = [];
+try { const ff = new FontFace('CoverMincho', 'url(assets/fonts/ShipporiMinchoB1-cover.woff)', { weight: '800' }); ff.load().then(f => { document.fonts.add(f); coverFontReady = true; coverFontWaiters.splice(0).forEach(fn => fn()); }).catch(() => {}); } catch {}
 const TITLE_ROT = Math.PI;
 const BACKDROP_LEAN = 0.10;   // lying pose: leans on the flat pop-ups a little so it clears them while the bottom edge stays on the pages
 const Q_BACK_FLAT = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, Math.PI / 2)); // backdrop folded inside the closed book, long axis along the spread
@@ -207,20 +211,22 @@ function buildSpread(cart) {
     for (const [w, d, x, z] of [[fx, lw, 0, -fz / 2], [fx, lw, 0, fz / 2], [lw, fz, -fx / 2, 0], [lw, fz, fx / 2, 0]]) {
       const bar = new THREE.Mesh(new THREE.BoxGeometry(w, 0.004, d), gold); bar.position.set(-(CW / 2 - 0.08) + x, outerY, z); leftPv.add(bar);
     }
-    // v0.45.0: the story title in gold, set vertically (tategaki) inside the frame
+    // v0.46.0: the story title in gold, set horizontally (yokogaki) inside the frame
     const sid = cart.meta && cart.meta.storyId, st = CATALOGUE.find(x => x.id === sid);
     const name = st ? st.title.replace(/^\d+:\s*/, '') : '';
     if (name) {
       const cv = document.createElement('canvas'); cv.width = 512; cv.height = Math.max(256, Math.round(512 * fz / fx));
-      const cx = cv.getContext('2d'), chars = [...name], cols = chars.length > 7 ? 2 : 1, per = Math.ceil(chars.length / cols);
-      const size = Math.min(cv.width * (cols === 2 ? 0.30 : 0.42), (cv.height * 0.8) / per); cx.font = `700 ${size}px "Noto Serif JP","Yu Mincho","Hiragino Mincho ProN",serif`;
-      cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillStyle = '#e2bf6a'; cx.shadowColor = 'rgba(60,30,0,0.55)'; cx.shadowBlur = 2; cx.shadowOffsetY = 2;
-      for (let c = 0; c < cols; c++) {   // tategaki: columns run right to left
-        const col = chars.slice(c * per, (c + 1) * per), colX = cv.width / 2 + (cols === 2 ? (c === 0 ? 1 : -1) * size * 0.6 : 0);
-        const y0 = cv.height / 2 - (col.length - 1) * size * 1.02 / 2;
-        col.forEach((ch, i) => { cx.save(); cx.translate(colX, y0 + i * size * 1.02); if (ch === 'ー') cx.rotate(Math.PI / 2); cx.fillText(ch, 0, 0); cx.restore(); });
-      }
+      const draw = () => {
+        const cx = cv.getContext('2d'); cx.clearRect(0, 0, cv.width, cv.height);
+        const chars = [...name], lines = chars.length > 6 ? 2 : 1, per = Math.ceil(chars.length / lines);
+        const size = Math.min(cv.width * 0.92 / (per + 0.4), 150); cx.font = `800 ${size}px ${COVER_FONT}`;
+        cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillStyle = '#e2bf6a'; cx.shadowColor = 'rgba(60,30,0,0.55)'; cx.shadowBlur = 2; cx.shadowOffsetY = 2;
+        if ('letterSpacing' in cx) cx.letterSpacing = `${Math.round(size * 0.08)}px`;
+        for (let l = 0; l < lines; l++) { const txt = chars.slice(l * per, (l + 1) * per).join(''), y = cv.height / 2 + (l - (lines - 1) / 2) * size * 1.3; cx.fillText(txt, cv.width / 2, y); }
+      };
+      draw();
       const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; manager.track(tex);
+      if (!coverFontReady) coverFontWaiters.push(() => { draw(); tex.needsUpdate = true; });
       const tp = new THREE.Mesh(new THREE.PlaneGeometry(fx, fz), new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: 0.4, metalness: 0.3, emissive: '#6a4a10', emissiveIntensity: 0.25, depthWrite: false }));
       tp.rotation.x = Math.PI / 2; tp.rotation.z = TITLE_ROT; tp.position.set(-(CW / 2 - 0.08), outerY - 0.001, 0); leftPv.add(tp);
     }
