@@ -161,7 +161,6 @@ const interactionState = { tappedIds: new Set() };
 const interactionProxy = () => Object.fromEntries([...interactionState.tappedIds].map(id => [id, true]));
 
 const SIG_TYPES = new Set(['drift_split', 'jaw_open', 'wind_ignite', 'blow_wall', 'throw_arc', 'flip_turn', 'mirror_turn', 'vine_climb', 'cups_join', 'petal_fall']);
-const BACKDROP_CARD_ON = false;
 const COVER_RED = '#7a1f24'; // the one hardcover cloth, shared by every spread (user pick 2026-12-16)
 function buildSpread(cart) {
   manager.unload();
@@ -230,16 +229,16 @@ function buildSpread(cart) {
   }
   ornaments = [];
   backdropCard = null;
-  const artUrl = BACKDROP_CARD_ON ? ART[cart.cartridgeId] : null; // v0.37.0: the tall single picture at the back is off until landscape, spread-wide backdrops are drawn
-  if (artUrl) {
-    const g = new THREE.Group();
-    const frame = new THREE.Mesh(new THREE.BoxGeometry(2.86, 3.56, 0.05), mats.mat('#2e2118'));
-    frame.position.z = -0.032; frame.castShadow = true; g.add(frame);
-    const tex = new THREE.TextureLoader().load(artUrl); tex.colorSpace = THREE.SRGBColorSpace;
-    const pic = new THREE.Mesh(new THREE.PlaneGeometry(2.72, 3.4), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95 }));
-    pic.receiveShadow = true; g.add(pic);
-    g.position.set(0, -0.06, 0); g.quaternion.copy(Q_BACK_FLAT); // folded flat inside the closed book; setSpreadT raises it as the spread opens
-    root.add(g); backdropCard = g; manager.track(tex);
+  // v0.38.0: a spread-wide landscape backdrop (NONO GAMES far_* scenery, one per story). It lies folded
+  // face-down on the page and swings up from its back-edge hinge as the page opens.
+  {
+    const bUrl = `art/backdrops/${cart.meta.storyId}.jpg`;
+    const bw = W * 2, bh = bw / 2.02;
+    const g = new THREE.Group(); g.position.set(0, 0.04, -D / 2 + 0.05);
+    const tex = new THREE.TextureLoader().load(bUrl); tex.colorSpace = THREE.SRGBColorSpace; manager.track(tex);
+    const pic = new THREE.Mesh(new THREE.PlaneGeometry(bw, bh), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95, emissive: '#ffffff', emissiveMap: tex, emissiveIntensity: 0.35 }));
+    pic.position.y = bh / 2; pic.receiveShadow = true; g.add(pic);
+    g.rotation.x = Math.PI / 2; root.add(g); backdropCard = g; manager.track(tex);
   }
   topCoverPivot = null;
   const pieceKind = { v_fold: 'vfold', parallelogram_link: 'prop', pull_tab: 'tab' };
@@ -390,15 +389,9 @@ function setSpreadT(t, instant = false) {
   }
 
   if (backdropCard) {
-    // The back picture is folded flat inside the closed book (long axis
-    // along the spread, the only pose that fits inside the book's own
-    // volume — a lowered panel would dangle under a book that floats
-    // with nothing beneath it). As the spread opens it swings back and
-    // rises into its standing pose behind the stage.
-    const v0 = Math.min(1, Math.max(0, (spreadT - 0.25) / 0.75)), v = v0 * v0 * (3 - 2 * v0);
-    backdropCard.quaternion.slerpQuaternions(Q_BACK_FLAT, Q_BACK_STAND, v);
-    if (v < 0.45) { const w = v / 0.45; backdropCard.position.set(0, -0.06 + w * 0.41, -1.5 * w); }
-    else { const w = (v - 0.45) / 0.55; backdropCard.position.set(0, 0.35 + w * 1.2, -1.5 - 0.28 * w); }
+    // folded face-down on the page while closed; swings up (t 0.08→0.7) as the page opens
+    const v0 = Math.min(1, Math.max(0, (spreadT - 0.08) / 0.62)), v = v0 * v0 * (3 - 2 * v0);
+    backdropCard.rotation.x = (Math.PI / 2) * (1 - v) - 0.04 * v;
   }
   for (const r of ridgeMeshes) r.scale.y = Math.max(0.001, Math.min(1, spreadT / 0.25)); // page ridges stay inside the closed book
   // A closed book shows no insides (user's reference photo): nothing of
@@ -414,7 +407,6 @@ function setSpreadT(t, instant = false) {
   // The folded backdrop is larger than the book's own footprint: while
   // the book is closed (or barely opening) its frame corners poke out
   // of the slab, so it stays hidden until it actually starts to rise.
-  if (backdropCard) backdropCard.visible = spreadT > 0.24;
   if (instant) sound.resetSpreadTracker(spreadT);
 }
 

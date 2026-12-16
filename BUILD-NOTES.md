@@ -207,3 +207,8 @@ PREMISE: one picture book. The cover exists once, outside the book, at its begin
 - User instruction: 奥の一枚絵要らない; backgrounds, if any, must be landscape (spread-wide), fold flat and unfold with the page, so they will be redrawn.
 - `src/main.js`: `BACKDROP_CARD_ON = false` — the framed portrait card (`art/story_XX_spread_YY.jpg`, 60 files, kept on disk) is no longer built. The v_fold two-panel scene, props and risers are unchanged. The spread-wide landscape backdrop is NOT implemented yet (waiting for new art).
 - Version label v0.36.0 → v0.37.0. Checks: 4 suites + `node --check` pass; looked at an open spread (story_01 spread 2): no tall picture behind.
+
+## v0.38.0 (2026-12-16) — spread-wide landscape backdrop (reused NONO GAMES scenery), folded then unfolded
+- User instruction: backgrounds must be landscape, spread-wide, folded and unfolding; reuse existing NONO GAMES distant-view assets. Source: `ukos/nono-hd2d` `lite/assets/far_*.jpg` (1170×579, ~2:1), copied to `art/backdrops/story_NN.jpg` (one per story): 1 meadow, 2 sea, 3 mountains, 4 rock, 5 snow, 6 forest, 7 flower, 8 volcano, 9 bamboo, 10 twilight (my pairing — change by swapping files).
+- `src/main.js`: replaces the v0.37.0 switch (removed `BACKDROP_CARD_ON`). A 2W×(2W/2.02) plane hinged at the back edge lies face-down on the page while closed and swings up over t 0.08→0.70 (`rotation.x` π/2 → −0.04). The old portrait `art/story_XX_spread_YY.jpg` files are no longer loaded (kept on disk).
+- Version v0.37.0 → v0.38.0. Checks: 4 suites + `node --check` pass; looked at the page turn and open state of story_01 spread 2 (backdrop spans the book and rises with the page). Not looked at: the other 9 stories' backdrops in 3D; art pairing is unreviewed by the user.
