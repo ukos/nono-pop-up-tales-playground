@@ -241,3 +241,7 @@ PREMISE: one picture book. The cover exists once, outside the book, at its begin
 - User instruction: "底辺は左右のページから離すな". v0.42.0 hinged the sheet on the cover back edge at y 0.17, i.e. floating off the pages.
 - `src/main.js`: hinge now at (0, 2T+0.006, −D/2) = on the page surface along the back edge of both pages; the bottom edge never leaves it. The sheet lies leaning on the flat pop-ups (`BACKDROP_LEAN` 0.10 rad) and its top swings up (t 0→0.20). The right-half swing about the centre crease is removed: with both bottom edges fixed to the pages, swinging a half about the crease would sweep its bottom edge across the page and through the folded pop-ups, so the sheet now rises as one piece (the centre crease stays as a flat seam).
 - Collision check passes (60 spreads × 41 steps). Stills story_08 spread 3 at t 0, .05, .1, .2, .36, .6, 1.0. Limits: no "folded in half then opened" motion any more; page-turn leaf interaction and real phone untested.
+
+## v0.44.0 (2026-12-17) — the Title button folds the book shut before returning to the title
+- `src/main.js`: `#btnTitle` animates spreadT → 0 over 0.9 s (pop-ups fold flat, backdrop lies down, the cover closes on a cover spread), then shows the title. Guarded against double taps (`closing`). Checked: story_08 spread 3 t 1 → 0.72 (mid) → 0, no page errors; 4 suites pass.
+- Limit: on spreads after the first the cover is not drawn (book shows open pages), so only the contents fold; the cover closes only when leaving the first spread. Not tested on a phone.

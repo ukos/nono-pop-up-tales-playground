@@ -553,10 +553,18 @@ $('#btnTurn').addEventListener('click', () => { if (currentSceneId) { stepScene(
   else openSpread(CATALOGUE[0].id, 0); });
 $('#btnSound').addEventListener('click', e => { const muted = sound.muted !== true; sound.setMuted(muted); e.currentTarget.setAttribute('aria-pressed', String(muted)); e.currentTarget.textContent = muted ? '♪ off' : '♪ on'; });
 // Title return = openSplash() (design §10): clear taps, reset interaction, snap overview, apply(0), reset tracker, show splash
+let closing = false;
 $('#btnTitle').addEventListener('click', () => {
+  if (closing) return;
   interactionState.tappedIds.clear(); interaction.resetOnCartridgeChange(); rig.snapTo('overview');
-  setSpreadT(0, true); sound.resetSpreadTracker(0); intro.reset(); autoplay = false; playThrough = false; playHold = 0; $('#btnPlay').textContent = 'Play';
-  showScreen('title');
+  autoplay = false; playThrough = false; playHold = 0; $('#btnPlay').textContent = 'Play'; cancelTransition();
+  const finish = () => { closing = false; setSpreadT(0, true); sound.resetSpreadTracker(0); intro.reset(); showScreen('title'); };
+  const from = spreadT;
+  if (!currentCartridge || from <= 0.02) { finish(); return; }
+  // v0.44.0: returning to the title folds the book shut first (pop-ups fold flat, backdrop lies down, the cover closes on a cover spread)
+  closing = true; intro.phase = 'done'; const t0 = performance.now();
+  const step = () => { const u = Math.min(1, (performance.now() - t0) / 900), e = u * u * (3 - 2 * u); setSpreadT(from * (1 - e)); if (u < 1) requestAnimationFrame(step); else finish(); };
+  requestAnimationFrame(step);
 });
 $('#btnToc').addEventListener('click', () => showScreen('toc'));
 $('#btnTocBack').addEventListener('click', () => showScreen(currentCartridge ? 'book' : 'title'));
