@@ -450,16 +450,18 @@ function makeFlipLeaf(book, root) {
   return pivot;
 }
 async function playPageTurn(storyId, idx) {
-  const fromBook = currentCartridge.book, fromT = spreadT;
+  const hadBook = !!currentCartridge;
+  const fromBook = hadBook ? currentCartridge.book : null, fromT = spreadT;
   const tr = transition = { phase: 'fold', t0: performance.now(), leaf: null, fromT, fromBook };
   intro.phase = 'done';
-  await new Promise(res => { tr.onFolded = res; });          // loop folds the pop-ups flat (see tickTransition)
+  if (hadBook && fromT > 0.02) await new Promise(res => { tr.onFolded = res; });   // loop folds the pop-ups flat (see tickTransition)
   if (transition !== tr) return;
   tr.phase = 'loading';
   const res = await nav.load(storyId, idx); if (transition !== tr || !res) return;
   buildSpread(res.data); saveProgress(); updateCounters();
   setSpreadT(0, true);
-  tr.leaf = makeFlipLeaf(fromBook, manager.spreadRoot); tr.phase = 'flip'; tr.t0 = performance.now();
+  tr.fromBook = fromBook || res.data.book;
+  tr.leaf = makeFlipLeaf(tr.fromBook, manager.spreadRoot); tr.phase = 'flip'; tr.t0 = performance.now();
   await new Promise(r2 => { tr.onFlipped = r2; });
   if (transition !== tr) return;
   cancelTransition();
@@ -482,7 +484,7 @@ function tickTransition() {
 async function openSpread(storyId, idx, { withIntro = false } = {}) {
   if (!autoTurning) { playThrough = false; autoplay = false; playHold = 0; $('#btnPlay').textContent = 'Play'; } // manual navigation cancels read-through Play
   const cur = nav.current;
-  const turn = !!(cur && currentCartridge && !currentSceneId && !scenePlayer && !transition && cur.storyId === storyId && idx === cur.spreadIndex + 1 && spreadT > 0.3);
+  const turn = idx > 0 && !currentSceneId && !scenePlayer; // v0.36.0: every page after a story's first is reached by turning a page (forward, jump or resume)
   cancelTransition();
   if (turn) { await playPageTurn(storyId, idx); return; }
   if (scenePlayer) { scenePlayer.dispose(); scenePlayer = null; currentSceneId = null; $('#sceneStage').hidden = true; canvas.style.display = ''; }
