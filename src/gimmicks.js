@@ -163,6 +163,8 @@ export const GIMMICK_REGISTRY = {
         propGroup.position.set(0, Math.cos(k.pitchRad) * r, -Math.sin(k.pitchRad) * r + 0);
         propGroup.rotation.x = k.propCounterPitchRad + k.pitchRad; // net 0 when keepPropLevel
         if (!p.keepPropLevel) propGroup.rotation.x = 0;
+        // v0.35.0: folded book = folded prop. Until the arms start to lift it, the standee lies flat on the page (face up, top toward the back); it stands up as the page opens.
+        const lieU = Math.min(1, Math.max(0, k.u / 0.45)); propGroup.rotation.x += -(Math.PI / 2) * (1 - lieU * lieU * (3 - 2 * lieU));
       },
       hitMeshes: propGroup.children };
   },
@@ -369,7 +371,7 @@ Object.assign(GIMMICK_REGISTRY, {
         }
         walls.forEach((pivot, i) => {
           const wu = (k.walls || [])[i] || 0;
-          if (behaviour === 'rise') pivot.rotation.x = deg(84) * (1 - wu);
+          if (behaviour === 'rise') pivot.rotation.x = -deg(84) * (1 - wu); // v0.35.0: lies face up toward the back (was +84: hung over the front edge)
           else if (i === 0) pivot.rotation.x = deg(78) * wu;
           else if (i === 1) pivot.rotation.x = deg(55) * Math.sin(Math.min(wu, 1) * Math.PI * 0.85);
           else pivot.rotation.x = deg(3.2) * Math.sin(wu * 34) * wu;
