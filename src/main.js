@@ -218,11 +218,12 @@ function buildSpread(cart) {
       const cv = document.createElement('canvas'); cv.width = 512; cv.height = Math.max(256, Math.round(512 * fz / fx));
       const draw = () => {
         const cx = cv.getContext('2d'); cx.clearRect(0, 0, cv.width, cv.height);
-        const chars = [...name], lines = chars.length > 6 ? 2 : 1, per = Math.ceil(chars.length / lines);
-        const size = Math.min(cv.width * 0.92 / (per + 0.4), 150); cx.font = `800 ${size}px ${COVER_FONT}`;
+        // one size for every title, small enough that the longest title ("ロミオとジュリエット") fits on a single line (user 2026-12-17)
+        const longest = Math.max(...CATALOGUE.map(x => [...x.title.replace(/^\d+:\s*/, '')].length));
+        const size = cv.width * 0.84 / (longest * 1.08); cx.font = `800 ${size}px ${COVER_FONT}`;
         cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillStyle = '#e2bf6a'; cx.shadowColor = 'rgba(60,30,0,0.55)'; cx.shadowBlur = 2; cx.shadowOffsetY = 2;
         if ('letterSpacing' in cx) cx.letterSpacing = `${Math.round(size * 0.08)}px`;
-        for (let l = 0; l < lines; l++) { const txt = chars.slice(l * per, (l + 1) * per).join(''), y = cv.height / 2 + (l - (lines - 1) / 2) * size * 1.3; cx.fillText(txt, cv.width / 2, y); }
+        cx.fillText(name, cv.width / 2, cv.height / 2);
       };
       draw();
       const tex = new THREE.CanvasTexture(cv); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 4; manager.track(tex);

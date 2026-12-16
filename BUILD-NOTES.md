@@ -253,3 +253,6 @@ PREMISE: one picture book. The cover exists once, outside the book, at its begin
 ## v0.46.0 (2026-12-17) — cover title: horizontal, Shippori Mincho
 - User: "縦ではなく、横書き" and "フォントはオシャレに". `src/main.js`: the gold cover title is now set horizontally (titles over 6 characters wrap to two lines), in Shippori Mincho B1 ExtraBold (SIL OFL) loaded via `FontFace` from `assets/fonts/ShipporiMinchoB1-cover.woff` (subset to the ten titles + kana, ~40 KB); the texture redraws once the font has loaded, with system Mincho as fallback. Supersedes v0.45.0's vertical setting.
 - Checked on stills of story_02/07/08 covers; 4 suites pass. Not tested on a phone.
+
+## v0.47.0 (2026-12-17) — cover title: one size, longest title fits on one line
+- User: shrink the font so the current longest title doesn't wrap. `src/main.js`: no wrapping; every title uses one size computed from the longest catalogue title (ロミオとジュリエット, 10 chars → ~84% of the frame width), so titles share one size across stories. Checked on stills of story_02/07/08 covers; 4 suites pass.
