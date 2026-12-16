@@ -232,7 +232,7 @@ function buildSpread(cart) {
   // v0.38.0: a spread-wide landscape backdrop (NONO GAMES far_* scenery, one per story). It lies folded
   // face-down on the page and swings up from its back-edge hinge as the page opens.
   {
-    const bUrl = `art/backdrops/${cart.meta.storyId}.jpg`;
+    const bUrl = `art/backdrops/${cart.cartridgeId}.jpg`;
     const bw = W * 2, bh = bw / 2.02;
     const g = new THREE.Group(); g.position.set(0, 0.04, -D / 2 + 0.05);
     const tex = new THREE.TextureLoader().load(bUrl); tex.colorSpace = THREE.SRGBColorSpace; manager.track(tex);
