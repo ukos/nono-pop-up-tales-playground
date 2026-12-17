@@ -293,11 +293,21 @@ function buildSpread(cart) {
   // in depth, growing taller and lighter toward the backdrop.
   const groundName = (GROUND[cart.meta.storyId] || GROUND.story_01)[0];
   const ridgeKind = /stonefloor/.test(groundName) ? 'block' : /grass|forest/.test(groundName) ? 'forest' : 'mountain';
-  const ridgeProfile = h => {
+  const ridgePoints = h => ridgeKind === 'forest'
+    ? [[-0.5, 0], [-0.5, 0.22 * h], [-0.40, 0.22 * h], [-0.33, 0.62 * h], [-0.26, 0.22 * h], [-0.13, 0.26 * h], [-0.05, 0.95 * h], [0.03, 0.26 * h], [0.16, 0.24 * h], [0.24, 0.70 * h], [0.32, 0.24 * h], [0.5, 0.28 * h], [0.5, 0]]
+    : [[-0.5, 0], [-0.30, 0.55 * h], [-0.16, 0.34 * h], [0.02, 0.92 * h], [0.18, 0.42 * h], [0.34, 0.68 * h], [0.5, 0.30 * h], [0.5, 0]];
+  // Nesting sheets (user instruction 2026-12-17): sizes shrink toward the
+  // front, and each rear sheet is hollowed by exactly the sheet in front of
+  // it — its solid region is only the band between its own skyline and the
+  // front sheet's skyline — so folded flat the sheets nest into the
+  // thickness of a single sheet: no gaps, no doubled paper.
+  const ridgeShape = (li, scales, h) => {
     const sh = new THREE.Shape();
-    const P = pts => { sh.moveTo(pts[0][0], pts[0][1]); for (const [x, y] of pts.slice(1)) sh.lineTo(x, y); sh.closePath(); };
-    if (ridgeKind === 'forest') P([[-0.5, 0], [-0.5, 0.22 * h], [-0.40, 0.22 * h], [-0.33, 0.62 * h], [-0.26, 0.22 * h], [-0.13, 0.26 * h], [-0.05, 0.95 * h], [0.03, 0.26 * h], [0.16, 0.24 * h], [0.24, 0.70 * h], [0.32, 0.24 * h], [0.5, 0.28 * h], [0.5, 0]]);
-    else P([[-0.5, 0], [-0.30, 0.55 * h], [-0.16, 0.34 * h], [0.02, 0.92 * h], [0.18, 0.42 * h], [0.34, 0.68 * h], [0.5, 0.30 * h], [0.5, 0]]);
+    const outer = ridgePoints(h * scales[li]);
+    sh.moveTo(outer[0][0], outer[0][1]);
+    for (const [x, y] of outer.slice(1)) sh.lineTo(x, y);
+    if (li > 0) { const inner = ridgePoints(h * scales[li - 1]); for (const [x, y] of inner.slice(1, -1).reverse()) sh.lineTo(x, y); }
+    sh.closePath();
     return new THREE.ExtrudeGeometry(sh, { depth: 0.02, bevelEnabled: false });
   };
   const ridgeTint = new THREE.Color(groundTint);
@@ -319,9 +329,10 @@ function buildSpread(cart) {
       // spread stands them up and pulls them apart in depth — the cheeks
       // are re-pleated every frame from the sheets' actual positions
       // (driven in setSpreadT via ridgeFolds).
-      const layers = [0.8, 0.9, 1.0].map((s, li) => {
+      const scales = [0.72, 0.86, 1.0];
+      const layers = scales.map((s, li) => {
         const pivot = new THREE.Group(); pivot.position.z = 0.06; g.add(pivot);
-        const m = new THREE.Mesh(ridgeProfile(h * s), ridgeLayerMats[li]);
+        const m = new THREE.Mesh(ridgeShape(li, scales, h), ridgeLayerMats[li]);
         m.castShadow = true; pivot.add(m);
         return { pivot, h: h * s };
       });
