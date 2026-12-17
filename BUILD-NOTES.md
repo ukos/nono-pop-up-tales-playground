@@ -304,3 +304,9 @@ PREMISE: one picture book. The cover exists once, outside the book, at its begin
 - Mountains now deploy as pyramids (`buildPyramidRidge`): four triangular faces, each on its own base hinge; all four apexes land on the same point and the sloped edges coincide, so the pyramid is closed with no gaps yet folds flat (front/back faces tip forward, side faces tip outward). Small cap triangles on each face form the snow top. The faces ride the same u schedule as the other ridges (`ridgeDeploys`).
 - Forest keeps the v0.53.0 nesting accordion; blocks keep the v0.51.0 solid cuboids. The comparison-only B forms for forest/blocks were removed.
 - Checked: parse OK; renders of story_04 s2 (pyramids standing, caps aligned), story_05 s3 (accordion unchanged), story_10 s2 (cuboids unchanged); pyramid fold state at t=0 measured (all face hinges at the folded angle). 4 suites pass. Phone untested.
+
+## v0.55.0 (2026-12-17) — back scenery fully deployable 3D (user's confirmed choice, supersedes the v0.54.0 mix)
+
+- After the v0.54.0 mix was published, the user confirmed the other option: **all kinds switch to the deployable B forms**. Forest becomes crossed-plane pines (two silhouette planes per tree; the second yaws from coplanar to 90° as the spread opens), blocks become folding boxes (four faces on base hinges). Mountains keep the v0.54.0 pyramids.
+- The nesting accordion (v0.52.0–v0.54.0) and the cuboid blocks (v0.51.0) are removed from the build; every ridge now registers hinge items in `ridgeDeploys` and rides the single u schedule in setSpreadT.
+- Checked: parse OK; no accordion/cuboid references remain; renders of story_05 s3 (cross trees), story_10 s2 (folding boxes), story_04 s2 (pyramids); 4 suites pass. Phone untested.
