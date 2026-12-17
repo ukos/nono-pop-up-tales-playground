@@ -160,7 +160,7 @@ let controllers = [], pagePivots = null, currentCartridge = null, spreadT = 0, a
 // the loop's own page turns so openSpread does not cancel the intent.
 let playThrough = false, playHold = 0, autoTurning = false;
 let scenePlayer = null, currentSceneId = null;
-let backdropCard = null, topCoverPivot = null, ridgeMeshes = [], bookFold = null; // bookFold: { W, T, spine } for the closed-book fold (v0.35.0)
+let backdropCard = null, topCoverPivot = null, ridgeMeshes = [], ridgeFolds = [], bookFold = null; // bookFold: { W, T, spine } for the closed-book fold (v0.35.0)
 // v0.46.0: cover title font = Shippori Mincho B1 ExtraBold (SIL OFL), subset to the titles' glyphs (assets/fonts/, ~40 KB)
 const COVER_FONT = '"CoverMincho","Noto Serif JP","Yu Mincho","Hiragino Mincho ProN",serif';
 let coverFontReady = false; const coverFontWaiters = [];
@@ -216,7 +216,7 @@ function buildSpread(cart) {
   interaction.resetOnCartridgeChange();
   const root = new THREE.Group(); scene.add(root); manager.spreadRoot = root;
   const b = cart.book, W = b.pageWidth, D = b.pageDepth, T = b.pageThickness;
-  topCoverPivot = null; ridgeMeshes = [];
+  topCoverPivot = null; ridgeMeshes = []; ridgeFolds = [];
   const gMat = makeGroundMat(cart.meta && cart.meta.storyId, W, D);
   const mkPage = side => {
     const pivot = new THREE.Group(); root.add(pivot);
@@ -285,32 +285,66 @@ function buildSpread(cart) {
   // Page stacks and back-edge paper ridges belong to the book itself.
   // (The under-board "mat", its gold trim and the hanging star ornaments
   // were removed in v0.30.0 — one book, no set dressing.)
-  // Back-edge ridges (user instruction 2026-12-17): the silhouette must be
+  // Back-edge ridges (user instructions 2026-12-17): the silhouette must be
   // the thing it represents — masonry grounds get rectangular blocks, green
-  // grounds a conifer treeline, earth/marsh grounds a mountain range. Plain
-  // triangles carrying a stone-block print read as pyramids: neither.
+  // grounds a conifer treeline, earth/marsh grounds a mountain range — and
+  // the back objects carry as much real depth as the form allows: blocks are
+  // actual cuboids, treelines and ranges are layered paper sheets stepped
+  // in depth, growing taller and lighter toward the backdrop.
   const groundName = (GROUND[cart.meta.storyId] || GROUND.story_01)[0];
   const ridgeKind = /stonefloor/.test(groundName) ? 'block' : /grass|forest/.test(groundName) ? 'forest' : 'mountain';
   const ridgeProfile = h => {
     const sh = new THREE.Shape();
     const P = pts => { sh.moveTo(pts[0][0], pts[0][1]); for (const [x, y] of pts.slice(1)) sh.lineTo(x, y); sh.closePath(); };
-    if (ridgeKind === 'block') P([[-0.5, 0], [0.5, 0], [0.5, h], [-0.5, h]]);
-    else if (ridgeKind === 'forest') P([[-0.5, 0], [-0.5, 0.22 * h], [-0.40, 0.22 * h], [-0.33, 0.62 * h], [-0.26, 0.22 * h], [-0.13, 0.26 * h], [-0.05, 0.95 * h], [0.03, 0.26 * h], [0.16, 0.24 * h], [0.24, 0.70 * h], [0.32, 0.24 * h], [0.5, 0.28 * h], [0.5, 0]]);
+    if (ridgeKind === 'forest') P([[-0.5, 0], [-0.5, 0.22 * h], [-0.40, 0.22 * h], [-0.33, 0.62 * h], [-0.26, 0.22 * h], [-0.13, 0.26 * h], [-0.05, 0.95 * h], [0.03, 0.26 * h], [0.16, 0.24 * h], [0.24, 0.70 * h], [0.32, 0.24 * h], [0.5, 0.28 * h], [0.5, 0]]);
     else P([[-0.5, 0], [-0.30, 0.55 * h], [-0.16, 0.34 * h], [0.02, 0.92 * h], [0.18, 0.42 * h], [0.34, 0.68 * h], [0.5, 0.30 * h], [0.5, 0]]);
-    return new THREE.ExtrudeGeometry(sh, { depth: 0.05, bevelEnabled: false });
+    return new THREE.ExtrudeGeometry(sh, { depth: 0.02, bevelEnabled: false });
   };
   const ridgeTint = new THREE.Color(groundTint);
   if (ridgeKind === 'block') ridgeTint.multiplyScalar(0.7);
   else if (ridgeKind === 'forest') ridgeTint.offsetHSL(0, 0.15, -0.18);   // saturated green: 'meadow' print, not stone blocks
   else ridgeTint.offsetHSL(0, 0, -0.30);                                  // dark rock tone: plain print
-  const ridgeMat = mats.mat('#' + ridgeTint.getHexString());
+  const ridgeBlockMat = mats.mat('#' + ridgeTint.getHexString());
+  const ridgeLayerMats = ridgeKind === 'block' ? [] : [0, 1, 2].map(i => { const c = ridgeTint.clone(); c.offsetHSL(0, 0, (i - 1) * 0.055); return mats.mat('#' + c.getHexString()); });
+  const buildRidge = (h, i) => {
+    const g = new THREE.Group();
+    if (ridgeKind === 'block') {
+      const add = (w, hh, d, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, hh, d), ridgeBlockMat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; g.add(m); };
+      add(0.96, h, 0.26, 0, h / 2, 0);
+      const h2 = h * 0.38; add(0.55, h2, 0.22, i === 1 ? 0 : (i === 0 ? -0.14 : 0.14), h + h2 / 2, -0.02);
+    } else {
+      // Accordion (concertina) layers (user instruction 2026-12-17): three
+      // paper sheets on base hinges, joined at both ends by zigzag cheek
+      // strips. Folded (u=0) the sheets stack flat on the page; opening the
+      // spread stands them up and pulls them apart in depth — the cheeks
+      // are re-pleated every frame from the sheets' actual positions
+      // (driven in setSpreadT via ridgeFolds).
+      const layers = [0.8, 0.9, 1.0].map((s, li) => {
+        const pivot = new THREE.Group(); pivot.position.z = 0.06; g.add(pivot);
+        const m = new THREE.Mesh(ridgeProfile(h * s), ridgeLayerMats[li]);
+        m.castShadow = true; pivot.add(m);
+        return { pivot, h: h * s };
+      });
+      const cheekMat = ridgeLayerMats[1].clone(); cheekMat.side = THREE.DoubleSide; manager.track(cheekMat);
+      const cheeks = [-0.5, 0.5].map(xe => {
+        const geo = new THREE.BufferGeometry();
+        geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(24 * 3), 3));
+        const mesh = new THREE.Mesh(geo, cheekMat); mesh.castShadow = true; g.add(mesh);
+        return { geo, xe };
+      });
+      g.userData.accordion = { layers, cheeks };
+      ridgeFolds.push(g);
+    }
+    return g;
+  };
   for (const side of ['left', 'right']) {
     const spec = side === 'left' ? b.leftPage : b.rightPage;
     const pivot = pagePivots[side], cx = side === 'left' ? -W / 2 : W / 2;
     for (let i = 1; i <= 2; i++) { const st = new THREE.Mesh(new THREE.BoxGeometry(W * (1 - i * 0.012), T * 0.7, D * (1 - i * 0.012)), mats.edge); st.position.set(cx, T / 2 - i * 0.011, 0); st.receiveShadow = true; pivot.add(st); }
-    [[-0.3, 0.34], [0, 0.52], [0.3, 0.4]].forEach(([fx, h]) => {
-      const r = new THREE.Mesh(ridgeProfile(h), ridgeMat);
-      r.scale.x = W * 0.34; r.position.set(cx + fx * W, T, -D / 2 + 0.14); r.castShadow = true; pivot.add(r); ridgeMeshes.push(r);
+    [[-0.3, 0.34], [0, 0.52], [0.3, 0.4]].forEach(([fx, h], i) => {
+      const r = buildRidge(h, i);
+      r.scale.x = W * 0.34; r.position.set(cx + fx * W, T, -D / 2 + 0.22); pivot.add(r);
+      if (ridgeKind === 'block') ridgeMeshes.push(r);   // paper boxes flatten in place; accordions fold on their hinges instead
     });
   }
   ornaments = [];
@@ -557,7 +591,30 @@ function setSpreadT(t, instant = false) {
     backdropCard.rotation.x = (Math.PI / 2 - BACKDROP_LEAN) * (1 - rise) - 0.03 * rise;   // bottom edge stays on both pages; only the top swings up
     backdropCard.userData.rightHinge.rotation.y = 0;
   }
-  for (const r of ridgeMeshes) r.scale.y = Math.max(0.001, Math.min(1, spreadT / 0.25)); // page ridges stay inside the closed book
+  for (const r of ridgeMeshes) r.scale.y = Math.max(0.001, Math.min(1, spreadT / 0.25)); // paper-box ridges flatten inside the closed book
+  // Accordion ridges fold on their base hinges (same schedule): the sheets
+  // stack flat at t=0, then stand and pull apart in depth; the zigzag
+  // cheeks at both ends are re-pleated from the sheets' live positions.
+  {
+    const u = Math.min(1, spreadT / 0.25), rot = (1 - u) * 1.45, cos = Math.cos(rot), sin = Math.sin(rot);
+    for (const g of ridgeFolds) {
+      const A = g.userData.accordion; if (!A) continue;
+      A.layers.forEach((L, i) => { L.pivot.rotation.x = rot; L.pivot.position.z = 0.06 - i * 0.09 * u; });
+      for (const ch of A.cheeks) {
+        const pos = ch.geo.attributes.position.array; let k = 0;
+        const B = A.layers.map((L, i) => [ch.xe, 0, 0.06 - i * 0.09 * u]);
+        const Tp = A.layers.map((L, i) => [ch.xe, L.h * cos, (0.06 - i * 0.09 * u) + L.h * sin]);
+        const out = Math.sign(ch.xe) * 0.10;
+        const foldSt = (i) => [[(B[i][0] + B[i + 1][0]) / 2 + out * 0.6, 0, (B[i][2] + B[i + 1][2]) / 2], [(Tp[i][0] + Tp[i + 1][0]) / 2 + out, (Tp[i][1] + Tp[i + 1][1]) / 2, (Tp[i][2] + Tp[i + 1][2]) / 2]];
+        const st = [[B[0], Tp[0]], foldSt(0), [B[1], Tp[1]], foldSt(1), [B[2], Tp[2]]];
+        for (let s = 0; s < 4; s++) {
+          const [b0, t0] = st[s], [b1, t1] = st[s + 1];
+          for (const v of [b0, t0, b1, t0, t1, b1]) { pos[k++] = v[0]; pos[k++] = v[1]; pos[k++] = v[2]; }
+        }
+        ch.geo.attributes.position.needsUpdate = true; ch.geo.computeVertexNormals();
+      }
+    }
+  }
   // A closed book shows no insides (user's reference photo): nothing of
   // the spread is visible until the cover leaf has fully swung down.
   // v0.49.0: while a page turn is loading or its leaf is still in the air,
