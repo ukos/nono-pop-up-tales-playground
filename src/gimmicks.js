@@ -135,16 +135,24 @@ export const GIMMICK_REGISTRY = {
       // Open-backed, theatre-style, like a real pop-up house. The front
       // die-cut plane stays the front wall and carries the art as texture.
       if (spec.box3d) {
-        const B = spec.box3d, depth = ph * 0.34, wallHalf = pw * 0.372, eavesY = ph * 0.50, ridgeY = ph * 0.965;
+        // Geometry fractions are per-building (B.*F override the pilot
+        // cottage's values): a gable house has ridgeF > eavesF; a gate or
+        // door (form 'flat' in the config tables) sets ridgeF == eavesF so
+        // the two roof strips meet as one flat top slab.
+        const B = spec.box3d, depth = ph * (B.depthF ?? 0.34), wallHalf = pw * (B.wallHalfF ?? 0.372), eavesY = ph * (B.eavesF ?? 0.50), ridgeY = ph * (B.ridgeF ?? 0.965);
         const cx = (minX + maxX) / 2;
         const mkWall = side => {
           const hinge = new THREE.Group(); hinge.position.set(cx + side * wallHalf, 0, -0.002);
-          const wall = planeCard(THREE, depth, eavesY, B.wallColor, B.wallColor, mats);
-          wall.rotation.y = Math.PI / 2; wall.position.set(0, eavesY / 2, -depth / 2);
+          // B.baseF: some die arts carry scenery below the building (waves,
+          // rocks, a fence) — the walls start at the building's own floor
+          // line, not at the bottom of the picture.
+          const wy0 = ph * (B.baseF ?? 0), wh = Math.max(eavesY - wy0, 0.02);
+          const wall = planeCard(THREE, depth, wh, B.wallColor, B.wallColor, mats);
+          wall.rotation.y = Math.PI / 2; wall.position.set(0, wy0 + wh / 2, -depth / 2);
           hinge.add(wall); propGroup.add(hinge); return hinge;
         };
         const wallL = mkWall(-1), wallR = mkWall(1);
-        const eaveX = pw * 0.45, rise = ridgeY - eavesY, run = eaveX;
+        const eaveX = pw * (B.eaveF ?? 0.45), rise = ridgeY - eavesY, run = eaveX;
         const slopeLen = Math.hypot(run, rise);
         const mkRoof = side => {
           const hinge = new THREE.Group(); hinge.position.set(cx + side * eaveX, eavesY, 0.003);
@@ -161,7 +169,18 @@ export const GIMMICK_REGISTRY = {
         // live on the card meshes inside them.)
         if (B.wallMat) for (const h of [wallL, wallR]) h.children[0].material = B.wallMat;
         if (B.roofMat) for (const r of [roofL, roofR]) r.fold.children[0].material = B.roofMat;
-        spec._box = { wallL, wallR, roofL, roofR };
+        // Optional balcony slab: a floor hinged on the front wall that
+        // folds up flat against the front (boxU=0) and juts toward the
+        // viewer when the building stands (boxU=1).
+        let slab = null;
+        if (B.slab) {
+          const hinge = new THREE.Group(); hinge.position.set(cx, ph * B.slab.yF, 0.004);
+          const m = planeCard(THREE, pw * (B.slab.wF ?? 0.8), B.slab.out, B.wallColor, B.wallColor, mats);
+          if (B.wallMat) m.material = B.wallMat;
+          m.rotation.x = Math.PI / 2; m.position.set(0, 0, B.slab.out / 2);
+          hinge.add(m); propGroup.add(hinge); slab = hinge;
+        }
+        spec._box = { wallL, wallR, roofL, roofR, slab };
         // NOTE: no rigid base under the house here — anything rigid below the
         // front wall would poke through the page when the prop folds flat.
         // The base the house sits on is a step (段) built on the page itself
@@ -207,7 +226,8 @@ export const GIMMICK_REGISTRY = {
         const lieU = Math.min(1, Math.max(0, k.u / 0.45)); propGroup.rotation.x += -(Math.PI / 2) * (1 - lieU * lieU * (3 - 2 * lieU));
         if (spec._box) { const bu = lieU * lieU * (3 - 2 * lieU), f = (Math.PI / 2) * (1 - bu);
           spec._box.wallL.rotation.y = -f; spec._box.wallR.rotation.y = f;
-          spec._box.roofL.fold.rotation.x = f; spec._box.roofR.fold.rotation.x = f; }
+          spec._box.roofL.fold.rotation.x = f; spec._box.roofR.fold.rotation.x = f;
+          if (spec._box.slab) spec._box.slab.rotation.x = -f; }
       },
       hitMeshes: propGroup.children };
   },
@@ -254,6 +274,29 @@ function sigPiece(THREE, h, aspect, tex, mats, fallback = '#e8dcc2') {
   return planeCard(THREE, h * aspect, h, fallback, fallback, mats);
 }
 
+// Building returns for a signature piece (user order 2026-12-17: every
+// building is a solid, not a picture): side walls and a top slab set back
+// from the front plane, textured with the building's materials, parented
+// to the same pivot so they ride whatever the piece itself does (topple,
+// split, rise). The front plane keeps the art; the returns give it depth.
+// cfg: { depth, wallMat, roofMat, topF (top slab height as a fraction of
+// h), sides: 'both' | 'outer' } in the piece's local frame, where the
+// piece spans x in [x0, x0 + w] and y in [0, h].
+function addReturns(THREE, parent, mats, x0, w, h, cfg) {
+  const d = cfg.depth, topY = h * (cfg.topF ?? 0.94);
+  const side = sx => {
+    const m = planeCard(THREE, d, topY, '#8a7a5f', '#8a7a5f', mats);
+    if (cfg.wallMat) m.material = cfg.wallMat;
+    m.rotation.y = Math.PI / 2; m.position.set(sx, topY / 2, -d / 2);
+    parent.add(m); return m;
+  };
+  side(x0 + 0.001); side(x0 + w - 0.001);
+  const top = planeCard(THREE, w, d, '#8a7a5f', '#8a7a5f', mats);
+  if (cfg.roofMat) top.material = cfg.roofMat;
+  top.rotation.x = -Math.PI / 2; top.position.set(x0 + w / 2, topY, -d / 2);
+  parent.add(top);
+}
+
 Object.assign(GIMMICK_REGISTRY, {
   // Drifts sideways with the opening, then (optionally) splits into two
   // hinged halves with a core piece appearing between them. Story 2:
@@ -272,6 +315,7 @@ Object.assign(GIMMICK_REGISTRY, {
         const m = sigPiece(THREE, H, aspect, tex, mats);
         m.position.set(sign * (H * aspect) / 2, H / 2, 0);
         pivot.add(m); rig.add(pivot); hits.push(m);
+        if (sig.returns) { const hw = H * aspect; addReturns(THREE, pivot, mats, sign < 0 ? -hw : 0, hw, H, sig.returns); }
         return pivot;
       };
       leftPivot = mkHalf(sig.left, sig.leftAspect || 0.45, -1);
@@ -395,8 +439,11 @@ Object.assign(GIMMICK_REGISTRY, {
     const wallH = p.wallH ?? 0.8;
     const walls = [-0.62, 0.22, 1.0].map((x, i) => {
       const pivot = new THREE.Group(); pivot.position.set(x, 0, 0); group.add(pivot);
-      const m = sigPiece(THREE, wallH, (sig.wallAspects || [])[i] || 1.1, (sig.walls || [])[i], mats);
+      const aspectI = (sig.wallAspects || [])[i] || 1.1;
+      const m = sigPiece(THREE, wallH, aspectI, (sig.walls || [])[i], mats);
       m.position.set(0, wallH / 2, 0); pivot.add(m); hits.push(m);
+      const rc = Array.isArray(sig.returns) ? sig.returns[i] : sig.returns;
+      if (rc) addReturns(THREE, pivot, mats, -wallH * aspectI / 2, wallH * aspectI, wallH, rc);
       return pivot;
     });
     return { id: spec.id, spec, group, focusPreset: spec.interactive?.focusPreset,

@@ -19,7 +19,7 @@ import { CHAR_DIMS } from './charTrim.js';
 // pieces reuse other spreads' prop art.
 const SIG_ART = {
   story_02_spread_01: { type: 'drift_split', pieces: { left: 'sig_s02_peach_left', right: 'sig_s02_peach_right', core: 'sig_s02_peach_core' } },
-  story_02_spread_05: { type: 'drift_split', pieces: { left: 'sig_s02_gate_left', right: 'sig_s02_gate_right' } },
+  story_02_spread_05: { type: 'drift_split', pieces: { left: 'sig_s02_gate_left', right: 'sig_s02_gate_right' }, returns: { depth: 0.15, topF: 0.88, wall: ['wood', 1, 1, 0, '#46538c'], roof: ['tile_indigo', 0.8, 1] } },
   story_02_spread_06: { type: 'drift_split', wholeProp: 'story_02_spread_06' },
   story_06_spread_04: { type: 'jaw_open', pieces: { upper: 'sig_s06_wolf_upper', jaw: 'sig_s06_wolf_jaw', ear: 'sig_s06_wolf_ear', eye: 'sig_s06_wolf_eye' } },
   story_06_spread_05: { type: 'jaw_open', pieces: { upper: 'sig_s06_wolf_upper', jaw: 'sig_s06_wolf_jaw', ear: 'sig_s06_wolf_ear', eye: 'sig_s06_wolf_eye' } },
@@ -27,9 +27,9 @@ const SIG_ART = {
   story_08_spread_05: { type: 'wind_ignite', shipProps: ['story_08_spread_01', 'story_08_spread_02', 'story_08_spread_04'], flag: 'sig_s08_flag' },
   story_08_spread_06: { type: 'wind_ignite', shipProps: ['story_08_spread_01', 'story_08_spread_02', 'story_08_spread_04'], flag: 'sig_s08_flag', flame: 'sig_s08_flame' },
   // Batch 2 (2026-12-15): stories 1, 3, 4, 5, 7, 9, 10.
-  story_01_spread_01: { type: 'blow_wall', wallProps: ['story_01_spread_01', 'story_01_spread_02', 'story_01_spread_03'] },
-  story_01_spread_03: { type: 'blow_wall', wallProps: ['story_01_spread_01', 'story_01_spread_02', 'story_01_spread_03'] },
-  story_01_spread_05: { type: 'blow_wall', pieces: { wolf: 'sig_s01_wolf_profile' }, wallProps: ['story_01_spread_01', 'story_01_spread_02', 'story_01_spread_03'] },
+  story_01_spread_01: { type: 'blow_wall', wallProps: ['story_01_spread_01', 'story_01_spread_02', 'story_01_spread_03'], returns: [{ depth: 0.15, topF: 0.88, wall: ['thatch', 0.6, 1], roof: ['thatch_paper', 0.4, 1, Math.PI / 2] }, { depth: 0.15, topF: 0.80, wall: ['brick', 0.8, 1], roof: ['shingle', 0.8, 1, 0, '#e8a05c'] }, { depth: 0.15, topF: 0.80, wall: ['brick', 0.8, 1], roof: ['shingle', 0.8, 1, 0, '#e8a05c'] }] },
+  story_01_spread_03: { type: 'blow_wall', wallProps: ['story_01_spread_01', 'story_01_spread_02', 'story_01_spread_03'], returns: [{ depth: 0.15, topF: 0.88, wall: ['thatch', 0.6, 1], roof: ['thatch_paper', 0.4, 1, Math.PI / 2] }, { depth: 0.15, topF: 0.80, wall: ['brick', 0.8, 1], roof: ['shingle', 0.8, 1, 0, '#e8a05c'] }, { depth: 0.15, topF: 0.80, wall: ['brick', 0.8, 1], roof: ['shingle', 0.8, 1, 0, '#e8a05c'] }] },
+  story_01_spread_05: { type: 'blow_wall', pieces: { wolf: 'sig_s01_wolf_profile' }, wallProps: ['story_01_spread_01', 'story_01_spread_02', 'story_01_spread_03'], returns: [{ depth: 0.15, topF: 0.88, wall: ['thatch', 0.6, 1], roof: ['thatch_paper', 0.4, 1, Math.PI / 2] }, { depth: 0.15, topF: 0.80, wall: ['brick', 0.8, 1], roof: ['shingle', 0.8, 1, 0, '#e8a05c'] }, { depth: 0.15, topF: 0.80, wall: ['brick', 0.8, 1], roof: ['shingle', 0.8, 1, 0, '#e8a05c'] }] },
   story_03_spread_04: { type: 'throw_arc', castInSig: true, chars: { thrower: 'char_03_hero', thrown: 'char_03_partner' } },
   story_03_spread_05: { type: 'throw_arc', props: { piece: 'story_03_spread_05' } },
   story_04_spread_02: { type: 'flip_turn', castInSig: true, props: { front: 'story_04_spread_02' }, chars: { back: 'char_04_partner' } },
@@ -67,6 +67,82 @@ const DRESSING = {
 // tree foliage and backdrop-linked dressing/characters are trialled here
 // only; every other spread keeps the current construction.
 const PILOT_SPREAD = 'story_05_spread_03';
+// Buildings as folded paper boxes (user order 2026-12-17: every building
+// is a solid, not a picture). For each link-prop building: the materials
+// for its side walls and roof/top, and the geometry fractions measured
+// from its die art (wallHalfF/eaveF: where the side walls and roof strips
+// hinge, as fractions of the die plane; eavesF/ridgeF: the roof line;
+// ridgeF == eavesF gives a flat top for gates and doors; baseF lifts the
+// walls above scenery baked into the bottom of the art). tex spec:
+// [textureName, repeatX, repeatY, rotation, optionalTint].
+const BOX3D = {
+  story_01_spread_02: { wall: ['brick', 1, 1], roof: ['shingle', 1, 1, 0, '#e8a05c'], wallHalfF: 0.38, eaveF: 0.45, eavesF: 0.44, ridgeF: 0.80, baseF: 0.13, arm: 0.22 },
+  story_01_spread_04: { wall: ['brick', 1, 1], roof: ['shingle', 1, 1, 0, '#e8a05c'], wallHalfF: 0.38, eaveF: 0.45, eavesF: 0.44, ridgeF: 0.80, baseF: 0.13, arm: 0.22 },
+  story_01_spread_06: { wall: ['brick', 1, 1], roof: ['shingle', 1, 1, 0, '#e8a05c'], wallHalfF: 0.38, eaveF: 0.45, eavesF: 0.44, ridgeF: 0.80, baseF: 0.13, arm: 0.22 },
+  story_02_spread_02: { wall: ['wood', 1, 1, 0, '#46538c'], roof: ['tile_indigo', 0.8, 1], wallHalfF: 0.34, eaveF: 0.38, eavesF: 0.52, ridgeF: 0.93, baseF: 0.17, depthF: 0.30, arm: 0.22 },
+  story_03_spread_06: { wall: ['wood', 1, 1], roof: ['shingle', 1, 1], wallHalfF: 0.36, eaveF: 0.40, eavesF: 0.60, ridgeF: 0.95, baseF: 0.10, arm: 0.22 },
+  story_05_spread_03: { wall: ['stone', 0.5, 1], roof: ['thatch_paper', 0.35, 1, Math.PI / 2], arm: 0.22 },
+  story_07_spread_01: { wall: ['stone', 0.6, 1, 0, '#8b9bb4'], roof: ['stone', 0.6, 1, 0, '#8b9bb4'], wallHalfF: 0.35, eaveF: 0.37, eavesF: 0.96, ridgeF: 0.96, baseF: 0.12, slab: { yF: 0.34, wF: 0.86, out: 0.17 }, arm: 0.22 },
+  story_07_spread_04: { wall: ['stone', 0.5, 1, 0, '#8b9bb4'], roof: ['stone', 0.5, 1, 0, '#8b9bb4'], wallHalfF: 0.40, eaveF: 0.42, eavesF: 0.90, ridgeF: 0.90, baseF: 0.02, depthF: 0.20, arm: 0.22 },
+  story_07_spread_05: { wall: ['stone', 0.7, 1, 0, '#71809c'], roof: ['stone', 0.7, 1, 0, '#71809c'], wallHalfF: 0.40, eaveF: 0.42, eavesF: 0.80, ridgeF: 0.80, baseF: 0.02, depthF: 0.26, arm: 0.22 },
+  story_09_spread_05: { wall: ['wood', 1, 1], roof: ['thatch', 0.5, 1, 0, '#7d9b52'], wallHalfF: 0.25, eaveF: 0.30, eavesF: 0.55, ridgeF: 0.90, baseF: 0.16, arm: 0.22 },
+  story_10_spread_05: { wall: ['stone', 0.6, 1], roof: ['stone', 0.6, 1], wallHalfF: 0.40, eaveF: 0.42, eavesF: 0.88, ridgeF: 0.88, baseF: 0.03, depthF: 0.22, arm: 0.22 },
+};
+// The same boxes, shallower, for a building that appears as a back set
+// piece on a NEIGHBOURING spread (the story's world, reused): keyed by
+// the building's home spread. Signature-home buildings get their entries
+// here directly.
+const SETBOX = {};
+for (const [id, cfg] of Object.entries(BOX3D)) SETBOX[id] = cfg;
+SETBOX.story_05_spread_04 = { wall: ['stone', 0.5, 1, 0, '#7d94c4'], roof: ['thatch_paper', 0.35, 1, Math.PI / 2], wallHalfF: 0.36, eaveF: 0.44, eavesF: 0.52, ridgeF: 0.88, baseF: 0.06 };
+SETBOX.story_06_spread_04 = { wall: ['stone', 0.6, 1], roof: ['shingle', 0.8, 1, 0, '#d89a58'], wallHalfF: 0.34, eaveF: 0.42, eavesF: 0.42, ridgeF: 0.97, baseF: 0.03 };
+SETBOX.story_06_spread_05 = { wall: ['wood', 1, 1], roof: ['shingle', 1, 1], wallHalfF: 0.38, eaveF: 0.44, eavesF: 0.52, ridgeF: 0.86, baseF: 0.10 };
+SETBOX.story_07_spread_03 = BOX3D.story_07_spread_01;
+SETBOX.story_07_spread_02 = { wall: ['stone', 0.5, 1, 0, '#8b9bb4'], roof: ['stone', 0.5, 1, 0, '#8b9bb4'], wallHalfF: 0.35, eaveF: 0.37, eavesF: 0.93, ridgeF: 0.93, baseF: 0.05 };
+SETBOX.story_09_spread_04 = { wall: ['stone', 0.6, 1], roof: ['wood', 1, 1], wallHalfF: 0.30, eaveF: 0.34, eavesF: 0.62, ridgeF: 0.80, baseF: 0.05 };
+SETBOX.story_10_spread_06 = { wall: ['stone', 0.6, 1], roof: ['stone', 0.6, 1], wallHalfF: 0.36, eaveF: 0.38, eavesF: 0.70, ridgeF: 0.70, baseF: 0.03 };
+// Buildings whose own spread's scene never shows them as an object (the
+// signature gimmick fills the stage and the building lived only in the
+// backdrop painting): the spread's own delivered prop art stands on the
+// back row instead, boxed like the others. Surveyed 2026-12-17.
+const PROP_BUILDINGS = {
+  story_05_spread_04: { x: -0.92, z: -0.30, h: 0.50, depth: 0.18, box: SETBOX.story_05_spread_04 },
+  story_06_spread_04: { x: 0.92, z: -0.30, h: 0.52, depth: 0.18, box: SETBOX.story_06_spread_04 },
+  story_06_spread_05: { x: -0.92, z: -0.30, h: 0.50, depth: 0.18, box: SETBOX.story_06_spread_05 },
+  story_07_spread_02: { x: -0.70, z: -0.30, h: 0.62, depth: 0.16, box: SETBOX.story_07_spread_02 },
+  story_07_spread_03: { x: -0.75, z: -0.30, h: 0.58, depth: 0.16, box: BOX3D.story_07_spread_01 },
+  story_09_spread_04: { x: 0.90, z: -0.30, h: 0.56, depth: 0.18, box: SETBOX.story_09_spread_04 },
+  story_10_spread_06: { x: -0.95, z: -0.32, h: 0.60, depth: 0.20, box: SETBOX.story_10_spread_06 },
+};
+// Stepped page bases for the boxed link props: centre x and step widths
+// (measured from the props at t=1 with the short arms: every base lands
+// at y 0.249, z 0.95; the base group sits at z 0.69 like the pilot's).
+const PLATFORMS = {
+  story_05_spread_03: { x: -0.5, w1: 2.0, w2: 1.8 },
+  story_01_spread_02: { x: 0.5, w1: 1.95, w2: 1.75 },
+  story_01_spread_04: { x: 0.5, w1: 1.95, w2: 1.75 },
+  story_01_spread_06: { x: 0.5, w1: 1.95, w2: 1.75 },
+  story_02_spread_02: { x: 0.5, w1: 1.45, w2: 1.30 },
+  story_03_spread_06: { x: 0.5, w1: 1.75, w2: 1.58 },
+  story_07_spread_01: { x: -0.5, w1: 1.05, w2: 0.92 },
+  story_07_spread_04: { x: 0.5, w1: 1.55, w2: 1.38 },
+  story_07_spread_05: { x: -0.5, w1: 1.70, w2: 1.52 },
+  story_09_spread_05: { x: -0.5, w1: 2.10, w2: 1.90 },
+  story_10_spread_05: { x: -0.5, w1: 1.60, w2: 1.44 },
+};
+// Buildings that existed only in the backdrop paintings, promoted to
+// standing pieces with delivered art (2026-12-17): placement on their
+// spread's back row and their box config.
+const BUILDINGS = {
+  story_05_spread_01: { x: -0.88, z: -0.30, h: 0.50, depth: 0.20, box: { wall: ['stone', 0.5, 1], roof: ['thatch_paper', 0.35, 1, Math.PI / 2], wallHalfF: 0.42, eaveF: 0.47, eavesF: 0.54, ridgeF: 0.95, baseF: 0.03 } },
+  story_06_spread_06: { x: 0.88, z: -0.30, h: 0.46, depth: 0.18, box: { wall: ['wood', 1, 1], roof: ['tile_indigo', 0.7, 1], wallHalfF: 0.42, eaveF: 0.46, eavesF: 0.48, ridgeF: 0.86, baseF: 0.02 } },
+  story_07_spread_06: { x: 0, z: -0.34, h: 0.60, depth: 0.22, box: { wall: ['plaster', 1, 1], roof: ['shingle', 1, 1, 0, '#c96f3b'], wallHalfF: 0.47, eaveF: 0.48, eavesF: 0.97, ridgeF: 0.97, baseF: 0.01 } },
+  story_09_spread_01: { x: -0.92, z: -0.30, h: 0.56, depth: 0.22, box: { wall: ['wood', 1, 1, 0, '#5a6480'], roof: ['tile_indigo', 0.8, 1, 0, '#8a8f99'], wallHalfF: 0.44, eaveF: 0.47, eavesF: 0.52, ridgeF: 0.97, baseF: 0.02 } },
+  story_09_spread_06: { x: 0.92, z: -0.30, h: 0.48, depth: 0.18, box: { wall: ['plaster', 0.6, 1, 0, '#c9a86a'], roof: ['thatch_paper', 0.35, 1, Math.PI / 2], wallHalfF: 0.40, eaveF: 0.45, eavesF: 0.50, ridgeF: 0.95, baseF: 0.03 } },
+  story_10_spread_01: { x: 0, z: -0.36, h: 0.78, depth: 0.30, box: { wall: ['stone', 0.7, 1], roof: ['stone', 0.7, 1], wallHalfF: 0.45, eaveF: 0.46, eavesF: 0.99, ridgeF: 0.99, baseF: 0.01 } },
+  story_10_spread_03: { x: 0, z: -0.34, h: 0.72, depth: 0.14, box: { wall: ['stone', 0.7, 1, 0, '#ddd6c6'], roof: ['stone', 0.7, 1, 0, '#ddd6c6'], wallHalfF: 0.46, eaveF: 0.47, eavesF: 0.98, ridgeF: 0.98, baseF: 0.01 } },
+  story_10_spread_04: { x: -0.30, z: -0.34, h: 0.70, depth: 0.14, box: { wall: ['wood', 1, 1], roof: ['wood', 1, 1], wallHalfF: 0.47, eaveF: 0.48, eavesF: 0.98, ridgeF: 0.98, baseF: 0.01 } },
+};
 // Second dressing pair per story (mid-side positions), same set of 12.
 const DRESSING_EXTRA = {
   story_01: ['dress_wheat', 'dress_rock'],
@@ -136,11 +212,33 @@ manager.markShared(mats.edge);
 // for page-built bases. Loaded once, shared across spreads. mats.texMat
 // hands out a paper-finished material over a repeat-configured clone.
 const MAT_TEX = {};
-for (const n of ['thatch', 'thatch_paper', 'stone', 'brick', 'wood', 'plaster', 'shingle']) {
+for (const n of ['thatch', 'thatch_paper', 'stone', 'brick', 'wood', 'plaster', 'shingle', 'tile_indigo']) {
   const t = new THREE.TextureLoader().load(`art/textures/tex_${n}.jpg`);
   t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping;
   MAT_TEX[n] = t; manager.markShared(t);
 }
+// A delivered-texture material from a compact spec [name, rx, ry, rot,
+// tint?]. texMat caches by texture+repeat, so box parts always get a
+// clone: recoloured when a tint is given, and DoubleSide either way (a
+// box's far wall is seen from its back whenever the near one is viewed
+// from outside).
+const texMatT = (spec) => {
+  if (!spec) return null;
+  const [name, rx = 1, ry = 1, rot = 0, tint = null] = spec;
+  const c = mats.texMat(MAT_TEX[name], rx, ry, rot).clone();
+  c.side = THREE.DoubleSide;
+  if (tint) c.color.set(tint);
+  manager.markShared(c); return c;
+};
+const buildBox3d = cfg => ({
+  wallColor: '#a08b62', roofColor: '#8a6d3b',
+  wallMat: texMatT(cfg.wall), roofMat: texMatT(cfg.roof),
+  wallHalfF: cfg.wallHalfF, eaveF: cfg.eaveF, eavesF: cfg.eavesF, ridgeF: cfg.ridgeF, baseF: cfg.baseF, depthF: cfg.depthF, slab: cfg.slab,
+});
+// The same compact config resolved for a riser-standing building (set
+// pieces and the promoted backdrop buildings): materials built, depth
+// absolute (risers are not to the link prop's scale).
+const resolveBox = (cfg, depth) => cfg ? { depth, wallMat: texMatT(cfg.wall), roofMat: texMatT(cfg.roof), wallHalfF: cfg.wallHalfF, eaveF: cfg.eaveF, eavesF: cfg.eavesF, ridgeF: cfg.ridgeF, baseF: cfg.baseF } : null;
 {
   const texCache = new Map();
   mats.texMat = (tex, rx = 1, ry = 1, rot = 0) => {
@@ -418,6 +516,7 @@ function buildSpread(cart) {
       if (sigCfg.props) for (const [k, id] of Object.entries(sigCfg.props)) { sig[k] = loadTex(`art/pieces/${id}_prop.png`); const d = DIE_DIMS[id]; sig[k + 'Aspect'] = d ? d[0] / d[1] : 1.2; }
       if (sigCfg.chars) for (const [k, name] of Object.entries(sigCfg.chars)) { sig[k] = loadTex(`art/pieces/${name}.png`); sig[k + 'Aspect'] = CHAR_DIMS[name] || 0.7; }
       if (sigCfg.extraPieces) for (const [k, name] of Object.entries(sigCfg.extraPieces)) { sig[k] = loadTex(`art/pieces/${name}.png`); sig[k + 'Aspect'] = SIG_DIMS[name] || 1; }
+      if (sigCfg.returns) { const conv = r => ({ depth: r.depth, topF: r.topF, wallMat: texMatT(r.wall), roofMat: texMatT(r.roof) }); sig.returns = Array.isArray(sigCfg.returns) ? sigCfg.returns.map(conv) : conv(sigCfg.returns); }
       spec = { ...spec0, sig };
     }
     const kind = pieceKind[spec0.type];
@@ -438,7 +537,8 @@ function buildSpread(cart) {
       tex.colorSpace = THREE.SRGBColorSpace; manager.track(tex);
       const dims = DIE_DIMS[cart.cartridgeId];
       spec = { ...spec0, dieTex: tex, dieAspect: dims ? dims[0] / dims[1] : 1 };
-      if (cart.cartridgeId === PILOT_SPREAD) spec = { ...spec, params: { ...spec.params, armLength: 0.22 }, box3d: { wallColor: '#93a0a8', roofColor: '#c49a5c', wallMat: mats.texMat(MAT_TEX.stone, 0.5, 1), roofMat: mats.texMat(MAT_TEX.thatch_paper, 0.35, 1, Math.PI / 2) } };   // P1 pilot: the cottage is a folded paper box on a stepped base, not a flat picture; short arms so the base lands on the page; delivered stone print on the side walls, paper-strip thatch (generated to match the front art's roof) on the roof strips, rotated so the strips run down-slope
+      const bc = BOX3D[cart.cartridgeId];
+      if (bc) spec = { ...spec, ...(bc.arm ? { params: { ...spec.params, armLength: bc.arm } } : {}), box3d: buildBox3d(bc) };   // buildings are folded paper boxes, not flat pictures (pilot story_05_spread_03 first, rolled out to every link-prop building 2026-12-17)
     } else if (kind && PIECE_ART[kind].has(cart.cartridgeId) && !pieceUsed.has(kind)) {
       pieceUsed.add(kind);
       const tex = new THREE.TextureLoader().load(`art/pieces/${cart.cartridgeId}_${kind}.jpg`);
@@ -459,6 +559,25 @@ function buildSpread(cart) {
     m.castShadow = true; m.receiveShadow = true; m.position.y = h / 2;
     return m;
   };
+  // Standing box for a riser building: side walls and roof strips behind
+  // the front die plane, in the pivot's frame (the pivot's own rise from
+  // flat to standing carries the whole box). Static angles — a riser does
+  // not fold its volume the way the link prop does.
+  const addBoxReturns = (pivot, w, h, cfg) => {
+    const depth = cfg.depth ?? 0.18;
+    const baseY = (cfg.baseF ?? 0) * h, eavesY = (cfg.eavesF ?? 0.55) * h, ridgeY = (cfg.ridgeF ?? cfg.eavesF ?? 0.55) * h;
+    const wallHalf = w * (cfg.wallHalfF ?? 0.38), eaveHalf = w * (cfg.eaveF ?? 0.44);
+    const mk = mat => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat || new THREE.MeshStandardMaterial({ color: 0x8a7a5f, roughness: 0.95, side: THREE.DoubleSide })); m.castShadow = true; m.receiveShadow = true; manager.track(m.geometry); return m; };
+    for (const s of [-1, 1]) {
+      const wall = mk(cfg.wallMat); wall.scale.set(depth, Math.max(eavesY - baseY, 0.02), 1);
+      wall.rotation.y = Math.PI / 2; wall.position.set(s * wallHalf, baseY + (eavesY - baseY) / 2, -depth / 2);
+      pivot.add(wall);
+      const rise = ridgeY - eavesY, slopeLen = Math.hypot(eaveHalf, rise);
+      const hinge = new THREE.Group(); hinge.position.set(s * eaveHalf, eavesY, 0); hinge.rotation.z = s < 0 ? Math.atan2(rise, eaveHalf) : Math.atan2(rise, -eaveHalf);
+      const strip = mk(cfg.roofMat); strip.scale.set(slopeLen, depth, 1); strip.rotation.x = -Math.PI / 2; strip.position.set(slopeLen / 2, 0, -depth / 2);
+      hinge.add(strip); pivot.add(hinge);
+    }
+  };
   const addRiser = (name, dims, h, x, z, range, fromDeg, toDeg, opts = {}) => {
     const tex = loadTex(`art/pieces/${name}.png`);
     const g = new THREE.Group(); g.position.set(x, 0.03, z);
@@ -478,7 +597,9 @@ function buildSpread(cart) {
       layer(0.66, 0.34, 0.92, 0.045, 0.88);
       layer(0.52, 0.48, 0.78, 0.09, 0.97);
     } else {
-      pivot.add(dieMesh(tex, h * (dims[name] || 1), h));
+      const w0 = h * (dims[name] || 1);
+      pivot.add(dieMesh(tex, w0, h));
+      if (opts.box) addBoxReturns(pivot, w0, h, opts.box);
     }
     const rec = { pivot, range, from: fromDeg, to: toDeg, link: !!opts.link };
     if (opts.link) {
@@ -516,9 +637,20 @@ function buildSpread(cart) {
   // smaller, standing at the back corners — the story's world, reused.
   {
     const sib = n => `${storyId}_spread_${String(n + 1).padStart(2, '0')}`;
-    const dims = {}; for (const id of [sib((idx + 1) % 6), sib((idx + 3) % 6)]) { const d = DIE_DIMS[id]; dims[`${id}_prop`] = d ? d[0] / d[1] : 1.2; }
-    addRiser(`${sib((idx + 1) % 6)}_prop`, dims, 0.54, -1.55, -0.28, [0.28, 0.80], -84, -6, { link: pilot });
-    addRiser(`${sib((idx + 3) % 6)}_prop`, dims, 0.54, 1.55, -0.28, [0.36, 0.88], -84, -6, { link: pilot });
+    const sibA = sib((idx + 1) % 6), sibB = sib((idx + 3) % 6);
+    const dims = {}; for (const id of [sibA, sibB]) { const d = DIE_DIMS[id]; dims[`${id}_prop`] = d ? d[0] / d[1] : 1.2; }
+    addRiser(`${sibA}_prop`, dims, 0.54, -1.55, -0.28, [0.28, 0.80], -84, -6, { link: pilot, box: resolveBox(SETBOX[sibA], 0.15) });
+    addRiser(`${sibB}_prop`, dims, 0.54, 1.55, -0.28, [0.36, 0.88], -84, -6, { link: pilot, box: resolveBox(SETBOX[sibB], 0.15) });
+  }
+  // promoted backdrop buildings (delivered art 2026-12-17): a building
+  // that only existed in the backdrop painting now stands on the page.
+  {
+    const bp = BUILDINGS[cart.cartridgeId];
+    const bd = DIE_DIMS[`${cart.cartridgeId}_building`];
+    if (bp && bd) addRiser(`${cart.cartridgeId}_building`, { [`${cart.cartridgeId}_building`]: bd[0] / bd[1] }, bp.h, bp.x, bp.z, [0.30, 0.85], -84, -4, { box: resolveBox(bp.box, bp.depth) });
+    const pb = PROP_BUILDINGS[cart.cartridgeId];
+    const pd = DIE_DIMS[cart.cartridgeId];
+    if (pb && pd) addRiser(`${cart.cartridgeId}_prop`, { [`${cart.cartridgeId}_prop`]: pd[0] / pd[1] }, pb.h, pb.x, pb.z, [0.30, 0.85], -84, -4, { box: resolveBox(pb.box, pb.depth) });
   }
   // characters (drawn by nono 2026-12-15 after external AIs declined):
   // the hero stands beside the hero prop on every spread; the partner
@@ -540,21 +672,25 @@ function buildSpread(cart) {
       if (idx >= 2) { const px = -heroX * 0.98; mkChar(`char_${num}_partner`, px + Math.sign(px) * 0.12, num === '04' ? 0.50 : 0.62, 2.1, 1.24); }
     }
   }
-  if (pilot) {
-    // The cottage sits ON a stepped base (段) built on the page: two stone
+  const plat = PLATFORMS[cart.cartridgeId];
+  if (plat) {
+    // The building sits ON a stepped base (段) built on the page: two stone
     // steps that are flat at t=0 and rise with the link gimmick's own
-    // schedule, so the cottage's base lands on the top step exactly when it
-    // stands. (A base rigidly attached to the house would poke through the
-    // page when the house folds flat — the base belongs to the page.)
+    // schedule, so the building's base lands on the top step exactly when
+    // it stands. (A base rigidly attached to the building would poke
+    // through the page when it folds flat — the base belongs to the page.)
+    // First built for the pilot cottage (user order 2026-12-17: a house
+    // must not float); with the short link arms every boxed prop's base
+    // measures y=0.249 at (cx, z 0.95), so one base design serves all.
     const linkSpec = (cart.gimmicks || []).find(g => g.type === 'parallelogram_link');
-    const pg = new THREE.Group(); pg.position.set(-0.5, 0.032, 0.69); root.add(pg);
+    const pg = new THREE.Group(); pg.position.set(plat.x, 0.032, 0.69); root.add(pg);
     const mkStep = (w, h, d) => {
       const m = mats.texMat(MAT_TEX.stone, w, h);
       const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, 1, d), m);
       mesh.castShadow = mesh.receiveShadow = true; pg.add(mesh);
       return { mesh, h, tex: m.map };
     };
-    platforms.push({ group: pg, range: linkSpec ? linkSpec.range : [0.3, 0.9], steps: [mkStep(2.0, 0.13, 0.72), mkStep(1.8, 0.22, 0.62)] });
+    platforms.push({ group: pg, range: linkSpec ? linkSpec.range : [0.3, 0.9], steps: [mkStep(plat.w1, 0.13, 0.72), mkStep(plat.w2, 0.22, 0.62)] });
   }
   root.traverse(o => { if (o.geometry) manager.track(o.geometry); });
   for (const m of mats.cache.values()) manager.markShared(m);

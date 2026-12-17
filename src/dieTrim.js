@@ -239,5 +239,37 @@ export const DIE_DIMS = {
 "story_10_spread_06": [
 892,
 953
-]
+],
+"story_05_spread_01_building": [
+1064,
+1006
+],
+"story_06_spread_06_building": [
+1002,
+972
+],
+"story_07_spread_06_building": [
+1132,
+1092
+],
+"story_09_spread_01_building": [
+1114,
+1060
+],
+"story_09_spread_06_building": [
+1118,
+1009
+],
+"story_10_spread_01_building": [
+1082,
+1098
+],
+"story_10_spread_03_building": [
+1107,
+979
+],
+"story_10_spread_04_building": [
+1098,
+1090
+],
 };
