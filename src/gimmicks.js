@@ -297,6 +297,32 @@ function addReturns(THREE, parent, mats, x0, w, h, cfg) {
   parent.add(top);
 }
 
+// A house shell for a piece that must stay a house while it moves as one
+// rigid card (blow_wall's walls: they stand, lean and fall over). Side
+// walls and gable roof strips in the link box's standing form, fixed —
+// NOT addReturns' flat top slab, which bridges the three neighbouring
+// houses into one beam and turns a fallen house into a plank. The shell
+// rides the piece's pivot, so a fallen house falls as a house.
+// cfg fractions are of the piece's own frame (x in [x0, x0+w], y in
+// [0, h]): wallHalfF/eaveF where the walls and roof strips sit, eavesF/
+// ridgeF the roof line, baseF lifts the walls above baked-in scenery.
+function addShell(THREE, parent, mats, x0, w, h, cfg) {
+  const depth = cfg.depth ?? 0.15;
+  const cx = x0 + w / 2;
+  const baseY = (cfg.baseF ?? 0) * h, eavesY = (cfg.eavesF ?? 0.5) * h, ridgeY = (cfg.ridgeF ?? 0.9) * h;
+  const wallHalf = w * (cfg.wallHalfF ?? 0.38), eaveX = w * (cfg.eaveF ?? 0.45);
+  const mk = mat => { const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat || new THREE.MeshStandardMaterial({ color: 0x8a7a5f, roughness: 0.95, side: THREE.DoubleSide })); m.castShadow = true; m.receiveShadow = true; return m; };
+  for (const s of [-1, 1]) {
+    const wall = mk(cfg.wallMat); wall.scale.set(depth, Math.max(eavesY - baseY, 0.02), 1);
+    wall.rotation.y = Math.PI / 2; wall.position.set(cx + s * wallHalf, baseY + (eavesY - baseY) / 2, -depth / 2);
+    parent.add(wall);
+    const rise = ridgeY - eavesY, slopeLen = Math.hypot(eaveX, rise);
+    const hinge = new THREE.Group(); hinge.position.set(cx + s * eaveX, eavesY, 0); hinge.rotation.z = s < 0 ? Math.atan2(rise, eaveX) : Math.atan2(rise, -eaveX);
+    const strip = mk(cfg.roofMat); strip.scale.set(slopeLen, depth, 1); strip.rotation.x = -Math.PI / 2; strip.position.set(slopeLen / 2, 0, -depth / 2);
+    hinge.add(strip); parent.add(hinge);
+  }
+}
+
 Object.assign(GIMMICK_REGISTRY, {
   // Drifts sideways with the opening, then (optionally) splits into two
   // hinged halves with a core piece appearing between them. Story 2:
@@ -442,8 +468,8 @@ Object.assign(GIMMICK_REGISTRY, {
       const aspectI = (sig.wallAspects || [])[i] || 1.1;
       const m = sigPiece(THREE, wallH, aspectI, (sig.walls || [])[i], mats);
       m.position.set(0, wallH / 2, 0); pivot.add(m); hits.push(m);
-      const rc = Array.isArray(sig.returns) ? sig.returns[i] : sig.returns;
-      if (rc) addReturns(THREE, pivot, mats, -wallH * aspectI / 2, wallH * aspectI, wallH, rc);
+      const sh = Array.isArray(sig.shells) ? sig.shells[i] : sig.shells;
+      if (sh) addShell(THREE, pivot, mats, -wallH * aspectI / 2, wallH * aspectI, wallH, sh);
       return pivot;
     });
     return { id: spec.id, spec, group, focusPreset: spec.interactive?.focusPreset,
