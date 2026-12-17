@@ -149,7 +149,14 @@ function makeGroundMat(storyId, W, D) {
   groundMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95, metalness: 0 }); return groundMat;
 }
 const TITLE_ROT = Math.PI;
-let holdInsides = false;   // v0.48.1: while a page is turning, nothing of the new spread (backdrop, pop-ups) is shown or moves; it all starts once the page has landed
+// Page-turn state (v0.49.0): the "hold the new spread's insides" condition is
+// DERIVED from this live transition in setSpreadT (held while the turn is
+// loading, and while its flip leaf exists). It is never a free-standing flag:
+// a stale async continuation of a superseded turn must not be able to release
+// the hold of the turn that replaced it (the v0.48.1 defect: a second
+// navigation during the loading phase cleared the flag mid-flip, so the next
+// spread's backdrop and pop-ups showed through the turning leaf).
+let transition = null; // { phase: 'fold'|'loading'|'flip'|'wait', t0, leaf, fromT, fromBook, onFolded, onFlipped }
 const BACKDROP_LEAN = 0.10;   // lying pose: leans on the flat pop-ups a little so it clears them while the bottom edge stays on the pages
 const Q_BACK_FLAT = new THREE.Quaternion().setFromEuler(new THREE.Euler(-Math.PI / 2, 0, Math.PI / 2)); // backdrop folded inside the closed book, long axis along the spread
 const Q_BACK_STAND = new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.05, 0, 0));
@@ -428,7 +435,11 @@ function setSpreadT(t, instant = false) {
     bookFold.spine.scale.y = Math.max(0.001, 1 - fu);
   }
   // v0.42.0: the backdrop unfolds first (t 0→0.36); every pop-up's own timeline starts after that (ts: 0→1 over t 0.36→1).
-  const ts = Math.max(0, (spreadT - 0.36) / 0.64);
+  // v0.49.0: on a cover spread the leaf swing itself occupies t 0→0.12, so the whole
+  // unfolding (backdrop rise, then the pop-ups) is shifted by that much — the backdrop
+  // neither shows nor starts to rise until the cover leaf has fully swung down.
+  const tShift = (bookFold && bookFold.isCover) ? 0.12 : 0;
+  const ts = Math.max(0, (spreadT - 0.36 - tShift) / (0.64 - tShift));
   for (const c of controllers) c.update(ts, interactionProxy());
   // v0.35.0: a closed pop-up book keeps its standing pieces folded flat (face up, laid toward the back);
   // they stand up as the page opens (done by t=0.3). blow_wall 'rise' walls already lie flat on their own pivots. v_fold / pull_tab / flap / link already start flat.
@@ -442,20 +453,23 @@ function setSpreadT(t, instant = false) {
   }
 
   if (backdropCard) {
-    // t 0.00→0.20: swings up on the back hinge from lying folded over the pages (rx +90°) to standing; t 0.14→0.36: the right half opens out
-    // (π → 0), left to right, about the centre crease. It stays above the flat pop-ups and in front of nothing: they only start at t=0.36.
+    // t 0.00→0.20 (plus tShift on a cover spread): swings up on the back hinge from lying folded over the pages (rx +90°) to standing; t 0.14→0.36: the right half opens out
+    // (π → 0), left to right, about the centre crease. It stays above the flat pop-ups and in front of nothing: they only start once it has finished.
     const ease = u => { u = Math.min(1, Math.max(0, u)); return u * u * (3 - 2 * u); };
-    const rise = ease(spreadT / 0.20), open = ease((spreadT - 0.14) / 0.22);
+    const rise = ease((spreadT - tShift) / 0.20), open = ease((spreadT - 0.14 - tShift) / 0.22);
     backdropCard.rotation.x = (Math.PI / 2 - BACKDROP_LEAN) * (1 - rise) - 0.03 * rise;   // bottom edge stays on both pages; only the top swings up
     backdropCard.userData.rightHinge.rotation.y = 0;
   }
   for (const r of ridgeMeshes) r.scale.y = Math.max(0.001, Math.min(1, spreadT / 0.25)); // page ridges stay inside the closed book
   // A closed book shows no insides (user's reference photo): nothing of
-  // the spread is visible until the cover starts to swing open.
-  const insidesVisible = fu > 0.9 && !holdInsides;   // (later pages: fu is always 1, so the flat pop-ups are simply there)
-  //    // nothing of the spread shows until the leaf has swung past vertical
+  // the spread is visible until the cover leaf has fully swung down.
+  // v0.49.0: while a page turn is loading or its leaf is still in the air,
+  // the incoming spread's insides are held invisible and still — derived
+  // from the live transition, so no stale continuation can release it.
+  const insidesHeld = !!transition && (transition.phase === 'loading' || !!transition.leaf);
+  const insidesVisible = fu > 0.999 && !insidesHeld;   // (later pages: fu is always 1, so only the turn hold gates them)
   for (const c of controllers) if (c.group) c.group.visible = insidesVisible;
-  if (backdropCard) backdropCard.visible = fu > 0.999 && !holdInsides;   // only once the cover is fully open (no overlap with the swinging leaf)
+  if (backdropCard) backdropCard.visible = insidesVisible;
   for (const c of characters) if (c.group) c.group.visible = insidesVisible;
   // Risers and characters are plain records, not scene objects: the flag
   // must land on their THREE groups (riser group = the pivot's parent),
@@ -486,9 +500,7 @@ const nav = new StoryNavigator(CATALOGUE, async url => { const r = await fetch(u
 // Page turn (v0.35.0): within one story, the next spread arrives by turning the page —
 // the open spread's pop-ups fold flat, its right page swings over the spine, the next
 // spread's pop-ups rise by themselves. A story's first spread is the closed book (cover).
-let transition = null; // { phase: 'fold'|'loading'|'flip', t0, leaf, root }
 function cancelTransition() {
-  holdInsides = false;
   if (!transition) return;
   if (transition.leaf) { transition.leaf.parent && transition.leaf.parent.remove(transition.leaf); }
   transition = null;
@@ -507,15 +519,18 @@ async function playPageTurn(storyId, idx) {
   intro.phase = 'done';
   if (hadBook && fromT > 0.02) await new Promise(res => { tr.onFolded = res; });   // loop folds the pop-ups flat (see tickTransition)
   if (transition !== tr) return;
-  tr.phase = 'loading'; holdInsides = true;
-  const res = await nav.load(storyId, idx); if (transition !== tr || !res) { holdInsides = false; return; }
+  tr.phase = 'loading';
+  const res = await nav.load(storyId, idx);
+  if (transition !== tr) return;   // superseded while loading: leave the live turn's hold untouched (v0.49.0)
+  if (!res) { transition = null; return; }
   buildSpread(res.data); saveProgress(); updateCounters();
   setSpreadT(0, true);
   tr.fromBook = fromBook || res.data.book;
   tr.leaf = makeFlipLeaf(tr.fromBook, manager.spreadRoot); tr.phase = 'flip'; tr.t0 = performance.now();
   await new Promise(r2 => { tr.onFlipped = r2; });
   if (transition !== tr) return;
-  cancelTransition();
+  cancelTransition();   // the leaf is removed FIRST
+  intro.startOpening(1);   // only then does the new spread unfold (backdrop first, then the pop-ups)
 }
 function tickTransition() {
   const tr = transition; if (!tr) return;
@@ -528,8 +543,7 @@ function tickTransition() {
     const u = Math.min(1, el / 0.9), e = u * u * (3 - 2 * u);
     tr.leaf.rotation.z = Math.PI * e;
     tr.leaf.position.y = (2 * tr.fromBook.pageThickness + 0.004) + Math.sin(Math.PI * e) * 0.12;
-    if (u >= 1) { tr.phase = 'wait'; holdInsides = false; if (!tr.rising) { tr.rising = true; intro.startOpening(1); }   // the page has landed: now the backdrop and the folded objects unfold
-      tr.onFlipped && tr.onFlipped(); }
+    if (u >= 1) { tr.phase = 'wait'; tr.onFlipped && tr.onFlipped(); }   // playPageTurn removes the leaf, then starts the opening
   }
 }
 async function openSpread(storyId, idx, { withIntro = false, closed = false } = {}) {
