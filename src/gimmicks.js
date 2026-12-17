@@ -128,6 +128,45 @@ export const GIMMICK_REGISTRY = {
       // lowest part, which left it floating with a visible gap.
       dp.position.set((minX + maxX) / 2, ph / 2, 0);
       propGroup.add(dp);
+      // P1 pilot (story_05_spread_03): the building is a folded paper BOX,
+      // not a flat picture — side walls hinged on the front wall's edges and
+      // roof strips hinged on the gable's sloped edges fold flat against the
+      // front (boxU=0) and form the volume as the prop stands (boxU=1).
+      // Open-backed, theatre-style, like a real pop-up house. The front
+      // die-cut plane stays the front wall and carries the art as texture.
+      if (spec.box3d) {
+        const B = spec.box3d, depth = ph * 0.34, wallHalf = pw * 0.372, eavesY = ph * 0.50, ridgeY = ph * 0.965;
+        const cx = (minX + maxX) / 2;
+        const mkWall = side => {
+          const hinge = new THREE.Group(); hinge.position.set(cx + side * wallHalf, 0, -0.002);
+          const wall = planeCard(THREE, depth, eavesY, B.wallColor, B.wallColor, mats);
+          wall.rotation.y = Math.PI / 2; wall.position.set(0, eavesY / 2, -depth / 2);
+          hinge.add(wall); propGroup.add(hinge); return hinge;
+        };
+        const wallL = mkWall(-1), wallR = mkWall(1);
+        const eaveX = pw * 0.45, rise = ridgeY - eavesY, run = eaveX;
+        const slopeLen = Math.hypot(run, rise);
+        const mkRoof = side => {
+          const hinge = new THREE.Group(); hinge.position.set(cx + side * eaveX, eavesY, 0.003);
+          hinge.rotation.z = side < 0 ? Math.atan2(rise, run) : Math.atan2(rise, -run);
+          const fold = new THREE.Group(); hinge.add(fold);
+          const strip = planeCard(THREE, slopeLen, depth, B.roofColor, B.roofColor, mats);
+          strip.rotation.x = -Math.PI / 2; strip.position.set(slopeLen / 2, 0, -depth / 2);
+          fold.add(strip); propGroup.add(hinge); return { fold, side };
+        };
+        const roofL = mkRoof(-1), roofR = mkRoof(1);
+        // Delivered print textures, when the spec carries them, replace the
+        // flat colour materials on the side walls and roof strips. (wallL/R
+        // are hinge groups and roofL/R are {fold} records — the materials
+        // live on the card meshes inside them.)
+        if (B.wallMat) for (const h of [wallL, wallR]) h.children[0].material = B.wallMat;
+        if (B.roofMat) for (const r of [roofL, roofR]) r.fold.children[0].material = B.roofMat;
+        spec._box = { wallL, wallR, roofL, roofR };
+        // NOTE: no rigid base under the house here — anything rigid below the
+        // front wall would poke through the page when the prop folds flat.
+        // The base the house sits on is a step (段) built on the page itself
+        // (see platforms in main.js).
+      }
       // Foreground presence (2026-12-15 restage): the die-cut piece is the
       // spread's foreground actor, so it stands larger than the old box
       // assembly's footprint; anchors moved it forward and off-centre.
@@ -166,6 +205,9 @@ export const GIMMICK_REGISTRY = {
         if (!p.keepPropLevel) propGroup.rotation.x = 0;
         // v0.35.0: folded book = folded prop. Until the arms start to lift it, the standee lies flat on the page (face up, top toward the back); it stands up as the page opens.
         const lieU = Math.min(1, Math.max(0, k.u / 0.45)); propGroup.rotation.x += -(Math.PI / 2) * (1 - lieU * lieU * (3 - 2 * lieU));
+        if (spec._box) { const bu = lieU * lieU * (3 - 2 * lieU), f = (Math.PI / 2) * (1 - bu);
+          spec._box.wallL.rotation.y = -f; spec._box.wallR.rotation.y = f;
+          spec._box.roofL.fold.rotation.x = f; spec._box.roofR.fold.rotation.x = f; }
       },
       hitMeshes: propGroup.children };
   },

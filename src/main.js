@@ -63,6 +63,10 @@ const DRESSING = {
   story_09: ['dress_tree', 'dress_grass', 0.44],
   story_10: ['dress_bush', 'dress_books', 0.42],
 };
+// P1 pilot spread (user decision 2026-12-17): box-built cottage, layered
+// tree foliage and backdrop-linked dressing/characters are trialled here
+// only; every other spread keeps the current construction.
+const PILOT_SPREAD = 'story_05_spread_03';
 // Second dressing pair per story (mid-side positions), same set of 12.
 const DRESSING_EXTRA = {
   story_01: ['dress_wheat', 'dress_rock'],
@@ -127,7 +131,29 @@ const textures = makePaperTextures(THREE);
 manager.markShared(textures.roughnessMap); manager.markShared(textures.bumpMap);
 const mats = paperMaterialFactory(THREE, textures);
 manager.markShared(mats.edge);
-let controllers = [], pagePivots = null, currentCartridge = null, spreadT = 0, autoplay = false, ornaments = [], characters = [], risers = [];
+// Delivered material textures (2026-12-17, per the texture instruction
+// sheet): seamless prints for the folded-box houses' walls and roofs and
+// for page-built bases. Loaded once, shared across spreads. mats.texMat
+// hands out a paper-finished material over a repeat-configured clone.
+const MAT_TEX = {};
+for (const n of ['thatch', 'thatch_paper', 'stone', 'brick', 'wood', 'plaster', 'shingle']) {
+  const t = new THREE.TextureLoader().load(`art/textures/tex_${n}.jpg`);
+  t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  MAT_TEX[n] = t; manager.markShared(t);
+}
+{
+  const texCache = new Map();
+  mats.texMat = (tex, rx = 1, ry = 1, rot = 0) => {
+    const k = tex.uuid + '@' + rx + 'x' + ry + 'r' + rot;
+    if (!texCache.has(k)) {
+      const t = tex.clone(); t.repeat.set(rx, ry); if (rot) { t.center.set(0.5, 0.5); t.rotation = rot; } t.needsUpdate = true; manager.markShared(t);
+      const m = new THREE.MeshStandardMaterial({ map: t, roughness: 1.0, metalness: 0.0, roughnessMap: textures.roughnessMap, bumpMap: textures.bumpMap, bumpScale: 0.003, envMapIntensity: 0.45 });
+      manager.markShared(m); texCache.set(k, m);
+    }
+    return texCache.get(k);
+  };
+}
+let controllers = [], pagePivots = null, currentCartridge = null, spreadT = 0, autoplay = false, ornaments = [], characters = [], risers = [], platforms = [];
 // Read-through Play (v0.28.0, user instruction): Play closes the current
 // spread, opens it, holds, then turns to the next spread in order until
 // the story's last spread. playThrough is the intent; autoTurning marks
@@ -336,6 +362,7 @@ function buildSpread(cart) {
       tex.colorSpace = THREE.SRGBColorSpace; manager.track(tex);
       const dims = DIE_DIMS[cart.cartridgeId];
       spec = { ...spec0, dieTex: tex, dieAspect: dims ? dims[0] / dims[1] : 1 };
+      if (cart.cartridgeId === PILOT_SPREAD) spec = { ...spec, params: { ...spec.params, armLength: 0.22 }, box3d: { wallColor: '#93a0a8', roofColor: '#c49a5c', wallMat: mats.texMat(MAT_TEX.stone, 0.5, 1), roofMat: mats.texMat(MAT_TEX.thatch_paper, 0.35, 1, Math.PI / 2) } };   // P1 pilot: the cottage is a folded paper box on a stepped base, not a flat picture; short arms so the base lands on the page; delivered stone print on the side walls, paper-strip thatch (generated to match the front art's roof) on the roof strips, rotated so the strips run down-slope
     } else if (kind && PIECE_ART[kind].has(cart.cartridgeId) && !pieceUsed.has(kind)) {
       pieceUsed.add(kind);
       const tex = new THREE.TextureLoader().load(`art/pieces/${cart.cartridgeId}_${kind}.jpg`);
@@ -349,22 +376,53 @@ function buildSpread(cart) {
   // on tent folds ("risers"), each rising over its own t-range so the
   // set assembles in a cascade: ground patches -> back set pieces ->
   // side dressing -> front dressing -> characters.
-  risers = []; characters = [];
+  risers = []; characters = []; platforms = [];
   const dieMesh = (tex, w, h) => {
     const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95, alphaTest: 0.45, side: THREE.DoubleSide }));
     m.customDepthMaterial = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: tex, alphaTest: 0.45 });
     m.castShadow = true; m.receiveShadow = true; m.position.y = h / 2;
     return m;
   };
-  const addRiser = (name, dims, h, x, z, range, fromDeg, toDeg) => {
+  const addRiser = (name, dims, h, x, z, range, fromDeg, toDeg, opts = {}) => {
     const tex = loadTex(`art/pieces/${name}.png`);
     const g = new THREE.Group(); g.position.set(x, 0.03, z);
     const pivot = new THREE.Group(); g.add(pivot);
-    pivot.add(dieMesh(tex, h * (dims[name] || 1), h));
-    root.add(g); risers.push({ pivot, range, from: fromDeg, to: toDeg });
+    if (opts.tree) {
+      // P1 pilot: the tree's foliage is a multi-layer structure — the full
+      // tree at the back, then two canopy-only layers stepped toward the
+      // viewer at rising tints — not one flat plane.
+      const w = h * (dims[name] || 1);
+      pivot.add(dieMesh(tex, w, h));
+      const layer = (repY, offY, sc, zz, tint) => {
+        const t2 = tex.clone(); t2.needsUpdate = true; t2.repeat.set(1, repY); t2.offset.set(0, offY); manager.track(t2);
+        const m = dieMesh(t2, w * sc, h * sc); m.material.color.setScalar(tint);
+        m.position.y += (h - h * sc) * 0.55; m.position.z = zz;
+        pivot.add(m);
+      };
+      layer(0.66, 0.34, 0.92, 0.045, 0.88);
+      layer(0.52, 0.48, 0.78, 0.09, 0.97);
+    } else {
+      pivot.add(dieMesh(tex, h * (dims[name] || 1), h));
+    }
+    const rec = { pivot, range, from: fromDeg, to: toDeg, link: !!opts.link };
+    if (opts.link) {
+      // P1 pilot: paper link arms slant from the piece back toward the
+      // backdrop layer, and the piece's pitch is driven by the backdrop's
+      // unfolding (see setSpreadT), not by the piece's own t-range.
+      const armMat = new THREE.MeshStandardMaterial({ color: 0x8a7a5f, roughness: 0.95, side: THREE.DoubleSide });
+      manager.track(armMat);
+      for (const s of [-1, 1]) {
+        const arm = new THREE.Mesh(new THREE.PlaneGeometry(0.045, 0.62), armMat);
+        arm.castShadow = true;
+        arm.position.set(s * h * 0.44, 0.05, -0.24); arm.rotation.x = -1.12;
+        pivot.add(arm);
+      }
+    }
+    root.add(g); risers.push(rec);
     return { group: g, pivot };
   };
   const storyId = cart.meta.storyId, idx = cart.meta.spreadIndex, num = storyId.slice(-2);
+  const pilot = cart.cartridgeId === PILOT_SPREAD;
   const dressCfg = DRESSING[storyId];
   if (dressCfg) {
     // ground patches: the story's pair laid nearly flat in the mid-ground
@@ -372,19 +430,19 @@ function buildSpread(cart) {
     addRiser(dressCfg[1], DRESS_DIMS, 0.55, 0.95, 0.42, [0.20, 0.65], -88, -76);
     // side dressing (second pair), slightly smaller, mid-page
     const extra = DRESSING_EXTRA[storyId] || [];
-    if (extra[0]) addRiser(extra[0], DRESS_DIMS, dressCfg[2] * 0.8, -1.66, 0.55, [0.40, 0.92], -84, 0);
-    if (extra[1]) addRiser(extra[1], DRESS_DIMS, dressCfg[2] * 0.8, 1.66, 0.55, [0.44, 0.95], -84, 0);
+    if (extra[0]) addRiser(extra[0], DRESS_DIMS, dressCfg[2] * 0.8, -1.66, 0.55, [0.40, 0.92], -84, 0, { link: pilot });
+    if (extra[1]) addRiser(extra[1], DRESS_DIMS, dressCfg[2] * 0.8, 1.66, 0.55, [0.44, 0.95], -84, 0, { link: pilot });
     // front dressing (first pair), front corners
-    addRiser(dressCfg[0], DRESS_DIMS, dressCfg[2], -1.38, 1.30, [0.35, 0.95], -84, 0);
-    addRiser(dressCfg[1], DRESS_DIMS, dressCfg[2], 1.38, 1.30, [0.38, 0.95], -84, 0);
+    addRiser(dressCfg[0], DRESS_DIMS, dressCfg[2], -1.38, 1.30, [0.35, 0.95], -84, 0, { link: pilot, tree: pilot && dressCfg[0] === 'dress_tree' });
+    addRiser(dressCfg[1], DRESS_DIMS, dressCfg[2], 1.38, 1.30, [0.38, 0.95], -84, 0, { link: pilot });
   }
   // back set pieces: two of the story's own props (sibling spreads),
   // smaller, standing at the back corners — the story's world, reused.
   {
     const sib = n => `${storyId}_spread_${String(n + 1).padStart(2, '0')}`;
     const dims = {}; for (const id of [sib((idx + 1) % 6), sib((idx + 3) % 6)]) { const d = DIE_DIMS[id]; dims[`${id}_prop`] = d ? d[0] / d[1] : 1.2; }
-    addRiser(`${sib((idx + 1) % 6)}_prop`, dims, 0.54, -1.55, -0.28, [0.28, 0.80], -84, -6);
-    addRiser(`${sib((idx + 3) % 6)}_prop`, dims, 0.54, 1.55, -0.28, [0.36, 0.88], -84, -6);
+    addRiser(`${sib((idx + 1) % 6)}_prop`, dims, 0.54, -1.55, -0.28, [0.28, 0.80], -84, -6, { link: pilot });
+    addRiser(`${sib((idx + 3) % 6)}_prop`, dims, 0.54, 1.55, -0.28, [0.36, 0.88], -84, -6, { link: pilot });
   }
   // characters (drawn by nono 2026-12-15 after external AIs declined):
   // the hero stands beside the hero prop on every spread; the partner
@@ -396,7 +454,7 @@ function buildSpread(cart) {
     const ax = anchorG ? anchorG.anchor[0] : 0;
     const heroX = ax <= 0 ? ax + 1.04 : ax - 1.04;
     const mkChar = (name, x, h, phase, z) => {
-      const r = addRiser(name, CHAR_DIMS, h, x, z, [0.45, 0.97], -84, 0);
+      const r = addRiser(name, CHAR_DIMS, h, x, z, [0.45, 0.97], -84, 0, { link: pilot });
       characters.push({ group: r.group, pivot: r.pivot, phase });
     };
     // The cast stands in the front-most layer (z 1.22+): the pull-tab's
@@ -405,6 +463,22 @@ function buildSpread(cart) {
       mkChar(`char_${num}_hero`, heroX, 0.60, 0, 1.22);
       if (idx >= 2) { const px = -heroX * 0.98; mkChar(`char_${num}_partner`, px + Math.sign(px) * 0.12, num === '04' ? 0.50 : 0.62, 2.1, 1.24); }
     }
+  }
+  if (pilot) {
+    // The cottage sits ON a stepped base (段) built on the page: two stone
+    // steps that are flat at t=0 and rise with the link gimmick's own
+    // schedule, so the cottage's base lands on the top step exactly when it
+    // stands. (A base rigidly attached to the house would poke through the
+    // page when the house folds flat — the base belongs to the page.)
+    const linkSpec = (cart.gimmicks || []).find(g => g.type === 'parallelogram_link');
+    const pg = new THREE.Group(); pg.position.set(-0.5, 0.032, 0.69); root.add(pg);
+    const mkStep = (w, h, d) => {
+      const m = mats.texMat(MAT_TEX.stone, w, h);
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, 1, d), m);
+      mesh.castShadow = mesh.receiveShadow = true; pg.add(mesh);
+      return { mesh, h, tex: m.map };
+    };
+    platforms.push({ group: pg, range: linkSpec ? linkSpec.range : [0.3, 0.9], steps: [mkStep(2.0, 0.13, 0.72), mkStep(1.8, 0.22, 0.62)] });
   }
   root.traverse(o => { if (o.geometry) manager.track(o.geometry); });
   for (const m of mats.cache.values()) manager.markShared(m);
@@ -445,7 +519,12 @@ function setSpreadT(t, instant = false) {
   // they stand up as the page opens (done by t=0.3). blow_wall 'rise' walls already lie flat on their own pivots. v_fold / pull_tab / flap / link already start flat.
   { const fu0 = Math.min(1, Math.max(0, ts / 0.3)), standU = fu0 * fu0 * (3 - 2 * fu0);
     for (const c of controllers) if (SIG_TYPES.has(c.spec.type) && c.group && !(c.spec.params && c.spec.params.behaviour === 'rise')) c.group.rotation.x = -(Math.PI / 2) * (1 - standU); }
-  for (const r of risers) r.pivot.rotation.x = deg(r.from + (r.to - r.from) * EASINGS.smoothstep(rangeProgress(ts, r.range)));
+  // P1 pilot: linked pieces take their pitch from the backdrop's unfolding
+  // (rise + open complete by t 0.36), so their posture is constrained by the
+  // back layer instead of standing free on their own schedule.
+  const bdU = EASINGS.smoothstep(Math.min(1, Math.max(0, (spreadT - tShift) / 0.36)));
+  for (const r of risers) { const u = r.link ? bdU : EASINGS.smoothstep(rangeProgress(ts, r.range)); r.pivot.rotation.x = deg(r.from + (r.to - r.from) * u); }
+  for (const p of platforms) { const u = EASINGS.smoothstep(rangeProgress(ts, p.range)); for (const s of p.steps) { const h = Math.max(0.001, s.h * u); s.mesh.scale.y = h; s.mesh.position.y = h / 2; s.tex.repeat.y = h; } }
   for (const c of characters) {
     const sway = EASINGS.smoothstep(rangeProgress(ts, [0.5, 1]));
     c.group.position.y = 0.03 + Math.abs(Math.sin(spreadT * Math.PI * 2 + c.phase)) * 0.03 * sway;
@@ -475,6 +554,7 @@ function setSpreadT(t, instant = false) {
   // must land on their THREE groups (riser group = the pivot's parent),
   // or the die-cut planes stay standing inside the closed book.
   for (const r of risers) if (r.pivot && r.pivot.parent) r.pivot.parent.visible = insidesVisible;
+  for (const p of platforms) p.group.visible = insidesVisible;
   // The folded backdrop is larger than the book's own footprint: while
   // the book is closed (or barely opening) its frame corners poke out
   // of the slab, so it stays hidden until it actually starts to rise.
