@@ -160,7 +160,7 @@ let controllers = [], pagePivots = null, currentCartridge = null, spreadT = 0, a
 // the loop's own page turns so openSpread does not cancel the intent.
 let playThrough = false, playHold = 0, autoTurning = false;
 let scenePlayer = null, currentSceneId = null;
-let backdropCard = null, topCoverPivot = null, ridgeMeshes = [], ridgeFolds = [], bookFold = null; // bookFold: { W, T, spine } for the closed-book fold (v0.35.0)
+let backdropCard = null, topCoverPivot = null, ridgeMeshes = [], ridgeFolds = [], ridgeDeploys = [], bookFold = null; // bookFold: { W, T, spine } for the closed-book fold (v0.35.0)
 // v0.46.0: cover title font = Shippori Mincho B1 ExtraBold (SIL OFL), subset to the titles' glyphs (assets/fonts/, ~40 KB)
 const COVER_FONT = '"CoverMincho","Noto Serif JP","Yu Mincho","Hiragino Mincho ProN",serif';
 let coverFontReady = false; const coverFontWaiters = [];
@@ -216,7 +216,7 @@ function buildSpread(cart) {
   interaction.resetOnCartridgeChange();
   const root = new THREE.Group(); scene.add(root); manager.spreadRoot = root;
   const b = cart.book, W = b.pageWidth, D = b.pageDepth, T = b.pageThickness;
-  topCoverPivot = null; ridgeMeshes = []; ridgeFolds = [];
+  topCoverPivot = null; ridgeMeshes = []; ridgeFolds = []; ridgeDeploys = [];
   const gMat = makeGroundMat(cart.meta && cart.meta.storyId, W, D);
   const mkPage = side => {
     const pivot = new THREE.Group(); root.add(pivot);
@@ -314,21 +314,53 @@ function buildSpread(cart) {
   if (ridgeKind === 'block') ridgeTint.multiplyScalar(0.7);
   else if (ridgeKind === 'forest') ridgeTint.offsetHSL(0, 0.15, -0.18);   // saturated green: 'meadow' print, not stone blocks
   else ridgeTint.offsetHSL(0, 0, -0.30);                                  // dark rock tone: plain print
+  // Back scenery is mixed per kind (user decision 2026-12-17, after an A/B
+  // comparison against classic pop-up reference photos): mountains deploy
+  // as real pyramids (below), forest stays the nesting accordion, blocks
+  // stay solid cuboids.
+  const deployMat = (base) => { const m = base.clone(); m.side = THREE.DoubleSide; manager.track(m); return m; };
+  const buildPyramidRidge = (g, h, i) => {
+    // Four triangular faces, each on its own base hinge. All four apexes
+    // land on the same point and the sloped edges coincide — a closed
+    // pyramid with no gaps that still folds flat (front/back faces tip
+    // forward, the side faces tip outward). Small cap triangles form the
+    // snow top.
+    const items = [];
+    const hinge = (parent, x, y, z, axis, from, to) => { const p = new THREE.Group(); p.position.set(x, y, z); parent.add(p); items.push({ obj: p, axis, from, to }); return p; };
+    const W = 0.92, D = 0.34, H = h;
+    const mat = deployMat(ridgeLayerMats[1]), capMat = deployMat(mats.mat('#dfe6ea'));
+    const tri = (bw, L, cap) => {
+      const s = new THREE.Shape(); s.moveTo(-bw / 2, 0); s.lineTo(bw / 2, 0); s.lineTo(0, L); s.closePath();
+      const grp = new THREE.Group();
+      const m = new THREE.Mesh(new THREE.ShapeGeometry(s), mat); m.castShadow = true; m.receiveShadow = true; grp.add(m);
+      if (cap) { const cs = new THREE.Shape(); cs.moveTo(-bw * 0.15, L * 0.74); cs.lineTo(bw * 0.15, L * 0.74); cs.lineTo(0, L); cs.closePath(); const cm = new THREE.Mesh(new THREE.ShapeGeometry(cs), capMat); cm.position.z = 0.002; grp.add(cm); }
+      return grp;
+    };
+    const Lfb = Math.hypot(H, D / 2), bfb = Math.atan2(D / 2, H);
+    const fF = hinge(g, 0, 0, D / 2, 'x', 1.45, -bfb); fF.add(tri(W, Lfb, true));
+    const fB = hinge(g, 0, 0, -D / 2, 'x', 1.45, bfb); fB.add(tri(W, Lfb, true));
+    const Lsd = Math.hypot(H, W / 2), bsd = Math.atan2(W / 2, H);
+    const fL = hinge(g, -W / 2, 0, 0, 'z', 1.45, -bsd); const tl = tri(D, Lsd, true); tl.rotation.y = Math.PI / 2; fL.add(tl);
+    const fR = hinge(g, W / 2, 0, 0, 'z', -1.45, bsd); const tr = tri(D, Lsd, true); tr.rotation.y = Math.PI / 2; fR.add(tr);
+    g.userData.deploy = items;
+  };
   const ridgeBlockMat = mats.mat('#' + ridgeTint.getHexString());
   const ridgeLayerMats = ridgeKind === 'block' ? [] : [0, 1, 2].map(i => { const c = ridgeTint.clone(); c.offsetHSL(0, 0, (i - 1) * 0.055); return mats.mat('#' + c.getHexString()); });
   const buildRidge = (h, i) => {
     const g = new THREE.Group();
+    if (ridgeKind === 'mountain') { buildPyramidRidge(g, h, i); return g; }
     if (ridgeKind === 'block') {
       const add = (w, hh, d, x, y, z) => { const m = new THREE.Mesh(new THREE.BoxGeometry(w, hh, d), ridgeBlockMat); m.position.set(x, y, z); m.castShadow = true; m.receiveShadow = true; g.add(m); };
       add(0.96, h, 0.26, 0, h / 2, 0);
       const h2 = h * 0.38; add(0.55, h2, 0.22, i === 1 ? 0 : (i === 0 ? -0.14 : 0.14), h + h2 / 2, -0.02);
     } else {
-      // Accordion (concertina) layers (user instruction 2026-12-17): three
-      // paper sheets on base hinges, joined at both ends by zigzag cheek
-      // strips. Folded (u=0) the sheets stack flat on the page; opening the
-      // spread stands them up and pulls them apart in depth — the cheeks
-      // are re-pleated every frame from the sheets' actual positions
-      // (driven in setSpreadT via ridgeFolds).
+      // Accordion (concertina) layers (user instruction 2026-12-17; forest
+      // only since the 2026-12-17 mix decision — mountains are pyramids):
+      // three paper sheets on base hinges, joined at both ends by zigzag
+      // cheek strips. Folded (u=0) the sheets stack flat on the page;
+      // opening the spread stands them up and pulls them apart in depth —
+      // the cheeks are re-pleated every frame from the sheets' actual
+      // positions (driven in setSpreadT via ridgeFolds).
       const scales = [0.72, 0.86, 1.0];
       const layers = scales.map((s, li) => {
         const pivot = new THREE.Group(); pivot.position.z = 0.06; g.add(pivot);
@@ -355,7 +387,8 @@ function buildSpread(cart) {
     [[-0.3, 0.34], [0, 0.52], [0.3, 0.4]].forEach(([fx, h], i) => {
       const r = buildRidge(h, i);
       r.scale.x = W * 0.34; r.position.set(cx + fx * W, T, -D / 2 + 0.22); pivot.add(r);
-      if (ridgeKind === 'block') ridgeMeshes.push(r);   // paper boxes flatten in place; accordions fold on their hinges instead
+      if (ridgeKind === 'mountain') ridgeDeploys.push(r);
+      else if (ridgeKind === 'block') ridgeMeshes.push(r);   // paper boxes flatten in place; accordions fold on their hinges instead
     });
   }
   ornaments = [];
@@ -625,6 +658,9 @@ function setSpreadT(t, instant = false) {
         ch.geo.attributes.position.needsUpdate = true; ch.geo.computeVertexNormals();
       }
     }
+    // Pyramid mountains ride the same u — every face hinge lerps from its
+    // folded angle to its deployed angle.
+    for (const g of ridgeDeploys) { const D = g.userData.deploy || []; for (const it of D) it.obj.rotation[it.axis] = it.from + (it.to - it.from) * u; }
   }
   // A closed book shows no insides (user's reference photo): nothing of
   // the spread is visible until the cover leaf has fully swung down.
