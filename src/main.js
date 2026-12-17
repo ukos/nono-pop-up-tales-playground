@@ -285,15 +285,31 @@ function buildSpread(cart) {
   // Page stacks and back-edge paper ridges belong to the book itself.
   // (The under-board "mat", its gold trim and the hanging star ornaments
   // were removed in v0.30.0 — one book, no set dressing.)
-  const shade = hex => '#' + new THREE.Color(hex).multiplyScalar(0.7).getHexString();
-  const triGeo = h => { const sh = new THREE.Shape(); sh.moveTo(-0.5, 0); sh.lineTo(0.5, 0); sh.lineTo(0, h); sh.closePath(); const g = new THREE.ExtrudeGeometry(sh, { depth: 0.05, bevelEnabled: false }); return g; };
+  // Back-edge ridges (user instruction 2026-12-17): the silhouette must be
+  // the thing it represents — masonry grounds get rectangular blocks, green
+  // grounds a conifer treeline, earth/marsh grounds a mountain range. Plain
+  // triangles carrying a stone-block print read as pyramids: neither.
+  const groundName = (GROUND[cart.meta.storyId] || GROUND.story_01)[0];
+  const ridgeKind = /stonefloor/.test(groundName) ? 'block' : /grass|forest/.test(groundName) ? 'forest' : 'mountain';
+  const ridgeProfile = h => {
+    const sh = new THREE.Shape();
+    const P = pts => { sh.moveTo(pts[0][0], pts[0][1]); for (const [x, y] of pts.slice(1)) sh.lineTo(x, y); sh.closePath(); };
+    if (ridgeKind === 'block') P([[-0.5, 0], [0.5, 0], [0.5, h], [-0.5, h]]);
+    else if (ridgeKind === 'forest') P([[-0.5, 0], [-0.5, 0.22 * h], [-0.40, 0.22 * h], [-0.33, 0.62 * h], [-0.26, 0.22 * h], [-0.13, 0.26 * h], [-0.05, 0.95 * h], [0.03, 0.26 * h], [0.16, 0.24 * h], [0.24, 0.70 * h], [0.32, 0.24 * h], [0.5, 0.28 * h], [0.5, 0]]);
+    else P([[-0.5, 0], [-0.30, 0.55 * h], [-0.16, 0.34 * h], [0.02, 0.92 * h], [0.18, 0.42 * h], [0.34, 0.68 * h], [0.5, 0.30 * h], [0.5, 0]]);
+    return new THREE.ExtrudeGeometry(sh, { depth: 0.05, bevelEnabled: false });
+  };
+  const ridgeTint = new THREE.Color(groundTint);
+  if (ridgeKind === 'block') ridgeTint.multiplyScalar(0.7);
+  else if (ridgeKind === 'forest') ridgeTint.offsetHSL(0, 0.15, -0.18);   // saturated green: 'meadow' print, not stone blocks
+  else ridgeTint.offsetHSL(0, 0, -0.30);                                  // dark rock tone: plain print
+  const ridgeMat = mats.mat('#' + ridgeTint.getHexString());
   for (const side of ['left', 'right']) {
     const spec = side === 'left' ? b.leftPage : b.rightPage;
     const pivot = pagePivots[side], cx = side === 'left' ? -W / 2 : W / 2;
     for (let i = 1; i <= 2; i++) { const st = new THREE.Mesh(new THREE.BoxGeometry(W * (1 - i * 0.012), T * 0.7, D * (1 - i * 0.012)), mats.edge); st.position.set(cx, T / 2 - i * 0.011, 0); st.receiveShadow = true; pivot.add(st); }
-    const ridgeMat = mats.mat(shade(groundTint));
     [[-0.3, 0.34], [0, 0.52], [0.3, 0.4]].forEach(([fx, h]) => {
-      const r = new THREE.Mesh(triGeo(h), ridgeMat);
+      const r = new THREE.Mesh(ridgeProfile(h), ridgeMat);
       r.scale.x = W * 0.34; r.position.set(cx + fx * W, T, -D / 2 + 0.14); r.castShadow = true; pivot.add(r); ridgeMeshes.push(r);
     });
   }
@@ -328,7 +344,9 @@ function buildSpread(cart) {
   const pieceKind = { v_fold: 'vfold', parallelogram_link: 'prop', pull_tab: 'tab' };
   const pieceUsed = new Set();
   const loadTex = url => { const t = new THREE.TextureLoader().load(url); t.colorSpace = THREE.SRGBColorSpace; manager.track(t); return t; };
-  controllers = (cart.gimmicks || []).map(spec0 => {
+  // v_fold is abolished on every spread (user instruction 2026-12-17): its
+  // two standing wings read as a folding screen behind the main prop.
+  controllers = (cart.gimmicks || []).filter(g => g.type !== 'v_fold').map(spec0 => {
     let spec = spec0;
     const sigCfg = SIG_ART[cart.cartridgeId];
     if (sigCfg && spec0.type === sigCfg.type) {
