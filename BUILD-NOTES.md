@@ -310,3 +310,9 @@ PREMISE: one picture book. The cover exists once, outside the book, at its begin
 - After the v0.54.0 mix was published, the user confirmed the other option: **all kinds switch to the deployable B forms**. Forest becomes crossed-plane pines (two silhouette planes per tree; the second yaws from coplanar to 90° as the spread opens), blocks become folding boxes (four faces on base hinges). Mountains keep the v0.54.0 pyramids.
 - The nesting accordion (v0.52.0–v0.54.0) and the cuboid blocks (v0.51.0) are removed from the build; every ridge now registers hinge items in `ridgeDeploys` and rides the single u schedule in setSpreadT.
 - Checked: parse OK; no accordion/cuboid references remain; renders of story_05 s3 (cross trees), story_10 s2 (folding boxes), story_04 s2 (pyramids); 4 suites pass. Phone untested.
+
+## v0.56.0 (2026-12-17) — character art: the baked-in cream outline is removed (user instruction)
+
+- All 21 character PNGs (char_01–10 hero/partner + sig_s10_prince) carried a flat cream border baked around the silhouette. It is now peeled off: the band is a uniform flat cream (246,239,221-class) reachable from the transparency, so it is removed by connectivity + colour + local-flatness, NOT by uniform erosion — an erosion pass ate the tiger's thin pale legs, which is why the peel replaced it. Whiskers, fur fringe and thin limbs survive; the silhouette edge is now the art's own edge. Canvas sizes are unchanged, so CHAR_DIMS/SIG_DIMS stand.
+- Left as-is (stated to the user): the mirror faces (sig_s05_face_*) and the wolf assembly parts (sig_s06_wolf_*, sig_s01_wolf_profile) — inset/interlocking pieces whose edges are shared with their mechanisms.
+- Originals backed up in `review/char-backup/`. Checked: per-character before/after sheets (bear, tiger, Snow White), a 21-up contact sheet, an in-app render of story_05 s3, and the 4 suites + cover/Play check. Phone untested.
