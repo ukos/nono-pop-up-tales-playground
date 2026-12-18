@@ -468,6 +468,23 @@ function buildSpread(cart) {
       r.scale.x = W * 0.34; r.position.set(cx + fx * W, T, -D / 2 + 0.22); pivot.add(r);
       ridgeDeploys.push(r);
     });
+    // Depth for the back scenery (user instruction 2026-12-18: one row
+    // along the back edge looked lonely). Forest gains a second row of
+    // trees — interleaved with the back row, one step toward the viewer,
+    // a little shorter — while blocks and mountains instead step ONE
+    // object per page forward to mid-ground, a balanced symmetric pair,
+    // so the composition is not all weight at the back.
+    if (ridgeKind === 'forest') {
+      [[-0.15, 0.44], [0.15, 0.33]].forEach(([fx, h], i) => {
+        const r = buildRidge(side === 'right' ? [0.33, 0.44][i] : h, i + 3);
+        r.scale.x = W * 0.34; r.position.set(cx + fx * W, T, -D / 2 + 0.58); pivot.add(r);
+        ridgeDeploys.push(r);
+      });
+    } else {
+      const r = buildRidge(0.42, 3);
+      r.scale.x = W * 0.34; r.position.set(cx + (side === 'left' ? 0.02 : -0.02) * W, T, -D / 2 + 0.88); pivot.add(r);
+      ridgeDeploys.push(r);
+    }
   }
   ornaments = [];
   backdropCard = null;
