@@ -422,11 +422,16 @@ function buildSpread(cart) {
       const pine = [[-0.03, 0], [-0.03, 0.10], [-0.20, 0.10], [-0.09, 0.30], [-0.24, 0.32], [-0.10, 0.55], [-0.26, 0.58], [0, 1.0], [0.26, 0.58], [0.10, 0.55], [0.24, 0.32], [0.09, 0.30], [0.20, 0.10], [0.03, 0.10], [0.03, 0]];
       const sh = new THREE.Shape(); sh.moveTo(pine[0][0], pine[0][1]); for (const [x, y] of pine.slice(1)) sh.lineTo(x, y); sh.closePath();
       const geo = new THREE.ExtrudeGeometry(sh, { depth: 0.015, bevelEnabled: false });
-      [[-0.31, 0.82, 0], [0, 1.0, 1], [0.31, 0.9, 2]].forEach(([tx, ts, mi]) => {
+      // v0.60.0 (user instruction via the CHASM chat): the treeline stands
+      // taller and denser — five trees per segment instead of three, and
+      // the height factor rises from 1.3 to 1.75 (width 1.7 to 1.85, so
+      // they grow up more than out). Both ridge rows use this branch, so
+      // the front row grows too but stays the shorter layer.
+      [[-0.38, 0.88, 0], [-0.19, 1.08, 1], [0, 1.22, 2], [0.19, 0.98, 1], [0.38, 1.12, 0]].forEach(([tx, ts, mi]) => {
         const base = hinge(g, tx, 0, 0, 'x', 1.45, 0);
-        const a = new THREE.Mesh(geo, ridgeLayerMats[mi]); a.scale.set(h * ts * 1.7, h * ts * 1.3, 1); a.castShadow = true; base.add(a);
+        const a = new THREE.Mesh(geo, ridgeLayerMats[mi]); a.scale.set(h * ts * 1.85, h * ts * 1.75, 1); a.castShadow = true; base.add(a);
         const yaw = hinge(base, 0, 0, 0, 'y', 0, Math.PI / 2);
-        const b = new THREE.Mesh(geo, ridgeLayerMats[mi]); b.scale.set(h * ts * 1.7, h * ts * 1.3, 1); b.castShadow = true; yaw.add(b);
+        const b = new THREE.Mesh(geo, ridgeLayerMats[mi]); b.scale.set(h * ts * 1.85, h * ts * 1.75, 1); b.castShadow = true; yaw.add(b);
       });
     } else {
       // Pyramid: four triangular faces, each on its own base hinge. All
