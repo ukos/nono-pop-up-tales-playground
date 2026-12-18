@@ -3,6 +3,9 @@
 export const EASINGS = {
   linear: x => x,
   smoothstep: x => x * x * (3 - 2 * x),
+  // Zero first AND second derivatives at both ends: the softest standard
+  // ease — motion gathers and settles without a jerk at either end.
+  smootherstep: x => { x = Math.min(1, Math.max(0, x)); return x * x * x * (x * (x * 6 - 15) + 10); },
   easeOutCubic: x => 1 - Math.pow(1 - x, 3),
   easeInCubic: x => x * x * x,
   easeInOutSine: x => -(Math.cos(Math.PI * x) - 1) / 2,

@@ -730,7 +730,7 @@ function setSpreadT(t, instant = false) {
   if (!currentCartridge) return;
   const k = applyKinematics(currentCartridge, spreadT, interactionProxy());
   // v0.35.0 closed-book fold: u = how far the left leaf has swung over the spine (done by t=0.12).
-  const fu0 = Math.min(1, Math.max(0, spreadT / 0.12)), fu = (bookFold && !bookFold.isCover) ? 1 : fu0 * fu0 * (3 - 2 * fu0);
+  const fu0 = Math.min(1, Math.max(0, spreadT / 0.12)), fu = (bookFold && !bookFold.isCover) ? 1 : EASINGS.smootherstep(fu0);
   pagePivots.left.rotation.z = -k.pages.left - Math.PI * (1 - fu);
   pagePivots.left.position.y = bookFold ? (1 - fu) * (2 * bookFold.T + 0.012) : 0;   // lift so the folded page lies on the right page
   pagePivots.right.rotation.z = k.pages.right;
@@ -747,7 +747,7 @@ function setSpreadT(t, instant = false) {
   for (const c of controllers) c.update(ts, interactionProxy());
   // v0.35.0: a closed pop-up book keeps its standing pieces folded flat (face up, laid toward the back);
   // they stand up as the page opens (done by t=0.3). blow_wall 'rise' walls already lie flat on their own pivots. v_fold / pull_tab / flap / link already start flat.
-  { const fu0 = Math.min(1, Math.max(0, ts / 0.3)), standU = fu0 * fu0 * (3 - 2 * fu0);
+  { const fu0 = Math.min(1, Math.max(0, ts / 0.3)), standU = EASINGS.smootherstep(fu0);
     for (const c of controllers) if (SIG_TYPES.has(c.spec.type) && c.group && !(c.spec.params && c.spec.params.behaviour === 'rise')) c.group.rotation.x = -(Math.PI / 2) * (1 - standU); }
   // P1 pilot: linked pieces take their pitch from the backdrop's unfolding
   // (rise + open complete by t 0.36), so their posture is constrained by the
@@ -764,7 +764,7 @@ function setSpreadT(t, instant = false) {
   if (backdropCard) {
     // t 0.00→0.20 (plus tShift on a cover spread): swings up on the back hinge from lying folded over the pages (rx +90°) to standing; t 0.14→0.36: the right half opens out
     // (π → 0), left to right, about the centre crease. It stays above the flat pop-ups and in front of nothing: they only start once it has finished.
-    const ease = u => { u = Math.min(1, Math.max(0, u)); return u * u * (3 - 2 * u); };
+    const ease = u => EASINGS.smootherstep(u);
     const rise = ease((spreadT - tShift) / 0.20), open = ease((spreadT - 0.14 - tShift) / 0.22);
     backdropCard.rotation.x = (Math.PI / 2 - BACKDROP_LEAN) * (1 - rise) - 0.03 * rise;   // bottom edge stays on both pages; only the top swings up
     backdropCard.userData.rightHinge.rotation.y = 0;
@@ -772,7 +772,7 @@ function setSpreadT(t, instant = false) {
   // Deployable back scenery rides one schedule (u = spreadT/0.25): every
   // hinge lerps from its folded angle to its deployed angle.
   {
-    const u = Math.min(1, spreadT / 0.25);
+    const u = EASINGS.smootherstep(Math.min(1, spreadT / 0.30));
     for (const g of ridgeDeploys) { const D = g.userData.deploy || []; for (const it of D) it.obj.rotation[it.axis] = it.from + (it.to - it.from) * u; }
   }
   // A closed book shows no insides (user's reference photo): nothing of
@@ -809,7 +809,7 @@ const interaction = new GimmickInteractionController(canvas, camera, controls, {
     if (c.focusPreset) rig.toggleFocusPreset(c.focusPreset);
   },
 });
-const intro = new IntroSequenceController({ durationSec: 1.65, onApplyT: t => setSpreadT(t), soundEngine: sound });
+const intro = new IntroSequenceController({ durationSec: 2.6, onApplyT: t => setSpreadT(t), soundEngine: sound });
 
 const nav = new StoryNavigator(CATALOGUE, async url => { const r = await fetch(url); if (!r.ok) throw new Error(url); return r.json(); });
 // Page turn (v0.35.0): within one story, the next spread arrives by turning the page —
@@ -823,9 +823,37 @@ function cancelTransition() {
 function makeFlipLeaf(book, root) {
   const W = book.pageWidth, D = book.pageDepth, T = book.pageThickness;
   const pivot = new THREE.Group(); pivot.position.set(0, 2 * T + 0.004, 0); root.add(pivot);
-  const leaf = new THREE.Mesh(new THREE.BoxGeometry(W, T, D), [mats.edge, mats.edge, groundMat || mats.mat(book.rightPage.frontColor), groundMat || mats.edge, mats.edge, mats.edge]);   // v0.48.1: both faces of the turning leaf are ground (the underside was cream paper)
-  leaf.position.set(W / 2, T / 2, 0); leaf.castShadow = leaf.receiveShadow = true; pivot.add(leaf);
+  // v0.59.0: the turning leaf is paper, not a slab — two segmented skins
+  // (top and bottom of the page) that bendLeaf() bows mid-turn, so the
+  // page flexes (しなる) as it goes over instead of swinging as a rigid
+  // board. Both faces carry the ground print (v0.48.1).
+  const mat = groundMat || mats.mat(book.rightPage.frontColor);
+  const parts = [];
+  for (const [rotX, y] of [[-Math.PI / 2, T], [Math.PI / 2, 0]]) {
+    const geo = new THREE.PlaneGeometry(W, D, 20, 1);
+    geo.rotateX(rotX); geo.translate(W / 2, y, 0);
+    const skin = new THREE.Mesh(geo, mat);
+    skin.castShadow = skin.receiveShadow = true; pivot.add(skin);
+    parts.push({ geo, base: geo.attributes.position.array.slice() });
+  }
+  pivot.userData.flex = { parts, W };
   return pivot;
+}
+// Bow the turning leaf: the belly of the page lifts and the free edge
+// trails a little, both peaking mid-turn and vanishing at the ends, so
+// the page leaves and lands flat but flexes while it is in the air.
+function bendLeaf(pivot, e) {
+  const flex = pivot.userData.flex; if (!flex) return;
+  const bow = Math.sin(Math.PI * e);
+  const amp = 0.17 * bow, droop = 0.05 * bow;
+  for (const part of flex.parts) {
+    const pos = part.geo.attributes.position, base = part.base;
+    for (let i = 0; i < pos.count; i++) {
+      const s = base[i * 3] / flex.W;   // 0 at the spine, 1 at the free edge
+      pos.setY(i, base[i * 3 + 1] + amp * Math.sin(Math.PI * Math.pow(s, 0.85)) - droop * s * s * s * s);
+    }
+    pos.needsUpdate = true; part.geo.computeVertexNormals();
+  }
 }
 async function playPageTurn(storyId, idx) {
   const hadBook = !!currentCartridge;
@@ -851,13 +879,14 @@ function tickTransition() {
   const tr = transition; if (!tr) return;
   const el = (performance.now() - tr.t0) / 1000;
   if (tr.phase === 'fold') {
-    const u = Math.min(1, el / 0.5), e = u * u * (3 - 2 * u);
+    const u = Math.min(1, el / 0.7), e = EASINGS.smootherstep(u);
     setSpreadT(tr.fromT * (1 - e));
     if (u >= 1) { tr.phase = 'wait'; tr.onFolded && tr.onFolded(); }
   } else if (tr.phase === 'flip') {
-    const u = Math.min(1, el / 0.9), e = u * u * (3 - 2 * u);
+    const u = Math.min(1, el / 1.2), e = EASINGS.smootherstep(u);
     tr.leaf.rotation.z = Math.PI * e;
-    tr.leaf.position.y = (2 * tr.fromBook.pageThickness + 0.004) + Math.sin(Math.PI * e) * 0.12;
+    tr.leaf.position.y = (2 * tr.fromBook.pageThickness + 0.004) + Math.sin(Math.PI * e) * 0.10;
+    bendLeaf(tr.leaf, e);
     if (u >= 1) { tr.phase = 'wait'; tr.onFlipped && tr.onFlipped(); }   // playPageTurn removes the leaf, then starts the opening
   }
 }
